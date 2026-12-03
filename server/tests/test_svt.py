@@ -168,3 +168,18 @@ async def test_live_catalogue(client: SvtClient) -> None:
     assert any(c.id == "serier" for c in categories)
     assert await client.category("serier")
     assert await client.search("bron")
+
+
+@respx.mock
+async def test_client_maps_garbage_to_svt_error(client: SvtClient) -> None:
+    route = respx.post(GRAPHQL_URL).respond(text="<html>down</html>")
+    with pytest.raises(SvtError, match="JSON"):
+        await client.start()
+
+    route.respond(json={"data": {"unexpected": 1}})
+    with pytest.raises(SvtError, match="unexpected"):
+        await client.start()
+
+    respx.get("https://api.svt.se/video/x").respond(json={"no": "id"})
+    with pytest.raises(SvtError):
+        await client.video("x")

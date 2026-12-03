@@ -28,7 +28,7 @@ def media_base(root: Path, item: Item) -> Path:
             code = f"S{item.season:02d}E{item.episode:02d}"
             folder = root / "tv" / show / f"Season {item.season:02d}"
             return folder / f"{show} - {code} - {title}"
-        return root / "tv" / show / f"{show} - {title}"
+        return root / "tv" / show / f"{show} - {title} [{item.id}]"
     return root / "movies" / title / title
 
 

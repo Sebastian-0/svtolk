@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from svtsubs.downloads.jobs import JobRejectedError
+from svtsubs.downloads.jobs import JobNotFoundError, JobRejectedError
 from svtsubs.languages import UnknownLanguageError
 from svtsubs.services import Services
 from svtsubs.svt import NotFoundError, SvtError
@@ -55,7 +55,7 @@ def create_app(services: Services, run_worker: bool = True) -> FastAPI:
         return _error(422, exc)
 
     app.add_exception_handler(NotFoundError, not_found)
-    app.add_exception_handler(KeyError, not_found)
+    app.add_exception_handler(JobNotFoundError, not_found)
     app.add_exception_handler(SvtError, bad_gateway)
     app.add_exception_handler(JobRejectedError, rejected)
     app.add_exception_handler(UnknownLanguageError, bad_request)

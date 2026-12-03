@@ -6,7 +6,12 @@ import pytest
 
 from svtsubs.config import Settings
 from svtsubs.downloads.downloader import DownloadError, ProgressCallback
-from svtsubs.downloads.jobs import JobQueue, JobRejectedError, JobState
+from svtsubs.downloads.jobs import (
+    JobNotFoundError,
+    JobQueue,
+    JobRejectedError,
+    JobState,
+)
 from svtsubs.languages import get_language
 from svtsubs.services import Services, build_services
 from tests.fakes import FakeTranslator
@@ -151,3 +156,34 @@ async def test_remove_refuses_running_job(services: Services) -> None:
 
 def test_queue_type_is_exported() -> None:
     assert JobQueue.__name__ == "JobQueue"
+
+
+async def test_translation_failure_keeps_the_video(tmp_path: Path) -> None:
+    services = make(tmp_path, FakeDownloader(), FakeTranslator(fail_times=10))
+    job = await services.jobs.submit(EPISODE, EN)
+
+    await services.jobs.run_job(job)
+
+    assert job.state is JobState.FAILED
+    assert job.error and "fake failure" in job.error
+    assert list((tmp_path / "media").rglob("*.mkv"))
+    await services.aclose()
+
+
+async def test_worker_survives_a_crashing_job(services: Services) -> None:
+    job = await services.jobs.submit(EPISODE, EN)
+
+    def broken_save() -> None:
+        raise OSError("disk full")
+
+    services.jobs._save = broken_save  # type: ignore[method-assign]
+    worker = asyncio.create_task(services.jobs.run_forever())
+    while job.state is not JobState.FAILED:
+        await asyncio.sleep(0.01)
+    assert not worker.done()
+    worker.cancel()
+
+
+async def test_unknown_job_id(services: Services) -> None:
+    with pytest.raises(JobNotFoundError):
+        services.jobs.retry("nope")

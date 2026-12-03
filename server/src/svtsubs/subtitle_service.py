@@ -156,6 +156,9 @@ class SubtitleService:
         if progress is None or task is None:
             return self._status(key, SubtitleState.IDLE, 0, [])
         cues = [progress.cues[i] for i in sorted(progress.cues)]
+        if task.done() and progress.error is None:
+            crash = None if task.cancelled() else task.exception()
+            progress.error = repr(crash) if crash else "translation stopped"
         if progress.unavailable:
             state = SubtitleState.UNAVAILABLE
         elif progress.error is not None:

@@ -123,3 +123,24 @@ def test_rejects_unsafe_video_ids(svt: SvtClient, tmp_path: Path, bad: str) -> N
 
     with pytest.raises(ValueError):
         service.status(bad, EN)
+
+
+@respx.mock
+async def test_unexpected_crash_is_reported_as_failed(
+    svt: SvtClient, tmp_path: Path
+) -> None:
+    mock_video()
+
+    class Exploding:
+        async def translate_batch(
+            self, lines: object, target: object, context: object
+        ) -> list[str]:
+            raise RuntimeError("boom")
+
+    service = SubtitleService(svt, Exploding(), tmp_path)
+    with pytest.raises(RuntimeError):
+        await service.translated("KPBAr3R", EN)
+
+    status = service.status("KPBAr3R", EN)
+    assert status.state is SubtitleState.FAILED
+    assert status.error and "boom" in status.error

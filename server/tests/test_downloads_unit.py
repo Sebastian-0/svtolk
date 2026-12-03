@@ -1,3 +1,5 @@
+import asyncio
+import os
 import sys
 from pathlib import Path
 
@@ -45,7 +47,7 @@ def test_episode_layout(tmp_path: Path) -> None:
 def test_episode_without_numbers_and_movie(tmp_path: Path) -> None:
     assert (
         library.media_base(tmp_path, item(season=None))
-        == tmp_path / "tv/Bron Broen/Bron Broen - Avsnitt 3 Slutet"
+        == tmp_path / "tv/Bron Broen/Bron Broen - Avsnitt 3 Slutet [x1]"
     )
     movie = item(
         kind=ItemKind.MOVIE,
@@ -107,3 +109,27 @@ async def test_svtplay_dl_failure_includes_message(tmp_path: Path) -> None:
         await SvtplayDl(fake_tool(tmp_path, script)).download(
             "u", tmp_path / "o", lambda p: None
         )
+
+
+async def test_svtplay_dl_is_killed_when_cancelled(tmp_path: Path) -> None:
+    pid_file = tmp_path / "pid"
+    script = (
+        "import os, time\n"
+        f"open({str(pid_file)!r}, 'w').write(str(os.getpid()))\n"
+        "print('[01/99][=]', file=sys.stderr, flush=True)\n"
+        "time.sleep(60)\n"
+    )
+    started = asyncio.Event()
+    task = asyncio.create_task(
+        SvtplayDl(fake_tool(tmp_path, script)).download(
+            "u", tmp_path / "o", lambda p: started.set()
+        )
+    )
+    await asyncio.wait_for(started.wait(), 10)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    pid = int(pid_file.read_text())
+    with pytest.raises(ProcessLookupError):
+        os.kill(pid, 0)

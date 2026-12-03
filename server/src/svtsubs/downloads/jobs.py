@@ -27,6 +27,10 @@ class JobRejectedError(ValueError):
     pass
 
 
+class JobNotFoundError(LookupError):
+    pass
+
+
 class JobState(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
@@ -126,8 +130,14 @@ class JobQueue:
         self._wakeup.set()
         return job
 
+    def _get(self, job_id: str) -> Job:
+        try:
+            return self._jobs[job_id]
+        except KeyError:
+            raise JobNotFoundError(f"no such job: {job_id}") from None
+
     def retry(self, job_id: str) -> Job:
-        job = self._jobs[job_id]
+        job = self._get(job_id)
         if job.state is JobState.FAILED:
             job.state, job.error = JobState.QUEUED, None
             self._save()
@@ -135,7 +145,7 @@ class JobQueue:
         return job
 
     def remove(self, job_id: str) -> None:
-        job = self._jobs[job_id]
+        job = self._get(job_id)
         if job.state is JobState.RUNNING:
             raise JobRejectedError("cannot remove a running job")
         del self._jobs[job_id]
@@ -152,24 +162,30 @@ class JobQueue:
                 self._wakeup.clear()
                 await self._wakeup.wait()
                 continue
-            await self.run_job(job)
+            try:
+                await self.run_job(job)
+            except Exception:
+                log.exception("job %s crashed", job.id)
+                job.state, job.error = JobState.FAILED, "internal error; see the logs"
 
     async def run_job(self, job: Job) -> None:
         job.state, job.error, job.download_progress = JobState.RUNNING, None, 0.0
         self._save()
-        try:
-            async with asyncio.TaskGroup() as group:
-                group.create_task(self._download(job))
-                group.create_task(self._write_subtitles(job))
+        results = await asyncio.gather(
+            self._download(job), self._write_subtitles(job), return_exceptions=True
+        )
+        errors = []
+        for result in results:
+            if isinstance(result, (DownloadError, SvtError, TranslationError, OSError)):
+                errors.append(str(result))
+            elif isinstance(result, BaseException):
+                log.error("job %s crashed", job.id, exc_info=result)
+                errors.append(repr(result))
+        if errors:
+            log.warning("job %s failed: %s", job.id, "; ".join(errors))
+            job.state, job.error = JobState.FAILED, "; ".join(errors)
+        else:
             job.state = JobState.DONE
-        except* (DownloadError, SvtError, TranslationError, OSError) as failures:
-            errors = "; ".join(str(e) for e in failures.exceptions)
-            log.warning("job %s failed: %s", job.id, errors)
-            job.state, job.error = JobState.FAILED, errors
-        except* Exception as failures:
-            log.exception("job %s crashed", job.id)
-            job.state = JobState.FAILED
-            job.error = "; ".join(repr(e) for e in failures.exceptions)
         self._save()
 
     async def _download(self, job: Job) -> None:

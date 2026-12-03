@@ -61,14 +61,19 @@ class SvtplayDl:
         )
         assert process.stderr is not None
         tail: list[str] = []
-        async for raw in process.stderr:
-            line = raw.decode(errors="replace").strip()
-            if not line:
-                continue
-            tail = (tail + [line])[-5:]
-            progress = parse_progress(line)
-            if progress is not None:
-                on_progress(progress)
+        try:
+            async for raw in process.stderr:
+                line = raw.decode(errors="replace").strip()
+                if not line:
+                    continue
+                tail = (tail + [line])[-5:]
+                progress = parse_progress(line)
+                if progress is not None:
+                    on_progress(progress)
+        finally:
+            if process.returncode is None and not process.stderr.at_eof():
+                process.kill()
+                await process.wait()
         code = await process.wait()
         output = output_base.with_name(f"{output_base.name}.{self._extension}")
         if code != 0 or not output.exists():
