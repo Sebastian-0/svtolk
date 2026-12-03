@@ -1,0 +1,167 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PlayerView, subtitleNotice } from "../src/player/player";
+import type { AttachStream } from "../src/player/stream";
+import { context, fakeApi, flush, item, status } from "./helpers";
+
+const playback = {
+  video_id: "v1",
+  title: "Bron",
+  episode_title: "Avsnitt 1",
+  stream_url: "https://cdn/v1.m3u8",
+  drm: false,
+  live: false,
+  has_subtitles: true,
+  duration_s: 3000,
+};
+
+interface FakeAttach {
+  attach: AttachStream;
+  urls: string[];
+  destroyed: number;
+  fatal?: (message: string) => void;
+}
+
+function fakeAttach(): FakeAttach {
+  const fake: FakeAttach = {
+    urls: [],
+    destroyed: 0,
+    attach: (_video, url, onFatal) => {
+      fake.urls.push(url);
+      fake.fatal = onFatal;
+      return { destroy: () => void (fake.destroyed += 1) };
+    },
+  };
+  return fake;
+}
+
+function setTime(video: HTMLVideoElement, seconds: number, duration = 3000): void {
+  Object.defineProperty(video, "currentTime", { value: seconds, writable: true, configurable: true });
+  Object.defineProperty(video, "duration", { value: duration, configurable: true });
+}
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe("PlayerView", () => {
+  it("streams from SVT and draws translated subtitles at the current time", async () => {
+    const { api, calls } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/zh-Hans": status() });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api, { language: "zh-Hans" }), item(), attach.attach, "Chinese");
+    player.onShow();
+    await flush();
+
+    expect(attach.urls).toEqual(["https://cdn/v1.m3u8"]);
+    expect(calls).toContain("POST /api/subtitles/v1/zh-Hans");
+    setTime(player.video, 3.5);
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Goodbye\nfor now");
+    setTime(player.video, 2.5);
+    player.render();
+    expect(player.subtitleBox.hidden).toBe(true);
+
+    player.onHide();
+    player.destroy();
+    expect(attach.destroyed).toBe(1);
+  });
+
+  it("refuses DRM videos without attaching a stream", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, drm: true } });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    player.onShow();
+    await flush();
+
+    expect(attach.urls).toEqual([]);
+    expect(player.element.textContent).toContain("copy-protected");
+    expect(player.onAction("back")).toBe(false);
+    player.onHide();
+  });
+
+  it("plays without subtitles when SVT has none", async () => {
+    const { api, calls } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, "English");
+    player.onShow();
+    await flush();
+
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+    expect(player.element.textContent).toContain("SVT has no subtitles");
+    player.onHide();
+  });
+
+  it("seeks, toggles play and subtitles from the remote", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
+    const ctx = context(api);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, "English");
+    player.onShow();
+    await flush();
+    setTime(player.video, 100);
+    const play = vi.spyOn(player.video, "play").mockResolvedValue();
+    const pause = vi.spyOn(player.video, "pause").mockImplementation(() => undefined);
+
+    player.onAction("right");
+    expect(player.video.currentTime).toBe(110);
+    player.onAction("rewind");
+    expect(player.video.currentTime).toBe(80);
+    player.onAction("left");
+    player.onAction("left");
+    player.onAction("rewind");
+    player.onAction("rewind");
+    expect(player.video.currentTime).toBe(0);
+
+    Object.defineProperty(player.video, "paused", { value: true, configurable: true });
+    player.onAction("enter");
+    expect(play).toHaveBeenCalled();
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.onAction("playPause");
+    expect(pause).toHaveBeenCalled();
+
+    setTime(player.video, 1.5);
+    player.onAction("subtitles");
+    expect(player.subtitleBox.textContent).toBe("");
+    expect(ctx.settings().subtitlesOn).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("shows partial translations as they arrive", async () => {
+    const partial = status({ state: "translating", total: 10, translated: 1, cues: status().cues.slice(0, 1) });
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": partial });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, "English");
+    player.onShow();
+    await flush();
+
+    expect(player.element.textContent).toContain("Translating subtitles… 10%");
+    setTime(player.video, 1.2);
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("reports fatal stream errors", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    player.onShow();
+    await flush();
+
+    attach.fatal?.("Playback failed (manifestLoadError)");
+    expect(player.element.textContent).toContain("manifestLoadError");
+    expect(attach.destroyed).toBe(1);
+    player.onHide();
+  });
+});
+
+describe("subtitleNotice", () => {
+  it.each([
+    [null, "Preparing English subtitles…"],
+    [status({ state: "translating", total: 0, translated: 0 }), "Translating subtitles… 0%"],
+    [status({ state: "unavailable" }), "SVT has no subtitles for this video"],
+    [status({ state: "failed", error: "bad key" }), "Subtitles failed: bad key"],
+    [status(), ""],
+  ])("%#", (value, expected) => {
+    expect(subtitleNotice(value, "English")).toBe(expected);
+  });
+});

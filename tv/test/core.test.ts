@@ -1,0 +1,220 @@
+import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "../src/api/client";
+import { actionFor, isTypingTarget } from "../src/input/keys";
+import { FocusGrid } from "../src/nav/focus";
+import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
+import { SubtitleLoader, type Timers } from "../src/subtitles/loader";
+import { CueTrack } from "../src/subtitles/track";
+import { formatClock, formatDuration } from "../src/ui/dom";
+import { fakeApi, status } from "./helpers";
+
+describe("ApiClient", () => {
+  it("encodes paths and parses JSON", async () => {
+    const { api, calls } = fakeApi({ "/api/catalog/details?path=%2Fvideo%2Fa%20b": { item: { id: "x" }, seasons: [] } });
+
+    const details = await api.details("/video/a b");
+
+    expect(details.item.id).toBe("x");
+    expect(calls).toEqual(["GET /api/catalog/details?path=%2Fvideo%2Fa%20b"]);
+  });
+
+  it("uses POST to start subtitles", async () => {
+    const { api, calls } = fakeApi({ "/api/subtitles/v1/zh-Hans": status() });
+
+    await api.startSubtitles("v1", "zh-Hans");
+
+    expect(calls).toEqual(["POST /api/subtitles/v1/zh-Hans"]);
+  });
+
+  it("surfaces the server's error detail and network failures", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": new TypeError("offline") });
+
+    await expect(api.categories()).rejects.toMatchObject({ message: "not found", status: 404 });
+    await expect(api.start()).rejects.toBeInstanceOf(ApiError);
+    await expect(api.start()).rejects.toThrow("Cannot reach the server");
+  });
+});
+
+describe("CueTrack", () => {
+  const track = new CueTrack();
+  track.set([
+    { start_ms: 3000, end_ms: 5000, text: "second" },
+    { start_ms: 1000, end_ms: 2000, text: "first" },
+    { start_ms: 4000, end_ms: 6000, text: "overlap" },
+  ]);
+
+  it.each([
+    [0, ""],
+    [1000, "first"],
+    [1999, "first"],
+    [2000, ""],
+    [3500, "second"],
+    [4500, "second\noverlap"],
+    [5500, "overlap"],
+    [99_000, ""],
+  ])("at %i ms shows %j", (ms, text) => {
+    expect(track.textAt(ms)).toBe(text);
+  });
+
+  it("finds an overlapping long cue past shorter ones", () => {
+    const long = new CueTrack();
+    long.set([
+      { start_ms: 0, end_ms: 10_000, text: "long" },
+      { start_ms: 1000, end_ms: 1500, text: "a" },
+      { start_ms: 2000, end_ms: 2500, text: "b" },
+    ]);
+    expect(long.textAt(3000)).toBe("long");
+  });
+});
+
+describe("FocusGrid", () => {
+  it("moves within rows and stops at edges", () => {
+    const grid = new FocusGrid([3, 2]);
+    expect(grid.move("left")).toBe(false);
+    expect(grid.move("right")).toBe(true);
+    expect(grid.move("right")).toBe(true);
+    expect(grid.move("right")).toBe(false);
+    expect(grid.position).toEqual({ row: 0, col: 2 });
+  });
+
+  it("remembers each row's column and clamps on move", () => {
+    const grid = new FocusGrid([5, 2]);
+    grid.focus(0, 4);
+    grid.move("down");
+    expect(grid.position).toEqual({ row: 1, col: 0 });
+    grid.move("up");
+    expect(grid.position).toEqual({ row: 0, col: 4 });
+  });
+
+  it("skips empty rows and handles no rows", () => {
+    const grid = new FocusGrid([1, 0, 2]);
+    grid.move("down");
+    expect(grid.position?.row).toBe(2);
+    expect(new FocusGrid([]).position).toBeNull();
+    expect(new FocusGrid([0, 3]).position).toEqual({ row: 1, col: 0 });
+  });
+
+  it("keeps a valid position when rows shrink", () => {
+    const grid = new FocusGrid([5]);
+    grid.focus(0, 4);
+    grid.setRows([2]);
+    expect(grid.position).toEqual({ row: 0, col: 1 });
+  });
+});
+
+describe("keys", () => {
+  it("maps Samsung remote codes and keyboard keys", () => {
+    expect(actionFor({ keyCode: 10009, key: "" })).toBe("back");
+    expect(actionFor({ keyCode: 10252, key: "" })).toBe("playPause");
+    expect(actionFor({ keyCode: 0, key: "ArrowLeft" })).toBe("left");
+    expect(actionFor({ keyCode: 405, key: "" })).toBe("subtitles");
+    expect(actionFor({ keyCode: 65, key: "a" })).toBeNull();
+  });
+
+  it("recognises text fields", () => {
+    expect(isTypingTarget(document.createElement("input"))).toBe(true);
+    expect(isTypingTarget(document.createElement("div"))).toBe(false);
+  });
+});
+
+describe("settings", () => {
+  it("round-trips and survives broken storage", () => {
+    const data = new Map<string, string>();
+    const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
+    const defaults = { serverUrl: "", language: "en", subtitlesOn: true };
+    const store = new SettingsStore(storage, defaults);
+    store.save({ ...defaults, language: "zh-Hans" });
+    expect(store.load().language).toBe("zh-Hans");
+
+    data.set("svt-tv-settings", "{not json");
+    expect(store.load()).toEqual(defaults);
+    expect(new SettingsStore(null, defaults).load()).toEqual(defaults);
+  });
+
+  it.each([
+    ["192.168.1.20", "http://192.168.1.20:8000"],
+    ["http://pi.local:9000/", "http://pi.local:9000"],
+    ["https://pi.example", "https://pi.example:8000"],
+    ["  ", ""],
+  ])("normalizes %j", (input, expected) => {
+    expect(normalizeServerUrl(input)).toBe(expected);
+  });
+
+  it("uses the page origin only when served over http", () => {
+    expect(defaultServerUrl({ protocol: "http:", origin: "http://pi:8000" })).toBe("http://pi:8000");
+    expect(defaultServerUrl({ protocol: "file:", origin: "null" })).toBe("");
+  });
+});
+
+describe("formatting", () => {
+  it("formats durations and clocks", () => {
+    expect(formatDuration(3000)).toBe("50 min");
+    expect(formatDuration(4500)).toBe("1 h 15 min");
+    expect(formatDuration(null)).toBe("");
+    expect(formatClock(65)).toBe("1:05");
+    expect(formatClock(3725)).toBe("1:02:05");
+  });
+});
+
+describe("SubtitleLoader", () => {
+  function manualTimers(): Timers & { run(): void; pending: number } {
+    let queue: (() => void)[] = [];
+    return {
+      setTimeout: (fn) => {
+        queue.push(fn);
+        return queue.length;
+      },
+      clearTimeout: () => (queue = []),
+      run() {
+        const fns = queue;
+        queue = [];
+        fns.forEach((fn) => fn());
+      },
+      get pending() {
+        return queue.length;
+      },
+    };
+  }
+
+  it("polls while translating and stops when done", async () => {
+    const translating = status({ state: "translating", translated: 1, cues: status().cues.slice(0, 1) });
+    const api = {
+      startSubtitles: vi.fn().mockResolvedValue(translating),
+      subtitleStatus: vi.fn().mockResolvedValueOnce(translating).mockResolvedValueOnce(status()),
+    };
+    const updates: string[] = [];
+    const timers = manualTimers();
+    const loader = new SubtitleLoader(api, "v1", "en", (s) => updates.push(s.state), () => undefined, 10, timers);
+
+    await loader.start();
+    timers.run();
+    await Promise.resolve();
+    await Promise.resolve();
+    timers.run();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(updates).toEqual(["translating", "translating", "done"]);
+    expect(timers.pending).toBe(0);
+  });
+
+  it("reports an error after repeated poll failures, and nothing after stop", async () => {
+    const api = {
+      startSubtitles: vi.fn().mockResolvedValue(status({ state: "translating" })),
+      subtitleStatus: vi.fn().mockRejectedValue(new Error("down")),
+    };
+    const errors: string[] = [];
+    const timers = manualTimers();
+    const loader = new SubtitleLoader(api, "v1", "en", () => undefined, (m) => errors.push(m), 10, timers);
+
+    await loader.start();
+    for (let i = 0; i < 3; i++) {
+      timers.run();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(errors).toEqual(["down"]);
+
+    loader.stop();
+    expect(timers.pending).toBe(0);
+  });
+});

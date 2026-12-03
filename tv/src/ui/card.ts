@@ -1,0 +1,53 @@
+import type { Category, Item } from "../api/types";
+import { formatDuration, h } from "./dom";
+
+export interface CardModel {
+  title: string;
+  subtitle?: string;
+  imageUrl?: string | null;
+  /** Shown greyed out with this reason, e.g. "DRM". Still focusable. */
+  blockedReason?: string;
+  variant?: "poster" | "menu";
+}
+
+export const DRM_LABEL = "DRM";
+
+export function itemCard(item: Item): CardModel {
+  const parts = [item.subtitle, formatDuration(item.duration_s)].filter(Boolean);
+  return {
+    title: item.title,
+    subtitle: parts.join(" · "),
+    imageUrl: item.image_url,
+    blockedReason: item.drm ? DRM_LABEL : undefined,
+  };
+}
+
+export function categoryCard(category: Category): CardModel {
+  return { title: category.name, imageUrl: category.image_url };
+}
+
+export function menuCard(title: string): CardModel {
+  return { title, variant: "menu" };
+}
+
+export function renderCard(model: CardModel): HTMLElement {
+  const blocked = model.blockedReason !== undefined;
+  const classes = ["card", model.variant === "menu" ? "card--menu" : "card--poster"];
+  if (blocked) classes.push("card--blocked");
+  const image =
+    model.variant === "menu"
+      ? null
+      : h(
+          "div",
+          { class: "card__image" },
+          model.imageUrl ? h("img", { attrs: { src: model.imageUrl, alt: "", loading: "lazy" } }) : null,
+          blocked ? h("span", { class: "card__badge", text: model.blockedReason }) : null,
+        );
+  return h(
+    "div",
+    { class: classes.join(" "), attrs: blocked ? { "aria-disabled": "true" } : {} },
+    image,
+    h("div", { class: "card__title", text: model.title }),
+    model.subtitle ? h("div", { class: "card__subtitle", text: model.subtitle }) : null,
+  );
+}
