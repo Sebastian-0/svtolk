@@ -9,3 +9,4 @@ tv/build/
 *.wgt
 .env
 data/
+plex-config/
