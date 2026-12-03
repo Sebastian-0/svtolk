@@ -1,0 +1,214 @@
+"""Fetches SVT's Swedish subtitles, translates them once, and caches the result.
+
+Shared by the TV app (which polls for progress while a show starts) and the
+downloader (which waits for the finished translation).
+"""
+
+import asyncio
+import json
+import logging
+import re
+from enum import StrEnum
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from svtsubs.languages import Language
+from svtsubs.subtitles import Cue, parse_webvtt
+from svtsubs.svt import SvtClient, SvtError
+from svtsubs.translation import TranslationError, Translator, translate_cues
+
+log = logging.getLogger(__name__)
+
+_VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+
+class NoSubtitlesError(RuntimeError):
+    pass
+
+
+class SubtitleState(StrEnum):
+    IDLE = "idle"
+    TRANSLATING = "translating"
+    DONE = "done"
+    FAILED = "failed"
+    UNAVAILABLE = "unavailable"
+
+
+class CueOut(BaseModel):
+    start_ms: int
+    end_ms: int
+    text: str
+
+
+class SubtitleStatus(BaseModel):
+    video_id: str
+    language: str
+    state: SubtitleState
+    total: int
+    translated: int
+    error: str | None = None
+    cues: list[CueOut]
+    """Translated so far, in time order. Complete when state is done."""
+
+
+def validate_video_id(video_id: str) -> str:
+    if not _VIDEO_ID.match(video_id):
+        raise ValueError(f"invalid video id: {video_id!r}")
+    return video_id
+
+
+def _consume_exception(task: "asyncio.Task[list[Cue]]") -> None:
+    if not task.cancelled():
+        task.exception()
+
+
+class _Progress:
+    def __init__(self) -> None:
+        self.total = 0
+        self.cues: dict[int, Cue] = {}
+        self.error: str | None = None
+        self.unavailable = False
+
+
+class SubtitleService:
+    def __init__(
+        self,
+        svt: SvtClient,
+        translator: Translator,
+        cache_dir: Path,
+        *,
+        batch_size: int = 40,
+        concurrency: int = 4,
+    ) -> None:
+        self._svt = svt
+        self._translator = translator
+        self._cache_dir = cache_dir
+        self._batch_size = batch_size
+        self._concurrency = concurrency
+        self._tasks: dict[tuple[str, str], asyncio.Task[list[Cue]]] = {}
+        self._progress: dict[tuple[str, str], _Progress] = {}
+        self._source_locks: dict[str, asyncio.Lock] = {}
+
+    def _path(self, video_id: str, name: str) -> Path:
+        return self._cache_dir / validate_video_id(video_id) / f"{name}.json"
+
+    def _read(self, path: Path) -> list[Cue] | None:
+        if not path.exists():
+            return None
+        return [Cue(*row) for row in json.loads(path.read_text(encoding="utf-8"))]
+
+    def _write(self, path: Path, cues: list[Cue]) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        rows = [[c.start_ms, c.end_ms, c.text] for c in cues]
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+
+    async def source(self, video_id: str) -> list[Cue]:
+        """SVT's Swedish subtitles. Raises NoSubtitlesError if there are none."""
+        path = self._path(video_id, "sv")
+        lock = self._source_locks.setdefault(video_id, asyncio.Lock())
+        async with lock:
+            cached = self._read(path)
+            if cached is not None:
+                return cached
+            video = await self._svt.video(video_id)
+            track = video.best_subtitle()
+            if track is None:
+                raise NoSubtitlesError(f"{video_id} has no Swedish subtitles")
+            cues = parse_webvtt(await self._svt.fetch_text(track.url))
+            if not cues:
+                raise NoSubtitlesError(f"{video_id} has an empty subtitle file")
+            self._write(path, cues)
+            return cues
+
+    def cached(self, video_id: str, language: Language) -> list[Cue] | None:
+        return self._read(self._path(video_id, language.code))
+
+    def start(self, video_id: str, language: Language) -> SubtitleStatus:
+        """Starts translating in the background unless it is done or running."""
+        key = (validate_video_id(video_id), language.code)
+        task = self._tasks.get(key)
+        if self.cached(video_id, language) is None and (task is None or task.done()):
+            self._progress[key] = _Progress()
+            task = asyncio.create_task(self._run(video_id, language))
+            task.add_done_callback(_consume_exception)
+            self._tasks[key] = task
+        return self.status(video_id, language)
+
+    async def translated(self, video_id: str, language: Language) -> list[Cue]:
+        """Waits for the finished translation, starting it if needed."""
+        cached = self.cached(video_id, language)
+        if cached is not None:
+            return cached
+        self.start(video_id, language)
+        task = self._tasks[(video_id, language.code)]
+        return await asyncio.shield(task)
+
+    def status(self, video_id: str, language: Language) -> SubtitleStatus:
+        key = (validate_video_id(video_id), language.code)
+        cached = self.cached(video_id, language)
+        if cached is not None:
+            return self._status(key, SubtitleState.DONE, len(cached), cached)
+        progress = self._progress.get(key)
+        task = self._tasks.get(key)
+        if progress is None or task is None:
+            return self._status(key, SubtitleState.IDLE, 0, [])
+        cues = [progress.cues[i] for i in sorted(progress.cues)]
+        if progress.unavailable:
+            state = SubtitleState.UNAVAILABLE
+        elif progress.error is not None:
+            state = SubtitleState.FAILED
+        else:
+            state = SubtitleState.TRANSLATING
+        return self._status(key, state, progress.total, cues, progress.error)
+
+    @staticmethod
+    def _status(
+        key: tuple[str, str],
+        state: SubtitleState,
+        total: int,
+        cues: list[Cue],
+        error: str | None = None,
+    ) -> SubtitleStatus:
+        return SubtitleStatus(
+            video_id=key[0],
+            language=key[1],
+            state=state,
+            total=total,
+            translated=len(cues),
+            error=error,
+            cues=[
+                CueOut(start_ms=c.start_ms, end_ms=c.end_ms, text=c.text) for c in cues
+            ],
+        )
+
+    async def _run(self, video_id: str, language: Language) -> list[Cue]:
+        progress = self._progress[(video_id, language.code)]
+        try:
+            source = await self.source(video_id)
+            progress.total = len(source)
+
+            async def on_batch(start: int, cues: list[Cue]) -> None:
+                for offset, cue in enumerate(cues):
+                    progress.cues[start + offset] = cue
+
+            result = await translate_cues(
+                self._translator,
+                source,
+                language,
+                batch_size=self._batch_size,
+                concurrency=self._concurrency,
+                on_batch=on_batch,
+            )
+            self._write(self._path(video_id, language.code), result)
+            return result
+        except NoSubtitlesError as e:
+            progress.unavailable = True
+            progress.error = str(e)
+            raise
+        except (SvtError, TranslationError, ValueError) as e:
+            log.warning("translating %s to %s failed: %s", video_id, language.code, e)
+            progress.error = str(e)
+            raise
