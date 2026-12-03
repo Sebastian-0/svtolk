@@ -18,7 +18,7 @@ The first episode you open starts translating on the Pi. Lines appear as soon as
 
 ## Try it in a browser first
 
-The Pi serves this app at `http://<pi-address>:8000/tv/`. Use the arrow keys, Enter and Escape as the remote.
+The Pi serves this app at `http://<pi-address>:8000/tv/`. Use the arrow keys, Enter and Escape as the remote, Space to pause and S to turn subtitles on or off.
 
 ## Install on the TV
 

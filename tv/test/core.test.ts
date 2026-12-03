@@ -108,6 +108,7 @@ describe("keys", () => {
     expect(actionFor({ keyCode: 10252, key: "" })).toBe("playPause");
     expect(actionFor({ keyCode: 0, key: "ArrowLeft" })).toBe("left");
     expect(actionFor({ keyCode: 405, key: "" })).toBe("subtitles");
+    expect(actionFor({ keyCode: 83, key: "s" })).toBe("subtitles");
     expect(actionFor({ keyCode: 65, key: "a" })).toBeNull();
     expect(actionFor({ keyCode: 8, key: "Backspace" })).toBeNull();
   });

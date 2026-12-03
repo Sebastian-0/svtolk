@@ -47,6 +47,8 @@ const KEY_NAMES: Record<string, Action> = {
   MediaStop: "stop",
   MediaFastForward: "forward",
   MediaRewind: "rewind",
+  s: "subtitles",
+  S: "subtitles",
 };
 
 export function actionFor(event: Pick<KeyboardEvent, "keyCode" | "key">): Action | null {

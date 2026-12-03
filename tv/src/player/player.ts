@@ -67,7 +67,7 @@ export class PlayerView implements View {
       h("div", { class: "osd__title", text: this.title() }),
       h("div", { class: "osd__bar" }, this.osdBar),
       this.osdTime,
-      h("div", { class: "osd__hint", text: "Left/Right: 10 s · Rewind/Forward: 30 s · Yellow button: subtitles on/off" }),
+      h("div", { class: "osd__hint", text: "Left/Right: 10 s · Rewind/Forward: 30 s · Yellow button (S on a keyboard): subtitles on/off" }),
     );
     this.element = h(
       "div",
