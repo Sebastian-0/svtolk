@@ -14,6 +14,7 @@ services:
 
   plex:
     image: lscr.io/linuxserver/plex:latest
+    profiles: [plex]
     restart: unless-stopped
     network_mode: host
     environment:

@@ -32,15 +32,26 @@ Copy-protected (DRM) titles can't be downloaded or played by either; they are ma
 
 Needs a 64-bit Raspberry Pi OS with Docker, and ideally a USB SSD for the media.
 
+The backend is all the TV app needs. Plex is optional: start it only if you also want the download route.
+
 ```sh
 git clone https://github.com/Sebastian-0/tv-app.git
 cd tv-app/deploy
-cp .env.example .env        # fill in MEDIA_DIR, an API key and PLEX_CLAIM
-mkdir -p data plex-config "$(grep ^MEDIA_DIR .env | cut -d= -f2)"
+cp .env.example .env        # fill in MEDIA_DIR and an API key
+mkdir -p data "$(grep ^MEDIA_DIR .env | cut -d= -f2)"
 docker compose up -d --build
 ```
 
-Then:
+Check it's up at `http://<pi-address>:8000/`.
+
+### Download route (optional, with Plex)
+
+Set `PLEX_CLAIM` in `.env`, then:
+
+```sh
+mkdir -p plex-config
+docker compose --profile plex up -d
+```
 
 - **Download page:** `http://<pi-address>:8000/` on your phone. Paste a link from the SVT Play app's Share button, pick episodes and a language, press Download. Tip: add the page to your home screen.
 - **Plex:** open `http://<pi-address>:32400/web`, sign in, and add a library of type *Other Videos* (or *TV Shows*) pointing at `/media/tv`, and one for `/media/movies`. On the TV, install Plex from the Samsung app store and pick the subtitle language in the player.
