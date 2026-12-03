@@ -39,8 +39,8 @@ def test_episode_layout(tmp_path: Path) -> None:
     )
     assert library.video_path(base).name.endswith("Slutet.mkv")
     assert library.subtitle_path(base, None).name.endswith("Slutet.sv.srt")
-    assert library.subtitle_path(base, get_language("zh-Hant")).name.endswith(
-        "Slutet.zh-TW.srt"
+    assert library.subtitle_path(base, get_language("zh-Hans")).name.endswith(
+        "Slutet.zh.srt"
     )
 
 

@@ -14,8 +14,7 @@ LANGUAGES: dict[str, Language] = {
     lang.code: lang
     for lang in [
         Language("en", "English", "English", "en"),
-        Language("zh-Hans", "Chinese (Simplified)", "简体中文", "zh"),
-        Language("zh-Hant", "Chinese (Traditional)", "繁體中文", "zh-TW"),
+        Language("zh-Hans", "Chinese", "简体中文", "zh"),
         Language("es", "Spanish", "Español", "es"),
         Language("de", "German", "Deutsch", "de"),
         Language("fr", "French", "Français", "fr"),

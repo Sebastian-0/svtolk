@@ -26,7 +26,6 @@ RESPONSE_SCHEMA: dict[str, Any] = {
 
 _SCRIPT_NOTES = {
     "zh-Hans": " Use Simplified Chinese characters.",
-    "zh-Hant": " Use Traditional Chinese characters.",
 }
 
 

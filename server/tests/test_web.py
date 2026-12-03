@@ -35,7 +35,7 @@ def test_config_lists_languages(client: TestClient) -> None:
     body = client.get("/api/config").json()
 
     assert body["default_language"] == "en"
-    assert {"en", "zh-Hans", "zh-Hant"} <= {lang["code"] for lang in body["languages"]}
+    assert {"en", "zh-Hans"} <= {lang["code"] for lang in body["languages"]}
 
 
 def test_catalog_endpoints(client: TestClient) -> None:

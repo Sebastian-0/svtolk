@@ -85,7 +85,6 @@ async def test_pipeline_empty_input() -> None:
 
 def test_prompt_mentions_script_for_chinese() -> None:
     assert "Simplified" in prompt.system_prompt(get_language("zh-Hans"))
-    assert "Traditional" in prompt.system_prompt(get_language("zh-Hant"))
 
 
 def test_user_message_numbers_lines() -> None:
