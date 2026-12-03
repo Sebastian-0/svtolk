@@ -87,6 +87,7 @@ export class SearchView implements View {
       return;
     }
     this.status.textContent = "Searching…";
+    this.status.hidden = false;
     try {
       const items = await this.ctx.api.search(query);
       if (generation !== this.generation) return;

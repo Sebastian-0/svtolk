@@ -22,7 +22,7 @@ The Pi serves this app at `http://<pi-address>:8000/tv/`. Use the arrow keys, En
 
 ## Install on the TV
 
-This is a one-time setup on a computer on the same network as the TV. The steps are for Samsung's 2023 models (Tizen 7) and follow Samsung's sideloading procedure.
+This is a one-time setup on a computer on the same network as the TV. The app needs Tizen 7 or newer (Samsung 2023 models onwards). The steps follow Samsung's sideloading procedure.
 
 1. **Developer Mode on the TV:** open *Apps*, press `1 2 3 4 5` on the remote, switch Developer Mode on, enter your computer's IP address, then restart the TV (hold the power button until it reboots).
 2. **Tizen Studio:** install it with the *TV Extensions* and the *Samsung Certificate Extension* (Package Manager → Extension SDK).

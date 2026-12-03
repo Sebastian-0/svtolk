@@ -85,6 +85,13 @@ describe("RowsBrowser", () => {
     expect(selected).toEqual([[1, 0]]);
     expect(browser.onAction("down")).toBe(false);
   });
+
+  it("scrolls the header away with the rows", () => {
+    const header = document.createElement("header");
+    const browser = new RowsBrowser(() => undefined, header);
+    browser.setRows([{ cards: [{ title: "a" }] }]);
+    expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
+  });
 });
 
 describe("screens", () => {

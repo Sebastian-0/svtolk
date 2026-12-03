@@ -11,8 +11,8 @@ await build({
   minify: true,
   sourcemap: false,
   format: "iife",
-  // Samsung 2021+ TVs run a Chromium 85–94 based engine.
-  target: ["chrome85"],
+  // Tizen 7 (Samsung 2023 TVs) runs a Chromium 94 based engine.
+  target: ["chrome94"],
   outfile: `${out}/app.js`,
 });
 

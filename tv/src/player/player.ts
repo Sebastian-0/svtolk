@@ -45,6 +45,8 @@ export class PlayerView implements View {
   private subtitlesOn: boolean;
   private status: SubtitleStatus | null = null;
   private failed = false;
+  private destroyed = false;
+  private noticeTimer: number | undefined;
 
   constructor(
     private readonly ctx: AppContext,
@@ -93,7 +95,9 @@ export class PlayerView implements View {
   }
 
   destroy(): void {
+    this.destroyed = true;
     window.clearTimeout(this.osdTimer);
+    window.clearTimeout(this.noticeTimer);
     this.loader?.stop();
     this.stream?.destroy();
   }
@@ -106,10 +110,12 @@ export class PlayerView implements View {
     try {
       playback = await this.ctx.api.playback(videoId);
     } catch (e) {
+      if (this.destroyed) return;
       return this.fail(`Could not load the video: ${e instanceof Error ? e.message : String(e)}`);
     }
     if (playback.drm) return this.fail("This video is copy-protected (DRM) and can't be played here.");
     if (!playback.stream_url) return this.fail("SVT has no stream for this video right now.");
+    if (this.destroyed) return;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
     this.showOsd();
     if (!playback.has_subtitles) {
@@ -128,6 +134,7 @@ export class PlayerView implements View {
   }
 
   onSubtitles(status: SubtitleStatus): void {
+    if (this.failed) return;
     this.status = status;
     this.track.set(status.cues);
     const notice = subtitleNotice(status, this.languageName);
@@ -137,18 +144,18 @@ export class PlayerView implements View {
 
   private fail(message: string): void {
     this.failed = true;
+    this.loader?.stop();
     this.stream?.destroy();
     this.stream = null;
     this.setNotice(`${message} Press Back to return.`);
   }
 
   private setNotice(text: string, hideAfterMs?: number): void {
+    window.clearTimeout(this.noticeTimer);
     this.notice.textContent = text;
     this.notice.hidden = !text;
     if (hideAfterMs) {
-      window.setTimeout(() => {
-        if (this.notice.textContent === text) this.notice.hidden = true;
-      }, hideAfterMs);
+      this.noticeTimer = window.setTimeout(() => (this.notice.hidden = true), hideAfterMs);
     }
   }
 

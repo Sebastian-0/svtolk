@@ -154,6 +154,42 @@ describe("PlayerView", () => {
   });
 });
 
+describe("PlayerView teardown", () => {
+  it("does not start a stream when closed while loading", async () => {
+    let release: (value: unknown) => void = () => undefined;
+    const { api, calls } = fakeApi({ "/api/playback/v1": () => new Promise((r) => (release = r)) });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    player.onShow();
+    await flush();
+    player.onHide();
+    player.destroy();
+    release(playback);
+    await flush();
+
+    expect(attach.urls).toEqual([]);
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+  });
+
+  it("keeps the failure message once playback fails", async () => {
+    const { api } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": status({ state: "translating", total: 10, translated: 1 }),
+    });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    player.onShow();
+    await flush();
+    attach.fatal?.("Playback failed (bufferAppendError)");
+    player.onSubtitles(status({ state: "translating", total: 10, translated: 5 }));
+
+    expect(player.element.textContent).toContain("bufferAppendError");
+    expect(player.element.textContent).not.toContain("50%");
+    player.onHide();
+    player.destroy();
+  });
+});
+
 describe("subtitleNotice", () => {
   it.each([
     [null, "Preparing English subtitles…"],

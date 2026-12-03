@@ -25,6 +25,7 @@ interface RenderedRow {
 export class RowsBrowser {
   readonly element: HTMLElement;
   private readonly body: HTMLElement;
+  private readonly content: HTMLElement;
   private readonly grid = new FocusGrid();
   private rows: RenderedRow[] = [];
 
@@ -32,12 +33,13 @@ export class RowsBrowser {
     private readonly onSelect: (row: number, col: number) => void,
     header: HTMLElement | null = null,
   ) {
-    this.body = h("div", { class: "rows__body" });
-    this.element = h("div", { class: "rows" }, header, this.body);
+    this.content = h("div", { class: "rows__content" });
+    this.body = h("div", { class: "rows__body" }, header, this.content);
+    this.element = h("div", { class: "rows" }, this.body);
   }
 
   setRows(models: RowModel[]): void {
-    this.body.replaceChildren();
+    this.content.replaceChildren();
     this.rows = models.map((model) => {
       const track = h("div", { class: "row__track" });
       const element = h(
@@ -46,7 +48,7 @@ export class RowsBrowser {
         model.title ? h("h2", { class: "row__title", text: model.title }) : null,
         h("div", { class: "row__viewport" }, track),
       );
-      this.body.append(element);
+      this.content.append(element);
       const row: RenderedRow = { element, track, cards: [], model };
       this.renderUpTo(row, INITIAL_CARDS);
       return row;
