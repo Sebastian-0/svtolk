@@ -1,0 +1,419 @@
+{
+ "data": {
+  "detailsPageByPath": {
+   "item": {
+    "__typename": "TvSeries",
+    "svtId": "e5dV99X",
+    "name": "Charles Dickens: Lilla Dorrit",
+    "slug": "charles-dickens-lilla-dorrit",
+    "videoSvtId": "jgWYJva",
+    "shortDescription": "Brittisk dramaserie",
+    "image": {
+     "id": "55367689",
+     "changed": 1794226618
+    },
+    "restrictions": {
+     "drmCopyProtection": false
+    },
+    "urls": {
+     "svtplay": "/charles-dickens-lilla-dorrit"
+    },
+    "longDescription": "Dramatisering av Charles Dickens klassiska berättelse om kärlek, heder, skuld och hopp i 1820-talets London.",
+    "seasons": [
+     {
+      "name": "Säsong 1",
+      "number": 1,
+      "episodes": [
+       {
+        "__typename": "Episode",
+        "svtId": "KrJXma1",
+        "name": "Avsnitt 1",
+        "slug": "avsnitt-1",
+        "videoSvtId": "jgWYJva",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55367038",
+         "changed": 1794219364
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1"
+        },
+        "duration": 3133,
+        "number": 1,
+        "positionInSeason": "Säsong 1 — Avsnitt 1",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "KVw6JyX",
+        "name": "Avsnitt 2",
+        "slug": "avsnitt-2",
+        "videoSvtId": "KGVpbL5",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55367041",
+         "changed": 1794219364
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KVw6JyX/charles-dickens-lilla-dorrit/avsnitt-2"
+        },
+        "duration": 3129,
+        "number": 2,
+        "positionInSeason": "Säsong 1 — Avsnitt 2",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "Kxgarkk",
+        "name": "Avsnitt 3",
+        "slug": "avsnitt-3",
+        "videoSvtId": "KAMay5n",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55378501",
+         "changed": 1794323753
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/Kxgarkk/charles-dickens-lilla-dorrit/avsnitt-3"
+        },
+        "duration": 3120,
+        "number": 3,
+        "positionInSeason": "Säsong 1 — Avsnitt 3",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "KN3JdDn",
+        "name": "Avsnitt 4",
+        "slug": "avsnitt-4",
+        "videoSvtId": "eYqkgyL",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55378498",
+         "changed": 1794323752
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KN3JdDn/charles-dickens-lilla-dorrit/avsnitt-4"
+        },
+        "duration": 3125,
+        "number": 4,
+        "positionInSeason": "Säsong 1 — Avsnitt 4",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "e6d1PYq",
+        "name": "Avsnitt 5",
+        "slug": "avsnitt-5",
+        "videoSvtId": "jd6kJ16",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55368949",
+         "changed": 1794235563
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/e6d1PYq/charles-dickens-lilla-dorrit/avsnitt-5"
+        },
+        "duration": 3118,
+        "number": 5,
+        "positionInSeason": "Säsong 1 — Avsnitt 5",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "KBwaDPJ",
+        "name": "Avsnitt 6",
+        "slug": "avsnitt-6",
+        "videoSvtId": "e9daw62",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55378915",
+         "changed": 1794325578
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KBwaDPJ/charles-dickens-lilla-dorrit/avsnitt-6"
+        },
+        "duration": 3118,
+        "number": 6,
+        "positionInSeason": "Säsong 1 — Avsnitt 6",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "erQBgyY",
+        "name": "Avsnitt 7",
+        "slug": "avsnitt-7",
+        "videoSvtId": "j4d6rJ6",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55379095",
+         "changed": 1794327356
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/erQBgyY/charles-dickens-lilla-dorrit/avsnitt-7"
+        },
+        "duration": 3120,
+        "number": 7,
+        "positionInSeason": "Säsong 1 — Avsnitt 7",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "ePBAbXb",
+        "name": "Avsnitt 8",
+        "slug": "avsnitt-8",
+        "videoSvtId": "e5dV5Z6",
+        "shortDescription": "Brittisk dramaserie från 2008",
+        "image": {
+         "id": "55379098",
+         "changed": 1794327357
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/ePBAbXb/charles-dickens-lilla-dorrit/avsnitt-8"
+        },
+        "duration": 3115,
+        "number": 8,
+        "positionInSeason": "Säsong 1 — Avsnitt 8",
+        "parent": {
+         "name": "Charles Dickens: Lilla Dorrit"
+        }
+       }
+      ]
+     }
+    ],
+    "episodes": [
+     {
+      "__typename": "Episode",
+      "svtId": "KrJXma1",
+      "name": "Avsnitt 1",
+      "slug": "avsnitt-1",
+      "videoSvtId": "jgWYJva",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55367038",
+       "changed": 1794219364
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1"
+      },
+      "duration": 3133,
+      "number": 1,
+      "positionInSeason": "Säsong 1 — Avsnitt 1",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "KVw6JyX",
+      "name": "Avsnitt 2",
+      "slug": "avsnitt-2",
+      "videoSvtId": "KGVpbL5",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55367041",
+       "changed": 1794219364
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/KVw6JyX/charles-dickens-lilla-dorrit/avsnitt-2"
+      },
+      "duration": 3129,
+      "number": 2,
+      "positionInSeason": "Säsong 1 — Avsnitt 2",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "Kxgarkk",
+      "name": "Avsnitt 3",
+      "slug": "avsnitt-3",
+      "videoSvtId": "KAMay5n",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55378501",
+       "changed": 1794323753
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/Kxgarkk/charles-dickens-lilla-dorrit/avsnitt-3"
+      },
+      "duration": 3120,
+      "number": 3,
+      "positionInSeason": "Säsong 1 — Avsnitt 3",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "KN3JdDn",
+      "name": "Avsnitt 4",
+      "slug": "avsnitt-4",
+      "videoSvtId": "eYqkgyL",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55378498",
+       "changed": 1794323752
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/KN3JdDn/charles-dickens-lilla-dorrit/avsnitt-4"
+      },
+      "duration": 3125,
+      "number": 4,
+      "positionInSeason": "Säsong 1 — Avsnitt 4",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "e6d1PYq",
+      "name": "Avsnitt 5",
+      "slug": "avsnitt-5",
+      "videoSvtId": "jd6kJ16",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55368949",
+       "changed": 1794235563
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/e6d1PYq/charles-dickens-lilla-dorrit/avsnitt-5"
+      },
+      "duration": 3118,
+      "number": 5,
+      "positionInSeason": "Säsong 1 — Avsnitt 5",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "KBwaDPJ",
+      "name": "Avsnitt 6",
+      "slug": "avsnitt-6",
+      "videoSvtId": "e9daw62",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55378915",
+       "changed": 1794325578
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/KBwaDPJ/charles-dickens-lilla-dorrit/avsnitt-6"
+      },
+      "duration": 3118,
+      "number": 6,
+      "positionInSeason": "Säsong 1 — Avsnitt 6",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "erQBgyY",
+      "name": "Avsnitt 7",
+      "slug": "avsnitt-7",
+      "videoSvtId": "j4d6rJ6",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55379095",
+       "changed": 1794327356
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/erQBgyY/charles-dickens-lilla-dorrit/avsnitt-7"
+      },
+      "duration": 3120,
+      "number": 7,
+      "positionInSeason": "Säsong 1 — Avsnitt 7",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "ePBAbXb",
+      "name": "Avsnitt 8",
+      "slug": "avsnitt-8",
+      "videoSvtId": "e5dV5Z6",
+      "shortDescription": "Brittisk dramaserie från 2008",
+      "image": {
+       "id": "55379098",
+       "changed": 1794327357
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/ePBAbXb/charles-dickens-lilla-dorrit/avsnitt-8"
+      },
+      "duration": 3115,
+      "number": 8,
+      "positionInSeason": "Säsong 1 — Avsnitt 8",
+      "parent": {
+       "name": "Charles Dickens: Lilla Dorrit"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

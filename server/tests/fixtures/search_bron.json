@@ -1,0 +1,282 @@
+{
+ "data": {
+  "searchPage": {
+   "flat": {
+    "hits": [
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "8qbz1Ax",
+        "name": "Bron över floden Kwai",
+        "slug": "bron-over-floden-kwai",
+        "videoSvtId": "jdqBoNa",
+        "shortDescription": "Brittisk långfilm från 1957",
+        "image": {
+         "id": "52599859",
+         "changed": 1742895518
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
+        },
+        "duration": 9288
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "jQ72vA2",
+        "name": "Bronsålderns kollaps",
+        "slug": "varldens-historia-bronsalderns-kollaps",
+        "videoSvtId": "KMVxoG3",
+        "shortDescription": "Australisk dokumentär",
+        "image": {
+         "id": "50699216",
+         "changed": 1696253044
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/jQ72vA2/varldens-historia-bronsalderns-kollaps"
+        },
+        "duration": 3192
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "edPyVWn",
+        "name": "En bro för mycket",
+        "slug": "en-bro-for-mycket",
+        "videoSvtId": "KN3nxYR",
+        "shortDescription": "Brittisk-amerikansk långfilm från 1977",
+        "image": {
+         "id": "55546579",
+         "changed": 1796200172
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/video/edPyVWn/en-bro-for-mycket"
+        },
+        "duration": 10135
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "j1q16bB",
+        "name": "Vår älskade låtskatt",
+        "slug": "var-alskade-latskatt",
+        "videoSvtId": "j1q5Bq4",
+        "shortDescription": "Svensk musikserie",
+        "image": {
+         "id": "54684377",
+         "changed": 1786441661
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/var-alskade-latskatt"
+        }
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "KAMd1gQ",
+        "name": "Jag for ner till bror",
+        "slug": "jag-for-ner-till-bror",
+        "videoSvtId": "8rQdDg3",
+        "shortDescription": "Svensk dramaserie",
+        "image": {
+         "id": "53456674",
+         "changed": 1764171968
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/jag-for-ner-till-bror"
+        }
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "eorzkv5",
+        "name": "Bakom varje man",
+        "slug": "bakom-varje-man",
+        "videoSvtId": "jz7A559",
+        "shortDescription": "Dansk dramakomediserie",
+        "image": {
+         "id": "54053215",
+         "changed": 1776326201
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/bakom-varje-man"
+        }
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "KZmQgJ6",
+        "name": "En ny början för min bror",
+        "slug": "en-ny-borjan-for-min-bror",
+        "videoSvtId": "jVAz9mo",
+        "shortDescription": "Dox",
+        "image": {
+         "id": "52132807",
+         "changed": 1731584756
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KZmQgJ6/en-ny-borjan-for-min-bror"
+        },
+        "duration": 3563
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "KBM7po9",
+        "name": "Min bror är bortom tornen",
+        "slug": "min-bror-ar-bortom-tornen",
+        "videoSvtId": "e3dvRdz",
+        "shortDescription": "Kortfilm",
+        "image": {
+         "id": "52686435",
+         "changed": 1744806924
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KBM7po9/min-bror-ar-bortom-tornen"
+        },
+        "duration": 721
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "KnbxVED",
+        "name": "Bror",
+        "slug": "bror",
+        "videoSvtId": "",
+        "shortDescription": "Svensk dramaserie",
+        "image": {
+         "id": "51192632",
+         "changed": 1706526956
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/bror"
+        }
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "eDmdAGZ",
+        "name": "Därför kollapsar broar",
+        "slug": "darfor-kollapsar-broar",
+        "videoSvtId": "jVwmXNN",
+        "shortDescription": "",
+        "image": {
+         "id": "52845687",
+         "changed": 1748611174
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/eDmdAGZ/darfor-kollapsar-broar"
+        },
+        "duration": 3519
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "eDmYwzB",
+        "name": "Angkor - den gömda djungelstaden",
+        "slug": "angkor-den-gomda-djungelstaden",
+        "videoSvtId": "8rQ4Z9m",
+        "shortDescription": "",
+        "image": {
+         "id": "55388899",
+         "changed": 1794415626
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/eDmYwzB/angkor-den-gomda-djungelstaden"
+        },
+        "duration": 3106
+       }
+      }
+     },
+     {
+      "teaser": {
+       "item": {
+        "__typename": "Single",
+        "svtId": "8WvrWxw",
+        "name": "Filmen om Kal P Dal",
+        "slug": "filmen-om-kal-p-dal",
+        "videoSvtId": "Kz7vaP5",
+        "shortDescription": "K special",
+        "image": {
+         "id": "54685931",
+         "changed": 1786456725
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/8WvrWxw/filmen-om-kal-p-dal"
+        },
+        "duration": 5584
+       }
+      }
+     }
+    ]
+   }
+  }
+ }
+}

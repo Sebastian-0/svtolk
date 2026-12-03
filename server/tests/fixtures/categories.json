@@ -1,0 +1,224 @@
+{
+ "data": {
+  "mainCategories": {
+   "categories": [
+    {
+     "id": "serier",
+     "heading": "Serier",
+     "image": {
+      "id": "51459544",
+      "changed": 1713946657
+     }
+    },
+    {
+     "id": "filmer",
+     "heading": "Filmer",
+     "image": {
+      "id": "51459480",
+      "changed": 1713946379
+     }
+    },
+    {
+     "id": "nyheter",
+     "heading": "Nyheter",
+     "image": {
+      "id": "51459528",
+      "changed": 1713946560
+     }
+    },
+    {
+     "id": "dokumentar",
+     "heading": "Dokumentär",
+     "image": {
+      "id": "51459472",
+      "changed": 1713946331
+     }
+    },
+    {
+     "id": "sport",
+     "heading": "Sport",
+     "image": {
+      "id": "51459548",
+      "changed": 1713946682
+     }
+    },
+    {
+     "id": "barn",
+     "heading": "Barn",
+     "image": {
+      "id": "51459460",
+      "changed": 1713946271
+     }
+    },
+    {
+     "id": "ung",
+     "heading": "Ung",
+     "image": {
+      "id": "53889667",
+      "changed": 1773071378
+     }
+    },
+    {
+     "id": "musikhjalpen",
+     "heading": "Musikhjälpen",
+     "image": {
+      "id": "55502788",
+      "changed": 1795704024
+     }
+    },
+    {
+     "id": "underhallning",
+     "heading": "Underhållning",
+     "image": {
+      "id": "51459552",
+      "changed": 1713946701
+     }
+    },
+    {
+     "id": "livsstil-och-reality",
+     "heading": "Livsstil & reality",
+     "image": {
+      "id": "51459520",
+      "changed": 1713946511
+     }
+    },
+    {
+     "id": "humor",
+     "heading": "Humor",
+     "image": {
+      "id": "51459484",
+      "changed": 1713946406
+     }
+    },
+    {
+     "id": "musik",
+     "heading": "Musik",
+     "image": {
+      "id": "51459524",
+      "changed": 1713946536
+     }
+    },
+    {
+     "id": "julstamning",
+     "heading": "Julstämning",
+     "image": {
+      "id": "52217923",
+      "changed": 1733491533
+     }
+    },
+    {
+     "id": "kultur",
+     "heading": "Kultur",
+     "image": {
+      "id": "51459488",
+      "changed": 1713946441
+     }
+    },
+    {
+     "id": "historia",
+     "heading": "Historia",
+     "image": {
+      "id": "54122869",
+      "changed": 1777879978
+     }
+    },
+    {
+     "id": "samhalle",
+     "heading": "Samhälle",
+     "image": {
+      "id": "51459536",
+      "changed": 1713946620
+     }
+    },
+    {
+     "id": "vetenskap",
+     "heading": "Vetenskap",
+     "image": {
+      "id": "54122866",
+      "changed": 1777879921
+     }
+    },
+    {
+     "id": "djur-och-natur",
+     "heading": "Djur & natur",
+     "image": {
+      "id": "51459464",
+      "changed": 1713946294
+     }
+    },
+    {
+     "id": "scen",
+     "heading": "Scen",
+     "image": {
+      "id": "51459540",
+      "changed": 1713946639
+     }
+    },
+    {
+     "id": "oppet-arkiv",
+     "heading": "Öppet arkiv",
+     "image": {
+      "id": "51459532",
+      "changed": 1713946599
+     }
+    },
+    {
+     "id": "finska-suomi",
+     "heading": "Finska / Suomi",
+     "image": {
+      "id": "52887384",
+      "changed": 1749806130
+     }
+    },
+    {
+     "id": "jiddisch-yiddish",
+     "heading": "Jiddisch/Yiddish",
+     "image": {
+      "id": "52887396",
+      "changed": 1749806261
+     }
+    },
+    {
+     "id": "meankieli",
+     "heading": "Meänkieli",
+     "image": {
+      "id": "52887399",
+      "changed": 1749806287
+     }
+    },
+    {
+     "id": "romani",
+     "heading": "Romani",
+     "image": {
+      "id": "52887402",
+      "changed": 1749806310
+     }
+    },
+    {
+     "id": "samiska-sami",
+     "heading": "Samiska / Sámi",
+     "image": {
+      "id": "52887387",
+      "changed": 1749806154
+     }
+    },
+    {
+     "id": "syntolkat",
+     "heading": "Syntolkat",
+     "image": {
+      "id": "52106559",
+      "changed": 0
+     }
+    },
+    {
+     "id": "teckensprak",
+     "heading": "Teckenspråk",
+     "image": {
+      "id": "52106563",
+      "changed": 0
+     }
+    }
+   ]
+  }
+ }
+}

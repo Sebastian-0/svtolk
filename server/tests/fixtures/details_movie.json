@@ -1,0 +1,79 @@
+{
+ "data": {
+  "detailsPageByPath": {
+   "item": {
+    "__typename": "Single",
+    "svtId": "8qbz1Ax",
+    "name": "Bron över floden Kwai",
+    "slug": "bron-over-floden-kwai",
+    "videoSvtId": "jdqBoNa",
+    "shortDescription": "Brittisk långfilm från 1957",
+    "image": {
+     "id": "52599859",
+     "changed": 1742895518
+    },
+    "restrictions": {
+     "drmCopyProtection": true
+    },
+    "urls": {
+     "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
+    },
+    "duration": 9288,
+    "longDescription": "Under andra världskriget får en grupp brittiska krigsfångar i uppdrag av japanerna att bygga en järnvägsbro över floden Kwai. Samtidigt kämpar sig en brittisk kommandostyrka genom djungeln för att spränga den strategiskt viktiga bron. Filmen blev sjufaldigt Oscarsbelönad. Regi: David Lean. I rollerna: Alec Guinness, William Holden, Jack Hawkins, Sessue Hayakawa, James Donald, m.fl. (The Bridge on the River Kwai)",
+    "seasons": [
+     {
+      "name": "Avsnitt",
+      "number": 1,
+      "episodes": [
+       {
+        "__typename": "Episode",
+        "svtId": "8qbz1Ax",
+        "name": "Bron över floden Kwai",
+        "slug": "bron-over-floden-kwai",
+        "videoSvtId": "jdqBoNa",
+        "shortDescription": "Brittisk långfilm från 1957",
+        "image": {
+         "id": "52599859",
+         "changed": 1742895518
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
+        },
+        "duration": 9288,
+        "number": 1,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Bron över floden Kwai"
+        }
+       }
+      ]
+     }
+    ],
+    "episodes": [
+     {
+      "__typename": "Single",
+      "svtId": "8qbz1Ax",
+      "name": "Bron över floden Kwai",
+      "slug": "bron-over-floden-kwai",
+      "videoSvtId": "jdqBoNa",
+      "shortDescription": "Brittisk långfilm från 1957",
+      "image": {
+       "id": "52599859",
+       "changed": 1742895518
+      },
+      "restrictions": {
+       "drmCopyProtection": true
+      },
+      "urls": {
+       "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
+      },
+      "duration": 9288
+     }
+    ]
+   }
+  }
+ }
+}

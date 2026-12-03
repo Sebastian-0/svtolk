@@ -1,0 +1,460 @@
+{
+ "data": {
+  "categoryPage": {
+   "heading": "Serier",
+   "tabs": [
+    {
+     "name": "Upptäck",
+     "selections": [
+      {
+       "name": "Vi rekommenderar",
+       "items": [
+        {
+         "item": {
+          "__typename": "Episode",
+          "svtId": "eXY57L7",
+          "name": "I vår herres hage - julspecial",
+          "slug": "i-var-herres-hage-julspecial",
+          "videoSvtId": "KAM345M",
+          "shortDescription": "Brittisk dramaserie från 2025",
+          "image": {
+           "id": "55428706",
+           "changed": 1794908350
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/video/eXY57L7/i-var-herres-hage/i-var-herres-hage-julspecial"
+          },
+          "duration": 3295,
+          "number": 1,
+          "positionInSeason": "Julspecial säsong 6 — Avsnitt 1",
+          "parent": {
+           "name": "I vår herres hage"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "e5dV99X",
+          "name": "Charles Dickens: Lilla Dorrit",
+          "slug": "charles-dickens-lilla-dorrit",
+          "videoSvtId": "jgWYJva",
+          "shortDescription": "Brittisk dramaserie",
+          "image": {
+           "id": "55367689",
+           "changed": 1794226618
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/charles-dickens-lilla-dorrit"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "8YqqVBQ",
+          "name": "Torpeden",
+          "slug": "torpeden",
+          "videoSvtId": "KPBnD91",
+          "shortDescription": "Brittisk actionthriller",
+          "image": {
+           "id": "55529191",
+           "changed": 1796048153
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/torpeden"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "Trailer",
+          "svtId": "eYqkMgy",
+          "name": "Trailer: Tunna blå linjen (säsong 4)",
+          "slug": "trailer-tunna-bla-linjen-sasong-4",
+          "videoSvtId": "eYqkMgy",
+          "shortDescription": "Våra poliser har mycket att göra under julen med halkolyckor, julbordsfyllor och fyrverkerikrig på Möllan. Men den här julen är annorlunda. Staden konfronteras med en ny typ av brottslighet. Betallösningar slutar plötsligt att fungera, mobilerna krånglar, tågen slutar att gå. Är det cyberattacker eller den mänskliga faktorn? Det blir en jul med svåra utmaningar för våra poliser, både i jobbet och privat. Premiär 24 december 2026.",
+          "image": {
+           "id": "55489645",
+           "changed": 1795593684
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/klipp/eYqkMgy/trailer-tunna-bla-linjen-sasong-4"
+          },
+          "duration": 87
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "egBDAYn",
+          "name": "Pappahelger",
+          "slug": "pappahelger",
+          "videoSvtId": "egWz2xb",
+          "shortDescription": "Isländsk tragikomisk dramaserie",
+          "image": {
+           "id": "55305019",
+           "changed": 1793364056
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/pappahelger"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "name": "Populärt",
+       "items": [
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "8MypDGa",
+          "name": "Skulden",
+          "slug": "skulden-1",
+          "videoSvtId": "jVw662g",
+          "shortDescription": "Brittisk kriminalserie",
+          "image": {
+           "id": "55296985",
+           "changed": 1793289471
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/skulden-1"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "8PB9z5Y",
+          "name": "Bara sex",
+          "slug": "bara-sex",
+          "videoSvtId": "84oR1DW",
+          "shortDescription": "Svensk dramaserie",
+          "image": {
+           "id": "55215607",
+           "changed": 1792414770
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/bara-sex"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "86JDx6o",
+          "name": "Sunes jul",
+          "slug": "sunes-jul",
+          "videoSvtId": "KGbxXwj",
+          "shortDescription": "Julkalendern 1991",
+          "image": {
+           "id": "50870640",
+           "changed": 1701420930
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/sunes-jul"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "e3k5QE2",
+          "name": "I vår herres hage",
+          "slug": "i-var-herres-hage",
+          "videoSvtId": "e2doJPn",
+          "shortDescription": "Brittisk dramaserie",
+          "image": {
+           "id": "53578360",
+           "changed": 1766369771
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/i-var-herres-hage"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "jvvar1Y",
+          "name": "The Split Up",
+          "slug": "the-split-up",
+          "videoSvtId": "8rQBgdY",
+          "shortDescription": "Brittisk dramaserie",
+          "image": {
+           "id": "55347682",
+           "changed": 1793893848
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/the-split-up"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Kommande",
+     "selections": [
+      {
+       "name": "Imorgon",
+       "items": [
+        {
+         "item": {
+          "__typename": "Episode",
+          "svtId": "ePvVdRm",
+          "name": "1. Ur kurs",
+          "slug": "1-ur-kurs",
+          "videoSvtId": "j362bgB",
+          "shortDescription": "Svensk satirserie från 2024",
+          "image": {
+           "id": "52199307",
+           "changed": 1733145372
+          },
+          "restrictions": {
+           "drmCopyProtection": false
+          },
+          "urls": {
+           "svtplay": "/video/ePvVdRm/whiskey-on-the-rocks/1-ur-kurs"
+          },
+          "duration": 1718,
+          "number": 1,
+          "positionInSeason": "Säsong 1 — Avsnitt 1",
+          "parent": {
+           "name": "Whiskey on the rocks"
+          }
+         }
+        }
+       ]
+      },
+      {
+       "name": "Onsdag 9 december",
+       "items": [
+        {
+         "item": {
+          "__typename": "Episode",
+          "svtId": "j16GYEX",
+          "name": "Avsnitt 1",
+          "slug": "avsnitt-1",
+          "videoSvtId": "8rQoR2n",
+          "shortDescription": "En berättelse om kärlek och hämnd, baserad på Charles Dickens klassiker",
+          "image": {
+           "id": "55529194",
+           "changed": 1796048153
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/video/j16GYEX/charles-dickens-a-tale-of-two-cities/avsnitt-1"
+          },
+          "duration": 3405,
+          "number": 1,
+          "positionInSeason": "Säsong 1 — Avsnitt 1",
+          "parent": {
+           "name": "Charles Dickens: A tale of two cities"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "Episode",
+          "svtId": "eDmYRRw",
+          "name": "Avsnitt 1",
+          "slug": "avsnitt-1",
+          "videoSvtId": "89d3gP6",
+          "shortDescription": "Brittiskt juldrama från 2025",
+          "image": {
+           "id": "55450336",
+           "changed": 1795099021
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/video/eDmYRRw/barnmorskan-i-east-end/avsnitt-1"
+          },
+          "duration": 3493,
+          "number": 1,
+          "positionInSeason": "Julspecial säsong 15 — Avsnitt 1",
+          "parent": {
+           "name": "Barnmorskan i East End"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "Episode",
+          "svtId": "e4dn1Wo",
+          "name": "Avsnitt 2",
+          "slug": "avsnitt-2",
+          "videoSvtId": "jBwJrBb",
+          "shortDescription": "Brittiskt juldrama från 2025",
+          "image": {
+           "id": "55481893",
+           "changed": 1795513566
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/video/e4dn1Wo/barnmorskan-i-east-end/avsnitt-2"
+          },
+          "duration": 3519,
+          "number": 2,
+          "positionInSeason": "Julspecial säsong 15 — Avsnitt 2",
+          "parent": {
+           "name": "Barnmorskan i East End"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Program A-Ö",
+     "selections": [
+      {
+       "name": "Program A-Ö",
+       "items": [
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "8z7vDQ6",
+          "name": "Agatha Christie: ABC-morden",
+          "slug": "agatha-christie-abc-morden",
+          "videoSvtId": "eJyoav6",
+          "shortDescription": "Brittisk kriminalserie",
+          "image": {
+           "id": "54201217",
+           "changed": 1779446326
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/agatha-christie-abc-morden"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "eb3o6D9",
+          "name": "Agatha Christie: Den gula hästen",
+          "slug": "agatha-christie-den-gula-hasten",
+          "videoSvtId": "jEqo7Am",
+          "shortDescription": "Brittisk kriminalserie",
+          "image": {
+           "id": "53799968",
+           "changed": 1771331518
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/agatha-christie-den-gula-hasten"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "eXv13bD",
+          "name": "Agatha Christie: Huset på udden",
+          "slug": "agatha-christie-huset-pa-udden",
+          "videoSvtId": "e9dyxAd",
+          "shortDescription": "Brittisk kriminalserie",
+          "image": {
+           "id": "53764174",
+           "changed": 1770633536
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/agatha-christie-huset-pa-udden"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "jQr6B2x",
+          "name": "Agatha Christie: Och så var de bara en",
+          "slug": "agatha-christie-och-sa-var-de-bara-en",
+          "videoSvtId": "KvvkA4Y",
+          "shortDescription": "Brittisk kriminalserie",
+          "image": {
+           "id": "54452633",
+           "changed": 1783079862
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/agatha-christie-och-sa-var-de-bara-en"
+          }
+         }
+        },
+        {
+         "item": {
+          "__typename": "TvSeries",
+          "svtId": "KwqMRN6",
+          "name": "Agatha Christie: Varför bad de inte Evans?",
+          "slug": "agatha-christie-varfor-bad-de-inte-evans",
+          "videoSvtId": "egWPwmd",
+          "shortDescription": "Brittisk deckarserie från 2022",
+          "image": {
+           "id": "53971366",
+           "changed": 1774541065
+          },
+          "restrictions": {
+           "drmCopyProtection": true
+          },
+          "urls": {
+           "svtplay": "/agatha-christie-varfor-bad-de-inte-evans"
+          }
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

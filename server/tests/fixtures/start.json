@@ -1,0 +1,669 @@
+{
+ "data": {
+  "startForSvtPlay": {
+   "selections": [
+    {
+     "name": "Vi rekommenderar",
+     "items": [
+      {
+       "item": {
+        "__typename": "Episode",
+        "svtId": "e9d5ooE",
+        "name": "3. Lugnet före stormen",
+        "slug": "3-lugnet-fore-stormen",
+        "videoSvtId": "e6do77r",
+        "shortDescription": "",
+        "image": {
+         "id": "55441513",
+         "changed": 1795018023
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/e9d5ooE/julkalendern-den-ofrivillige-tomten/3-lugnet-fore-stormen"
+        },
+        "duration": 813,
+        "number": 3,
+        "positionInSeason": "Säsong 1 — Avsnitt 3",
+        "parent": {
+         "name": "Julkalendern: Den ofrivillige tomten"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "Episode",
+        "svtId": "eZxgm3M",
+        "name": "Idag 11:55",
+        "slug": "idag-11-55",
+        "videoSvtId": "8z74VRE",
+        "shortDescription": "",
+        "image": {
+         "id": "55419202",
+         "changed": 1794820477
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/eZxgm3M/simning-vm-kortbana/idag-11-55"
+        },
+        "duration": 10800,
+        "number": 6,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Simning: VM kortbana"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "8PB9z5Y",
+        "name": "Bara sex",
+        "slug": "bara-sex",
+        "videoSvtId": "84oR1DW",
+        "shortDescription": "Svensk dramaserie",
+        "image": {
+         "id": "55215607",
+         "changed": 1792414770
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/bara-sex"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "Single",
+        "svtId": "jQ7EPR7",
+        "name": "Kulturnyheterna special: Filmen alla pratar om",
+        "slug": "kulturnyheterna-special-filmen-alla-pratar-om",
+        "videoSvtId": "KVw63PB",
+        "shortDescription": "",
+        "image": {
+         "id": "55536799",
+         "changed": 1796114209
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/jQ7EPR7/kulturnyheterna-special-filmen-alla-pratar-om"
+        },
+        "duration": 1717
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "8Mypobg",
+        "name": "Uppdrag granskning: Du har adhd",
+        "slug": "uppdrag-granskning-du-har-adhd",
+        "videoSvtId": "Kn4k6ND",
+        "shortDescription": "En granskning i fyra delar",
+        "image": {
+         "id": "55460461",
+         "changed": 1795181296
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/uppdrag-granskning-du-har-adhd"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "KMypRW3",
+        "name": "De svenska supermodellerna",
+        "slug": "de-svenska-supermodellerna",
+        "videoSvtId": "K5ddRME",
+        "shortDescription": "90-talets glamour, berömmelse och baksidor – med deras egna ord",
+        "image": {
+         "id": "55111340",
+         "changed": 1791249371
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/de-svenska-supermodellerna"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Nytt på Play",
+     "items": [
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "8YqqVBQ",
+        "name": "Torpeden",
+        "slug": "torpeden",
+        "videoSvtId": "KPBnD91",
+        "shortDescription": "Brittisk actionthriller",
+        "image": {
+         "id": "55529191",
+         "changed": 1796048153
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/torpeden"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "Kz7vpYa",
+        "name": "Julkalendern: Den ofrivillige tomten",
+        "slug": "julkalendern-den-ofrivillige-tomten",
+        "videoSvtId": "eYqAJJg",
+        "shortDescription": "Julkalendern 2026",
+        "image": {
+         "id": "55419109",
+         "changed": 1794819373
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/julkalendern-den-ofrivillige-tomten"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "e5dV99X",
+        "name": "Charles Dickens: Lilla Dorrit",
+        "slug": "charles-dickens-lilla-dorrit",
+        "videoSvtId": "jgWYJva",
+        "shortDescription": "Brittisk dramaserie",
+        "image": {
+         "id": "55367689",
+         "changed": 1794226618
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/charles-dickens-lilla-dorrit"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvShow",
+        "svtId": "KQYbg3B",
+        "name": "Musikhjälpen",
+        "slug": "musikhjalpen",
+        "videoSvtId": "8PBAb7m",
+        "shortDescription": "Din musik – och ditt engagemang – räddar liv",
+        "image": {
+         "id": "55529323",
+         "changed": 1796049391
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/musikhjalpen"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "Episode",
+        "svtId": "eXY57L7",
+        "name": "I vår herres hage - julspecial",
+        "slug": "i-var-herres-hage-julspecial",
+        "videoSvtId": "KAM345M",
+        "shortDescription": "Brittisk dramaserie från 2025",
+        "image": {
+         "id": "55428706",
+         "changed": 1794908350
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/video/eXY57L7/i-var-herres-hage/i-var-herres-hage-julspecial"
+        },
+        "duration": 3295,
+        "number": 1,
+        "positionInSeason": "Julspecial säsong 6 — Avsnitt 1",
+        "parent": {
+         "name": "I vår herres hage"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "Single",
+        "svtId": "Kv149rD",
+        "name": "Die Hard",
+        "slug": "die-hard",
+        "videoSvtId": "jR5mp6W",
+        "shortDescription": "Amerikansk actionthriller från 1988",
+        "image": {
+         "id": "55472473",
+         "changed": 1795424770
+        },
+        "restrictions": {
+         "drmCopyProtection": true
+        },
+        "urls": {
+         "svtplay": "/video/Kv149rD/die-hard"
+        },
+        "duration": 7601
+       }
+      }
+     ]
+    },
+    {
+     "name": "Fortsätt titta",
+     "items": []
+    },
+    {
+     "name": "Julkalendrar",
+     "items": [
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "Kz7vpYa",
+        "name": "Julkalendern: Den ofrivillige tomten",
+        "slug": "julkalendern-den-ofrivillige-tomten",
+        "videoSvtId": "eYqAJJg",
+        "shortDescription": "Julkalendern 2026",
+        "image": {
+         "id": "55419109",
+         "changed": 1794819373
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/julkalendern-den-ofrivillige-tomten"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "KwqdAor",
+        "name": "Trolltider - legenden om bergatrollet",
+        "slug": "trolltider-legenden-om-bergatrollet",
+        "videoSvtId": "edAxV9A",
+        "shortDescription": "Julkalendern 2023: Ett spännande äventyr i en magisk trollvärld",
+        "image": {
+         "id": "50827940",
+         "changed": 1700149552
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/trolltider-legenden-om-bergatrollet"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "86JDx6o",
+        "name": "Sunes jul",
+        "slug": "sunes-jul",
+        "videoSvtId": "KGbxXwj",
+        "shortDescription": "Julkalendern 1991",
+        "image": {
+         "id": "50870640",
+         "changed": 1701420930
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/sunes-jul"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "jakBAxP",
+        "name": "Bolibompa: Julkalender",
+        "slug": "bolibompa-julkalender",
+        "videoSvtId": "8y2RD9x",
+        "shortDescription": "Julkalender för de minsta",
+        "image": {
+         "id": "53395963",
+         "changed": 1763031415
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/bolibompa-julkalender"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "eWkGma3",
+        "name": "Mysteriet på Greveholm",
+        "slug": "mysteriet-pa-greveholm",
+        "videoSvtId": "jRgMY4K",
+        "shortDescription": "Julkalendern 1996",
+        "image": {
+         "id": "24667602",
+         "changed": 1686136977
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/mysteriet-pa-greveholm"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "8YwqJzn",
+        "name": "Panik i tomteverkstan",
+        "slug": "panik-i-tomteverkstan",
+        "videoSvtId": "8rJg2mx",
+        "shortDescription": "Julkalendern 2019: Kommer Tomten hinna rycka upp sig i tid innan julafton?",
+        "image": {
+         "id": "24092554",
+         "changed": 1686137051
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/panik-i-tomteverkstan"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "Få snabb koll på nyhetsflödet",
+     "items": [
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "KPBVE9y",
+        "name": "Dödssiffran i Nepal höjs till över 5 000",
+        "slug": "dodssiffran-i-nepal-hojs-till-over-5-000",
+        "videoSvtId": "KPBVE9y",
+        "shortDescription": "Nepals katastrofmyndighet uppger att nästan 4 000 saknade nu bekräftats döda. Det höjer dödssiffran efter störtfloden till 5 366. Foto: Niranjan Shrestha  /AP/TT",
+        "image": {
+         "id": "55558798",
+         "changed": 1796301543
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/KPBVE9y/dodssiffran-i-nepal-hojs-till-over-5-000"
+        },
+        "duration": 37
+       }
+      },
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "KqPYpW9",
+        "name": "SD röstar på övergångsbudgeten",
+        "slug": "sd-rostar-pa-overgangsbudgeten",
+        "videoSvtId": "KqPYpW9",
+        "shortDescription": "Sverigedemokraterna meddelar i en debattartikel att de inte kommer att rösta på regeringens budget. Här förklaras vad beskedet kan innebära för Ulf Kristersson. Foto: Christine Olsson/TT",
+        "image": {
+         "id": "55558015",
+         "changed": 1796295262
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/KqPYpW9/sd-rostar-pa-overgangsbudgeten"
+        },
+        "duration": 46
+       }
+      },
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "e4dXazo",
+        "name": "Så planerade Vilma Andersson mordet",
+        "slug": "sa-planerade-vilma-andersson-mordet",
+        "videoSvtId": "e4dXazo",
+        "shortDescription": "Polisens utredning kartlägger sökningar och inköp före mordet. Vilma Andersson nekar till mord men har tidigare erkänt gravfridsbrott. Foto: Polisens förundersökning",
+        "image": {
+         "id": "55557955",
+         "changed": 1796295140
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/e4dXazo/sa-planerade-vilma-andersson-mordet"
+        },
+        "duration": 44
+       }
+      },
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "j1qgBBb",
+        "name": "Därför är \"Aqua splash\" 2027 års färg",
+        "slug": "darfor-ar-aqua-splash-2027-ars-farg",
+        "videoSvtId": "j1qgBBb",
+        "shortDescription": "Färgvalet ska symbolisera människans dragning mot naturen i takt med AI:s framfart Vissa menar att valet är kopplat till den \"blåa vågen\", alltså demokraternas framgång i det amerikanska mellanårsvalet. Andra säger att det är en nostalgisk blinking till alla nittiotalsungar. Eller kan det vara Elizebeth Holmes ögon i dokumentären You can see everything som inspirerat? New York Times tror att färgen har kopplingar till Zara Larssons estetik och det delfin-meme som hon kommit att förknippas med. Foto: PANTONE",
+        "image": {
+         "id": "55557409",
+         "changed": 1796291246
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/j1qgBBb/darfor-ar-aqua-splash-2027-ars-farg"
+        },
+        "duration": 40
+       }
+      },
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "8PBV2mg",
+        "name": "Tullverket varnar för spetsad ecstasy – kan vara livsfarligt",
+        "slug": "tullverket-varnar-for-spetsad-ecstasy-kan-vara-livsfarligt",
+        "videoSvtId": "8PBV2mg",
+        "shortDescription": "Tullverket beslagtog tabletterna på en postterminal i södra Sverige. En analys visade att de innehöll PMMA, som kan ge allvarliga och livshotande skador. Foto: Tullverket",
+        "image": {
+         "id": "55549972",
+         "changed": 1796222201
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/8PBV2mg/tullverket-varnar-for-spetsad-ecstasy-kan-vara-livsfarligt"
+        },
+        "duration": 39
+       }
+      },
+      {
+       "item": {
+        "__typename": "Clip",
+        "svtId": "eEqBXJz",
+        "name": "Här är svenskarnas mest lyssnade låtar och poddar",
+        "slug": "har-ar-svenskarnas-mest-lyssnade-latar-och-poddar",
+        "videoSvtId": "eEqBXJz",
+        "shortDescription": "Nu har både Apple och Spotify släppt vad vi i Sverige lyssnat mest på i år. Foto: Fredrik Sandberg/TT",
+        "image": {
+         "id": "55548673",
+         "changed": 1796213956
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/klipp/eEqBXJz/har-ar-svenskarnas-mest-lyssnade-latar-och-poddar"
+        },
+        "duration": 46
+       }
+      }
+     ]
+    },
+    {
+     "name": "Populärt",
+     "items": [
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "Kz7vpYa",
+        "name": "Julkalendern: Den ofrivillige tomten",
+        "slug": "julkalendern-den-ofrivillige-tomten",
+        "videoSvtId": "eYqAJJg",
+        "shortDescription": "Julkalendern 2026",
+        "image": {
+         "id": "55419109",
+         "changed": 1794819373
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/julkalendern-den-ofrivillige-tomten"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "Episode",
+        "svtId": "erQ4EzE",
+        "name": "Torsdag 3 december",
+        "slug": "torsdag-3-december",
+        "videoSvtId": "8PBAb7m",
+        "shortDescription": "",
+        "image": {
+         "id": "55529323",
+         "changed": 1796049391
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/erQ4EzE/musikhjalpen/torsdag-3-december"
+        },
+        "duration": 86340,
+        "number": 18,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Musikhjälpen"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "KqPAx9Q",
+        "name": "Julkalendern 2026: Lucköppningen",
+        "slug": "julkalendern-2026-luckoppningen-1",
+        "videoSvtId": "jgW5X7X",
+        "shortDescription": "Malin Olsson öppnar julkalenderns luckor tillsammans med gäster",
+        "image": {
+         "id": "55427899",
+         "changed": 1794905154
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/julkalendern-2026-luckoppningen-1"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "jpmQD3q",
+        "name": "Gift vid första ögonkastet",
+        "slug": "gift-vid-forsta-ogonkastet",
+        "videoSvtId": "e3dwqyx",
+        "shortDescription": "Omdiskuterat relationsprogram",
+        "image": {
+         "id": "54606008",
+         "changed": 1785318356
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/gift-vid-forsta-ogonkastet"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvSeries",
+        "svtId": "jdwG6zw",
+        "name": "Allt för Sverige",
+        "slug": "allt-for-sverige",
+        "videoSvtId": "K1qQYdw",
+        "shortDescription": "Svensk-amerikaner ger allt för att få träffa sin förlorade svenska släkt",
+        "image": {
+         "id": "55235545",
+         "changed": 1792595786
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/allt-for-sverige"
+        }
+       }
+      },
+      {
+       "item": {
+        "__typename": "TvShow",
+        "svtId": "ey22XnB",
+        "name": "Updejt",
+        "slug": "updejt",
+        "videoSvtId": "KN3PExV",
+        "shortDescription": "Eftersnack till Gift vid första ögonkastet",
+        "image": {
+         "id": "55512631",
+         "changed": 1795783373
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/updejt"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
