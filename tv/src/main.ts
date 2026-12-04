@@ -12,7 +12,7 @@ import { categoriesView, homeView, showView, type Screens } from "./views/screen
 import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
 
-const SPLASH_FADE_MS = 400;
+const SPLASH_MAX_MS = 10_000;
 const DRM_MESSAGE = "Copy-protected (DRM): SVT only allows this in its own app.";
 
 function storage(): Storage | null {
@@ -95,10 +95,14 @@ export function start(root: HTMLElement): void {
     const splash = look.splash();
     root.append(splash);
     router.push(home);
-    void home.firstLoad.then(() => {
+    const dismiss = () => {
+      if (splash.classList.contains("is-leaving")) return;
       splash.classList.add("is-leaving");
-      window.setTimeout(() => splash.remove(), SPLASH_FADE_MS);
-    });
+      splash.addEventListener("transitionend", () => splash.remove(), { once: true });
+      window.setTimeout(() => splash.remove(), 1000);
+    };
+    void home.firstLoad.then(dismiss);
+    window.setTimeout(dismiss, SPLASH_MAX_MS);
     void loadLanguages();
   } else {
     router.push(
@@ -118,6 +122,10 @@ export function start(root: HTMLElement): void {
   document.addEventListener("keydown", (event) => {
     const action = actionFor(event);
     if (!action) return;
+    if (root.querySelector(".splash")) {
+      event.preventDefault();
+      return;
+    }
     if (isTypingTarget(event.target) && action !== "down" && action !== "up" && action !== "back") return;
     event.preventDefault();
     router.handle(action);

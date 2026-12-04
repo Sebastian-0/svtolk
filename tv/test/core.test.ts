@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ApiError } from "../src/api/client";
+import { ApiClient, ApiError } from "../src/api/client";
 import { actionFor, isTypingTarget } from "../src/input/keys";
 import { FocusGrid } from "../src/nav/focus";
 import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
@@ -218,5 +218,15 @@ describe("SubtitleLoader", () => {
 
     loader.stop();
     expect(timers.pending).toBe(0);
+  });
+});
+
+describe("ApiClient timeouts", () => {
+  it("gives up on a server that never answers", async () => {
+    const hang = (_url: string, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted"))));
+    const api = new ApiClient("http://pi:8000", hang, 20);
+
+    await expect(api.start()).rejects.toThrow("didn't answer in time");
   });
 });

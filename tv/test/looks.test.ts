@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyLook, lookById } from "../src/looks";
 import { classic } from "../src/looks/classic";
 import { pageNumber, svtolk, teletextClock } from "../src/looks/svtolk";
@@ -91,6 +91,8 @@ describe("home header and start-up screen", () => {
     expect(classic.brand().textContent).toBe("SVT Play");
   });
 
+  afterEach(() => vi.useRealTimers());
+
   it("SVTolk's splash hunts for page 100 until it is removed", () => {
     vi.useFakeTimers();
     const splash = svtolk.splash();
@@ -101,7 +103,6 @@ describe("home header and start-up screen", () => {
     splash.remove();
     vi.advanceTimersByTime(90 * 3);
     expect(counter.textContent).toBe("P122");
-    vi.useRealTimers();
     expect(classic.splash().querySelector(".splash__spinner")).not.toBeNull();
   });
 });
