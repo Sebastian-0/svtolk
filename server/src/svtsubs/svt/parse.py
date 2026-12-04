@@ -1,6 +1,7 @@
 """Turns raw SVT API responses into this app's models. Pure functions, no I/O."""
 
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 from svtsubs.svt.models import (
@@ -41,12 +42,15 @@ def image_url(image: JSON | None, width: int = IMAGE_WIDTH) -> str | None:
     )
 
 
-def parse_item(raw: JSON | None, season: int | None = None) -> Item | None:
-    """Returns None for content this app cannot show, such as playlists."""
+def parse_item(
+    raw: JSON | None, season: int | None = None, now: datetime | None = None
+) -> Item | None:
+    """Returns None for content this app cannot show, such as playlists or
+    broadcasts that haven't aired yet."""
     if not raw:
         return None
     kind = _KINDS.get(raw.get("__typename", ""))
-    if kind is None:
+    if kind is None or _not_yet_available(raw, now):
         return None
     path = (raw.get("urls") or {}).get("svtplay") or ""
     if not path:
@@ -71,9 +75,24 @@ def parse_item(raw: JSON | None, season: int | None = None) -> Item | None:
         path=path,
         duration_s=raw.get("duration"),
         season=season if kind is ItemKind.EPISODE else None,
-        episode=raw.get("number") if kind is ItemKind.EPISODE else None,
+        # News and other broadcasts have no season position, and their
+        # numbers are SVT's internal counters, shared across editions.
+        episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
     )
+
+
+def _not_yet_available(raw: JSON, now: datetime | None) -> bool:
+    valid_from = raw.get("validFrom")
+    if not valid_from:
+        return False
+    try:
+        starts = datetime.fromisoformat(valid_from)
+    except ValueError:
+        return False
+    if starts.tzinfo is None:
+        return False
+    return starts > (now or datetime.now(UTC))
 
 
 def _items(raw_items: list[JSON]) -> list[Item]:
@@ -143,7 +162,7 @@ def kicker(raw: JSON) -> str:
     return " · ".join(part for part in (kind, span) if part)
 
 
-def parse_details(data: JSON) -> Details | None:
+def parse_details(data: JSON, now: datetime | None = None) -> Details | None:
     page = data.get("detailsPageByPath")
     if not page:
         return None
@@ -155,7 +174,7 @@ def parse_details(data: JSON) -> Details | None:
     if item.kind is ItemKind.SHOW:
         for raw_season in raw.get("seasons") or []:
             episodes = [
-                parse_item(e, season=raw_season.get("number"))
+                parse_item(e, season=raw_season.get("number"), now=now)
                 for e in raw_season.get("episodes") or []
             ]
             kept = [e for e in episodes if e is not None]
@@ -163,7 +182,9 @@ def parse_details(data: JSON) -> Details | None:
                 seasons.append(Season(name=raw_season.get("name") or "", episodes=kept))
         if not seasons:
             loose = [
-                e for e in map(parse_item, raw.get("episodes") or []) if e is not None
+                e
+                for e in (parse_item(e, now=now) for e in raw.get("episodes") or [])
+                if e is not None
             ]
             if loose:
                 seasons.append(Season(name="Avsnitt", episodes=loose))

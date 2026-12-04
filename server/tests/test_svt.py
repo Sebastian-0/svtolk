@@ -1,4 +1,6 @@
+import copy
 import json
+from datetime import UTC, datetime
 from collections.abc import AsyncIterator
 
 import httpx
@@ -239,3 +241,31 @@ def test_kicker_ignores_clips_nulls_and_years_already_given() -> None:
 
     raw["shortDescription"] = "Svensk serie"
     assert parse.kicker(raw) == "Svensk serie · 2019"
+
+
+def test_details_hide_broadcasts_that_havent_aired() -> None:
+    data = copy.deepcopy(load_json("details_news.json")["data"])
+    seasons = data["detailsPageByPath"]["item"]["seasons"]
+    seasons[0]["episodes"][0]["validFrom"] = "2027-01-10T19:30:00+01:00"
+    seasons[0]["episodes"][1]["validFrom"] = "2027-01-03T19:30:00+01:00"
+    for episode in seasons[1]["episodes"]:
+        episode["validFrom"] = "2027-02-01T18:00:00+01:00"
+    now = datetime(2027, 1, 4, 12, 0, tzinfo=UTC)
+
+    details = parse.parse_details(data, now=now)
+
+    assert details is not None
+    names = [season.name for season in details.seasons]
+    assert seasons[1]["name"] not in names
+    first = details.seasons[0].episodes
+    assert len(first) == len(seasons[0]["episodes"]) - 1
+    assert first[0].video_id == seasons[0]["episodes"][1]["videoSvtId"]
+
+
+def test_episode_numbers_only_for_episodes_placed_in_a_season() -> None:
+    news = parse.parse_details(load_json("details_news.json")["data"])
+    series = parse.parse_details(load_json("details_series.json")["data"])
+
+    assert news is not None and series is not None
+    assert {e.episode for s in news.seasons for e in s.episodes} == {None}
+    assert series.seasons[0].episodes[1].episode == 2
