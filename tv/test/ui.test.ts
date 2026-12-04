@@ -133,6 +133,34 @@ describe("RowsBrowser", () => {
 
       expect(steps).toEqual(["translateY(-80px)", "translateY(-380px)", "translateY(-300px)", "translateY(0px)"]);
     });
+
+    it("leaves room for the last row's bottom margin", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 500);
+      layout(browser.element.querySelector(".rows__body")!, { top: 0, height: 580 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => {
+        layout(row, { top: i * 300, height: 280 });
+        (row as HTMLElement).style.marginBottom = "20px";
+      });
+
+      browser.onAction("down");
+
+      expect(transform(browser.element.querySelector(".rows__body"))).toBe("translateY(-100px)");
+    });
+
+    it("returns to the wanted column after passing through a shorter row", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide().slice(0, 2) }, { cards: fiveWide() }]);
+
+      for (const key of ["right", "right", "right", "right", "down"] as const) browser.onAction(key);
+      expect(browser.position).toEqual({ row: 1, col: 1 });
+      browser.onAction("down");
+      expect(browser.position).toEqual({ row: 2, col: 4 });
+      browser.onAction("up");
+      browser.onAction("up");
+      expect(browser.position).toEqual({ row: 0, col: 4 });
+    });
   });
 });
 
