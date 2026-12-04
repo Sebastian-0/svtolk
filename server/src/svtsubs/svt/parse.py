@@ -43,14 +43,17 @@ def image_url(image: JSON | None, width: int = IMAGE_WIDTH) -> str | None:
 
 
 def parse_item(
-    raw: JSON | None, season: int | None = None, now: datetime | None = None
+    raw: JSON | None,
+    season: int | None = None,
+    now: datetime | None = None,
+    include_upcoming: bool = False,
 ) -> Item | None:
     """Returns None for content this app cannot show, such as playlists or
     broadcasts that haven't aired yet."""
     if not raw:
         return None
     kind = _KINDS.get(raw.get("__typename", ""))
-    if kind is None or _not_yet_available(raw, now):
+    if kind is None or (not include_upcoming and _not_yet_available(raw, now)):
         return None
     path = (raw.get("urls") or {}).get("svtplay") or ""
     if not path:
@@ -139,7 +142,7 @@ KICKER_MAX = 40
 _YEAR = re.compile(r"\b(19|20)\d\d\b")
 
 
-def kicker(raw: JSON) -> str:
+def kicker(raw: JSON, now: datetime | None = None) -> str:
     """SVT's short type line, falling back to the main genre when it is a sentence, plus years."""
     kind = raw.get("shortDescription") or ""
     if not kind or len(kind) > KICKER_MAX:
@@ -150,7 +153,10 @@ def kicker(raw: JSON) -> str:
     episodes = [e for s in seasons for e in s.get("episodes") or [] if e]
     episodes += [e for e in raw.get("episodes") or [] if e]
     dated = [raw] + [
-        e for e in episodes if _KINDS.get(e.get("__typename", "")) is ItemKind.EPISODE
+        e
+        for e in episodes
+        if _KINDS.get(e.get("__typename", "")) is ItemKind.EPISODE
+        and not _not_yet_available(e, now)
     ]
     years = sorted({y for y in (item.get("productionYear") for item in dated) if y})
     if not years or _YEAR.search(kind):
@@ -167,7 +173,7 @@ def parse_details(data: JSON, now: datetime | None = None) -> Details | None:
     if not page:
         return None
     raw = page["item"]
-    item = parse_item(raw)
+    item = parse_item(raw, include_upcoming=True)
     if item is None:
         return None
     seasons: list[Season] = []
@@ -188,7 +194,7 @@ def parse_details(data: JSON, now: datetime | None = None) -> Details | None:
             ]
             if loose:
                 seasons.append(Season(name="Avsnitt", episodes=loose))
-    return Details(item=item, seasons=seasons, kicker=kicker(raw))
+    return Details(item=item, seasons=seasons, kicker=kicker(raw, now))
 
 
 def parse_video(data: JSON) -> VideoInfo:

@@ -269,3 +269,28 @@ def test_episode_numbers_only_for_episodes_placed_in_a_season() -> None:
     assert news is not None and series is not None
     assert {e.episode for s in news.seasons for e in s.episodes} == {None}
     assert series.seasons[0].episodes[1].episode == 2
+
+
+def test_a_link_to_an_unaired_episode_still_opens_its_page() -> None:
+    data = copy.deepcopy(load_json("details_episode.json")["data"])
+    data["detailsPageByPath"]["item"]["validFrom"] = "2027-01-10T19:30:00+01:00"
+
+    details = parse.parse_details(data, now=datetime(2027, 1, 4, tzinfo=UTC))
+
+    assert details is not None
+
+
+def test_kicker_ignores_years_of_unaired_episodes() -> None:
+    raw = {
+        "shortDescription": "Svensk serie",
+        "episodes": [
+            {"__typename": "Episode", "productionYear": 2026},
+            {
+                "__typename": "Episode",
+                "productionYear": 2027,
+                "validFrom": "2027-02-01T20:00:00+01:00",
+            },
+        ],
+    }
+    now = datetime(2027, 1, 4, tzinfo=UTC)
+    assert parse.kicker(raw, now) == "Svensk serie · 2026"
