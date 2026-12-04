@@ -92,6 +92,48 @@ describe("RowsBrowser", () => {
     browser.setRows([{ cards: [{ title: "a" }] }]);
     expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
   });
+
+  describe("as a grid", () => {
+    const layout = (element: Element, box: { top: number; height: number }) => {
+      const rect = { top: box.top, height: box.height, bottom: box.top + box.height } as DOMRect;
+      Object.defineProperty(element, "getBoundingClientRect", { value: () => rect });
+    };
+    const screen = (browser: RowsBrowser, height: number) =>
+      Object.defineProperty(browser.element, "clientHeight", { value: height });
+    const fiveWide = () => Array.from({ length: 5 }, (_, i) => ({ title: `#${i}` }));
+    const transform = (element: Element | null) => (element as HTMLElement | null)?.style.transform ?? "";
+
+    it("never slides rows sideways and stays put while everything fits", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 1000);
+      layout(browser.element.querySelector(".rows__body")!, { top: 50, height: 600 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => layout(row, { top: 50 + i * 300, height: 280 }));
+
+      for (const key of ["right", "right", "right", "down", "right"] as const) browser.onAction(key);
+
+      expect(browser.position).toEqual({ row: 1, col: 4 });
+      for (const track of browser.element.querySelectorAll(".row__track")) expect(transform(track)).toBe("");
+      expect(transform(browser.element.querySelector(".rows__body"))).toBe("translateY(0px)");
+    });
+
+    it("scrolls just enough to show a row that is off screen", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 500);
+      const body = browser.element.querySelector(".rows__body")!;
+      layout(body, { top: 50, height: 880 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => layout(row, { top: 50 + i * 300, height: 280 }));
+      const steps: string[] = [];
+
+      for (const key of ["down", "down", "up", "up"] as const) {
+        browser.onAction(key);
+        steps.push(transform(body));
+      }
+
+      expect(steps).toEqual(["translateY(-80px)", "translateY(-380px)", "translateY(-300px)", "translateY(0px)"]);
+    });
+  });
 });
 
 describe("screens", () => {

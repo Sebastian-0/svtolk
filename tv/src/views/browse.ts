@@ -42,14 +42,16 @@ export class BrowseView implements View {
 
   constructor(
     private readonly load: () => Promise<EntryRow[]>,
-    options: { title?: string; header?: HTMLElement; className?: string; page?: Page } = {},
+    options: { title?: string; header?: HTMLElement; className?: string; page?: Page; grid?: boolean } = {},
   ) {
     this.page = options.page;
     this.firstLoad = new Promise((resolve) => (this.settleFirstLoad = resolve));
     this.status = h("p", { class: "status", text: "Loading…" });
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
-    this.browser = new RowsBrowser((row, col) => this.rows[row]?.entries[col]?.select(), header);
+    this.browser = new RowsBrowser((row, col) => this.rows[row]?.entries[col]?.select(), header, {
+      grid: options.grid,
+    });
     this.element = h("div", { class: `view ${options.className ?? ""}` }, this.browser.element, this.status);
   }
 

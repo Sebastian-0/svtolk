@@ -45,7 +45,7 @@ export function categoriesView(ctx: AppContext): BrowseView {
           select: open(category),
         })),
       })),
-    { title: "Categories", page: { kind: "categories", title: "Categories" } },
+    { title: "Categories", page: { kind: "categories", title: "Categories" }, grid: true },
   );
 }
 

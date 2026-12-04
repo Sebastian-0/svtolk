@@ -11,6 +11,14 @@ export interface RowModel {
 const RENDER_AHEAD = 12;
 const INITIAL_CARDS = 16;
 
+export interface RowsOptions {
+  /**
+   * Short rows that always fit: they never slide sideways, up and down keep the
+   * column, and the page only scrolls if it is taller than the screen.
+   */
+  grid?: boolean;
+}
+
 interface RenderedRow {
   element: HTMLElement;
   track: HTMLElement;
@@ -28,10 +36,12 @@ export class RowsBrowser {
   private readonly content: HTMLElement;
   private readonly grid = new FocusGrid();
   private rows: RenderedRow[] = [];
+  private scrollTop = 0;
 
   constructor(
     private readonly onSelect: (row: number, col: number) => void,
     header: HTMLElement | null = null,
+    private readonly options: RowsOptions = {},
   ) {
     this.content = h("div", { class: "rows__content" });
     this.body = h("div", { class: "rows__body" }, header, this.content);
@@ -68,7 +78,10 @@ export class RowsBrowser {
 
   onAction(action: Action): boolean {
     if (action === "up" || action === "down" || action === "left" || action === "right") {
+      const column = this.grid.position?.col ?? 0;
       const moved = this.grid.move(action);
+      const vertical = action === "up" || action === "down";
+      if (moved && this.options.grid && vertical) this.grid.focus(this.grid.position?.row ?? 0, column);
       if (moved) this.paint();
       return moved;
     }
@@ -97,9 +110,28 @@ export class RowsBrowser {
     this.renderUpTo(row, position.col + RENDER_AHEAD);
     const card = row.cards[position.col];
     card.classList.add("is-focused");
-    row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
-    const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
-    this.body.style.transform = `translateY(${-top}px)`;
+    if (this.options.grid) {
+      this.body.style.transform = `translateY(${-this.scrollToShow(position.row)}px)`;
+    } else {
+      row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
+      const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
+      this.body.style.transform = `translateY(${-top}px)`;
+    }
     for (const r of this.rows) r.element.classList.toggle("is-active", r === row);
+  }
+
+  /** Scrolls as little as possible to show the row, and not at all while the page fits. */
+  private scrollToShow(index: number): number {
+    if (index === 0) return (this.scrollTop = 0);
+    const row = this.rows[index].element.getBoundingClientRect();
+    const body = this.body.getBoundingClientRect();
+    const top = row.top - body.top;
+    const bottom = row.bottom - body.top + parseFloat(getComputedStyle(this.rows[index].element).marginBottom || "0");
+    const visible = this.element.clientHeight;
+    if (bottom > this.scrollTop + visible) this.scrollTop = bottom - visible;
+    if (top < this.scrollTop) this.scrollTop = top;
+    const max = Math.max(0, body.height - visible);
+    this.scrollTop = Math.min(Math.max(this.scrollTop, 0), max);
+    return Math.round(this.scrollTop);
   }
 }
