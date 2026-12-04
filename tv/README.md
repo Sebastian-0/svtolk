@@ -103,7 +103,16 @@ If the install fails with error **1010**, the certificate doesn't match this TV:
 
 Open **SVTolk** under Apps. It asks for the Pi's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
 
-Once installed, the app stays on the TV: VS Code and the computer can be disconnected, and Developer Mode can stay on. Reconnect (step 3) and repeat step 5 to install a new version. The distributor certificate expires after a while; when installs start failing because of it, create the profile again with the existing author key.
+Run Project installs the app as well as starting it, so it stays under Apps afterwards: VS Code and the computer can be disconnected, and Developer Mode can stay on. The distributor certificate expires after a while; when installs start failing because of it, create the profile again with the existing author key.
+
+### Updating the app
+
+Which changes need what:
+
+- **Changes under `server/`** (translation, catalogue, subtitles, thumbnails): update the Pi with `docker compose up -d --build` (see the main README). The installed TV app uses them straight away.
+- **Changes under `tv/`** (screens, menus, the info panel): reinstall on the TV. The installed app runs from its own copy of these files. Browsers and phones get the new version from the Pi at `/tv/` without reinstalling.
+
+To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5. Run Project installs over the existing app, and the TV keeps its settings (Pi address, languages, look). It only accepts the update when it is signed with the same author key as before.
 
 ## Development
 
