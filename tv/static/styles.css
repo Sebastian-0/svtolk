@@ -125,3 +125,6 @@ html, body {
 }
 .menu__item.is-selected::before { content: "✓ "; color: var(--accent); }
 .menu__item.is-focused { border-color: var(--focus); background: var(--panel); }
+
+/* Pi-made mosaic thumbnails are a few dozen pixels wide; keep their blocks sharp. */
+.thumbs-blocky .card__image img, .thumbs-blocky .details__image { image-rendering: pixelated; }
