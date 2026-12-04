@@ -6,6 +6,8 @@ import { h } from "./dom";
 export interface RowModel {
   title?: string;
   cards: CardModel[];
+  /** A short row that always fits on screen, so it never slides sideways. */
+  fixed?: boolean;
 }
 
 const RENDER_AHEAD = 12;
@@ -118,7 +120,9 @@ export class RowsBrowser {
     if (this.options.grid) {
       this.body.style.transform = `translateY(${-this.scrollToShow(position.row)}px)`;
     } else {
-      row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
+      if (!row.model.fixed) {
+        row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
+      }
       const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
       this.body.style.transform = `translateY(${-top}px)`;
     }

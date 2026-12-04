@@ -15,6 +15,7 @@ export interface Entry {
 export interface EntryRow {
   title?: string;
   entries: Entry[];
+  fixed?: boolean;
 }
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
@@ -65,7 +66,7 @@ export class BrowseView implements View {
     this.status.textContent = "Loading…";
     try {
       this.rows = (await this.load()).filter((row) => row.entries.length > 0);
-      this.browser.setRows(this.rows.map((row) => ({ title: row.title, cards: row.entries.map((e) => e.card) })));
+      this.browser.setRows(this.rows.map((row) => ({ title: row.title, cards: row.entries.map((e) => e.card), fixed: row.fixed })));
       this.status.hidden = this.rows.length > 0;
       this.status.textContent = "Nothing here.";
     } catch (e) {

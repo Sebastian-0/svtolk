@@ -93,6 +93,19 @@ describe("RowsBrowser", () => {
     expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
   });
 
+  it("never slides a fixed row sideways", () => {
+    const browser = new RowsBrowser(() => undefined);
+    browser.setRows([{ cards: [{ title: "a" }, { title: "b" }, { title: "c" }], fixed: true }]);
+    const track = browser.element.querySelector<HTMLElement>(".row__track")!;
+    Object.defineProperty(track.children[2], "offsetLeft", { value: 600 });
+
+    browser.onAction("right");
+    browser.onAction("right");
+
+    expect(browser.position).toEqual({ row: 0, col: 2 });
+    expect(track.style.transform).toBe("");
+  });
+
   describe("as a grid", () => {
     const layout = (element: Element, box: { top: number; height: number }) => {
       const rect = { top: box.top, height: box.height, bottom: box.top + box.height } as DOMRect;

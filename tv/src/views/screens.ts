@@ -16,6 +16,7 @@ function itemRows(ctx: AppContext, rows: Row[]): EntryRow[] {
 
 export function homeView(ctx: AppContext, screens: Screens): BrowseView {
   const menu: EntryRow = {
+    fixed: true,
     entries: [
       { card: menuCard("Search"), select: screens.search },
       { card: menuCard("Categories"), select: screens.categories },
