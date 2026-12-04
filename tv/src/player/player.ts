@@ -260,9 +260,7 @@ export class PlayerView implements View {
     this.osd.hidden = true;
     this.message.open(
       {
-        heading: "Can't play",
         title: message,
-        text: "",
         button: "Back",
         closeInS: FAILURE_CLOSE_S,
         closingText: "Going back",
@@ -280,9 +278,7 @@ export class PlayerView implements View {
     }
     this.toldNoSubtitles = true;
     this.message.open({
-      heading: "No subtitles",
       title: "SVT has no subtitles for this video",
-      text: "There is nothing to translate, so it plays without subtitles.",
       button: "OK",
       closeInS: NO_SUBTITLES_CLOSE_S,
       closingText: "Closing",

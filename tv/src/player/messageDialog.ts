@@ -3,9 +3,7 @@ import type { Timers } from "../subtitles/loader";
 import { h } from "../ui/dom";
 
 export interface Message {
-  heading: string;
   title: string;
-  text: string;
   button: string;
   closeInS: number;
   /** As in "Going back in 9 s". */
@@ -21,9 +19,7 @@ const browserTimers: Timers = {
 
 export class MessageDialog {
   readonly element: HTMLElement;
-  private readonly heading: HTMLElement;
   private readonly title: HTMLElement;
-  private readonly text: HTMLElement;
   private readonly button: HTMLElement;
   private readonly countdown: HTMLElement;
   private message: Message | null = null;
@@ -32,23 +28,14 @@ export class MessageDialog {
   private onClose: () => void = () => undefined;
 
   constructor(private readonly timers: Timers = browserTimers) {
-    this.heading = h("span", { class: "dialog__heading" });
-    this.title = h("h2", { class: "dialog__title" });
-    this.text = h("p", { class: "dialog__hint" });
+    this.title = h("h2", { class: "dialog__heading" });
     this.button = h("div", { class: "dialog__button dialog__button--ok is-focused" });
     this.countdown = h("span", { class: "dialog__countdown" });
     this.element = h(
       "div",
       { class: "player__dialog player__message", attrs: { role: "alertdialog" } },
-      h("div", { class: "dialog__head" }, this.heading),
-      h(
-        "div",
-        { class: "dialog__main" },
-        this.title,
-        h("div", { class: "dialog__body" }, this.text),
-        h("div", { class: "dialog__buttons" }, this.button),
-        h("div", { class: "dialog__footer" }, this.countdown),
-      ),
+      h("div", { class: "dialog__head" }, this.title),
+      h("div", { class: "dialog__main" }, this.button, h("span", { class: "dialog__footer" }, this.countdown)),
     );
     this.element.hidden = true;
   }
@@ -61,10 +48,7 @@ export class MessageDialog {
     this.stopTimer();
     this.message = message;
     this.onClose = onClose;
-    this.heading.textContent = message.heading;
     this.title.textContent = message.title;
-    this.text.textContent = message.text;
-    this.text.hidden = !message.text;
     this.button.replaceChildren(h("span", { class: "dialog__key" }), message.button);
     this.remainingS = message.closeInS;
     this.element.hidden = false;

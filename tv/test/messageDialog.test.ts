@@ -22,9 +22,7 @@ function manualTimers(): { timers: Timers; tick: () => void } {
 }
 
 const message: Message = {
-  heading: "Can't play",
   title: "SVT has no stream for this video right now.",
-  text: "",
   button: "Back",
   closeInS: 3,
   closingText: "Going back",
