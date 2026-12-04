@@ -1,5 +1,6 @@
 """Builds the app's components from settings."""
 
+import os
 from dataclasses import dataclass
 
 import anthropic
@@ -42,6 +43,11 @@ def build_translator(settings: Settings) -> Translator:
             base_url=settings.openai_base_url, api_key=settings.openai_api_key or "none"
         )
         return OpenAICompatibleTranslator(client, settings.openai_model)
+    if os.environ.get("ANTHROPIC_API_KEY", None) == "":
+        raise ConfigError(
+            "SVTSUBS_TRANSLATOR is anthropic but ANTHROPIC_API_KEY is empty. "
+            "Set the key, or set SVTSUBS_TRANSLATOR=openai to use OpenRouter or similar."
+        )
     return AnthropicTranslator(
         anthropic.AsyncAnthropic(),
         settings.anthropic_model,
