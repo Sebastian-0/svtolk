@@ -213,6 +213,7 @@ describe("SettingsView", () => {
 
     view.onAction("down");
     view.onAction("right");
+    view.onAction("right");
     view.onAction("enter");
     view.onAction("down");
     view.onAction("enter");

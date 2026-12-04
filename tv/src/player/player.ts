@@ -1,11 +1,12 @@
 import type { AppContext } from "../app";
-import type { Item, SubtitleStatus } from "../api/types";
+import type { Item, Language, SubtitleStatus } from "../api/types";
 import type { Action } from "../input/keys";
 import { CueTrack } from "../subtitles/track";
 import { SubtitleLoader } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
 import type { View } from "../ui/router";
 import type { AttachStream, StreamHandle } from "./stream";
+import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -43,6 +44,9 @@ export class PlayerView implements View {
   private ticker: number | undefined;
   private osdTimer: number | undefined;
   private subtitlesOn: boolean;
+  private language: string;
+  private hasSubtitles = false;
+  private readonly menu: SubtitleMenu;
   private status: SubtitleStatus | null = null;
   private failed = false;
   private destroyed = false;
@@ -52,9 +56,11 @@ export class PlayerView implements View {
     private readonly ctx: AppContext,
     private readonly item: Item,
     private readonly attach: AttachStream,
-    private readonly languageName: string,
+    private readonly languages: () => Language[],
   ) {
     this.subtitlesOn = ctx.settings().subtitlesOn;
+    this.language = ctx.settings().language;
+    this.menu = new SubtitleMenu((code) => this.choose(code));
     this.video = h("video", { class: "player__video" });
     this.video.autoplay = true;
     this.subtitleBox = h("div", { class: "player__subtitles" });
@@ -67,7 +73,7 @@ export class PlayerView implements View {
       h("div", { class: "osd__title", text: this.title() }),
       h("div", { class: "osd__bar" }, this.osdBar),
       this.osdTime,
-      h("div", { class: "osd__hint", text: "Left/Right: 10 s · Rewind/Forward: 30 s · Yellow button (S on a keyboard): subtitles on/off" }),
+      h("div", { class: "osd__hint", text: "Up/Down: subtitle menu · Left/Right: 10 s · Rewind/Forward: 30 s · Yellow (S): subtitles on/off" }),
     );
     this.element = h(
       "div",
@@ -76,6 +82,7 @@ export class PlayerView implements View {
       this.osd,
       this.subtitleBox,
       this.notice,
+      this.menu.element,
     );
   }
 
@@ -118,26 +125,63 @@ export class PlayerView implements View {
     if (this.destroyed) return;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
     this.showOsd();
-    if (!playback.has_subtitles) {
+    this.hasSubtitles = playback.has_subtitles;
+    if (!this.hasSubtitles) {
       this.setNotice("SVT has no subtitles for this video", 6000);
       return;
     }
+    if (this.subtitlesOn) await this.load(this.language);
+  }
+
+  private languageName(code: string): string {
+    if (code === ORIGINAL) return "Swedish";
+    return this.languages().find((language) => language.code === code)?.name ?? code;
+  }
+
+  /** Replaces the subtitles on screen with `code`'s, translating them if needed. */
+  private async load(code: string): Promise<void> {
+    const videoId = this.item.video_id;
+    if (!videoId || this.destroyed || this.failed) return;
+    this.loader?.stop();
+    this.language = code;
+    this.status = null;
+    this.track.set([]);
+    this.render();
     this.loader = new SubtitleLoader(
       this.ctx.api,
       videoId,
-      this.ctx.settings().language,
+      code,
       (status) => this.onSubtitles(status),
       (message) => this.setNotice(`Subtitles unavailable: ${message}`, 8000),
     );
-    this.setNotice(subtitleNotice(null, this.languageName));
+    this.setNotice(subtitleNotice(null, this.languageName(code)));
     await this.loader.start();
+  }
+
+  private choose(code: string | null): void {
+    if (code === null) {
+      this.setSubtitlesOn(false);
+      return;
+    }
+    this.subtitlesOn = true;
+    this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: true, language: code });
+    if (code !== this.language || this.loader === null) void this.load(code);
+    else this.render();
+  }
+
+  private setSubtitlesOn(on: boolean): void {
+    this.subtitlesOn = on;
+    this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: on });
+    this.setNotice(on ? "Subtitles on" : "Subtitles off", 2000);
+    if (on && this.loader === null && this.hasSubtitles) void this.load(this.language);
+    this.render();
   }
 
   onSubtitles(status: SubtitleStatus): void {
     if (this.failed) return;
     this.status = status;
     this.track.set(status.cues);
-    const notice = subtitleNotice(status, this.languageName);
+    const notice = subtitleNotice(status, this.languageName(this.language));
     this.setNotice(notice, status.state === "translating" ? undefined : 8000);
     this.render();
   }
@@ -182,9 +226,17 @@ export class PlayerView implements View {
   }
 
   onAction(action: Action): boolean {
+    if (this.menu.isOpen) return this.menu.onAction(action);
     if (action === "back") return false;
     if (this.failed) return true;
     switch (action) {
+      case "up":
+      case "down":
+        if (this.hasSubtitles) {
+          this.menu.open(subtitleChoices(this.languages()), this.subtitlesOn ? this.language : null);
+          return true;
+        }
+        break;
       case "enter":
       case "playPause":
         if (this.video.paused) void this.video.play();
@@ -209,9 +261,7 @@ export class PlayerView implements View {
         this.seek(SEEK_LARGE_S);
         break;
       case "subtitles":
-        this.subtitlesOn = !this.subtitlesOn;
-        this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: this.subtitlesOn });
-        this.setNotice(this.subtitlesOn ? "Subtitles on" : "Subtitles off", 2000);
+        this.setSubtitlesOn(!this.subtitlesOn);
         break;
       case "stop":
         this.ctx.router.back();

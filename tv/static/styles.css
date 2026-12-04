@@ -113,3 +113,15 @@ html, body {
   position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%);
   padding: 1rem 2rem; border-radius: 0.6rem; background: #2a3139; font-size: 1.3rem; max-width: 70rem;
 }
+
+.player__menu {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 26rem; padding: 3rem 2rem;
+  background: rgba(10, 12, 15, 0.92);
+}
+.menu__title { font-size: 1.6rem; font-weight: 700; margin-bottom: 1.5rem; }
+.menu__item {
+  font-size: 1.4rem; padding: 0.7rem 1.2rem; margin-bottom: 0.4rem;
+  border-radius: 0.5rem; border: 0.2rem solid transparent;
+}
+.menu__item.is-selected::before { content: "✓ "; color: var(--accent); }
+.menu__item.is-focused { border-color: var(--focus); background: var(--panel); }

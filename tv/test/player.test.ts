@@ -3,6 +3,11 @@ import { PlayerView, subtitleNotice } from "../src/player/player";
 import type { AttachStream } from "../src/player/stream";
 import { context, fakeApi, flush, item, status } from "./helpers";
 
+const LANGS = [
+  { code: "en", name: "English", native_name: "English" },
+  { code: "zh-Hans", name: "Chinese", native_name: "简体中文" },
+];
+
 const playback = {
   video_id: "v1",
   title: "Bron",
@@ -48,7 +53,7 @@ describe("PlayerView", () => {
   it("streams from SVT and draws translated subtitles at the current time", async () => {
     const { api, calls } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/zh-Hans": status() });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api, { language: "zh-Hans" }), item(), attach.attach, "Chinese");
+    const player = new PlayerView(context(api, { language: "zh-Hans" }), item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
 
@@ -69,7 +74,7 @@ describe("PlayerView", () => {
   it("refuses DRM videos without attaching a stream", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, drm: true } });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
 
@@ -81,7 +86,7 @@ describe("PlayerView", () => {
 
   it("plays without subtitles when SVT has none", async () => {
     const { api, calls } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
-    const player = new PlayerView(context(api), item(), fakeAttach().attach, "English");
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
     player.onShow();
     await flush();
 
@@ -93,7 +98,7 @@ describe("PlayerView", () => {
   it("seeks, toggles play and subtitles from the remote", async () => {
     const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
     const ctx = context(api);
-    const player = new PlayerView(ctx, item(), fakeAttach().attach, "English");
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
     player.onShow();
     await flush();
     setTime(player.video, 100);
@@ -128,7 +133,7 @@ describe("PlayerView", () => {
   it("shows partial translations as they arrive", async () => {
     const partial = status({ state: "translating", total: 10, translated: 1, cues: status().cues.slice(0, 1) });
     const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": partial });
-    const player = new PlayerView(context(api), item(), fakeAttach().attach, "English");
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
     player.onShow();
     await flush();
 
@@ -143,7 +148,7 @@ describe("PlayerView", () => {
   it("reports fatal stream errors", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
 
@@ -159,7 +164,7 @@ describe("PlayerView teardown", () => {
     let release: (value: unknown) => void = () => undefined;
     const { api, calls } = fakeApi({ "/api/playback/v1": () => new Promise((r) => (release = r)) });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
     player.onHide();
@@ -177,7 +182,7 @@ describe("PlayerView teardown", () => {
       "/api/subtitles/v1/en": status({ state: "translating", total: 10, translated: 1 }),
     });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api), item(), attach.attach, "English");
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
     attach.fatal?.("Playback failed (bufferAppendError)");
@@ -185,6 +190,102 @@ describe("PlayerView teardown", () => {
 
     expect(player.element.textContent).toContain("bufferAppendError");
     expect(player.element.textContent).not.toContain("50%");
+    player.onHide();
+    player.destroy();
+  });
+});
+
+describe("subtitle menu", () => {
+  async function playing(settings = {}) {
+    const { api, calls } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": status(),
+      "/api/subtitles/v1/zh-Hans": status({ language: "zh-Hans", cues: [{ start_ms: 1000, end_ms: 2000, text: "你好" }] }),
+      "/api/subtitles/v1/sv": status({ language: "sv", cues: [{ start_ms: 1000, end_ms: 2000, text: "Hej" }] }),
+    });
+    const ctx = context(api, settings);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    setTime(player.video, 1.5);
+    return { player, ctx, calls };
+  }
+
+  const menuItems = (player: PlayerView) =>
+    [...player.element.querySelectorAll(".menu__item")].map((e) => e.textContent);
+
+  it("lists off, original and the translation languages, marking the current one", async () => {
+    const { player } = await playing();
+
+    player.onAction("down");
+
+    expect(menuItems(player)).toEqual(["Off", "Svenska (original)", "English", "简体中文"]);
+    expect(player.element.querySelector(".is-selected")?.textContent).toBe("English");
+    expect(player.element.querySelector(".menu__item.is-focused")?.textContent).toBe("English");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("switches language mid-video and remembers it", async () => {
+    const { player, ctx, calls } = await playing();
+
+    player.onAction("down");
+    player.onAction("down");
+    player.onAction("enter");
+    await flush();
+    player.render();
+
+    expect(calls).toContain("POST /api/subtitles/v1/zh-Hans");
+    expect(player.subtitleBox.textContent).toBe("你好");
+    expect(ctx.settings().language).toBe("zh-Hans");
+    expect(player.element.querySelector(".player__menu")?.hasAttribute("hidden")).toBe(true);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("can show SVT's original Swedish or turn subtitles off", async () => {
+    const { player, ctx } = await playing();
+
+    player.onAction("up");
+    player.onAction("up");
+    player.onAction("enter");
+    await flush();
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Hej");
+
+    player.onAction("up");
+    player.onAction("up");
+    player.onAction("enter");
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("");
+    expect(ctx.settings().subtitlesOn).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("closes with Back without leaving the player, and swallows keys while open", async () => {
+    const { player } = await playing();
+    const seekBefore = player.video.currentTime;
+
+    player.onAction("down");
+    expect(player.onAction("left")).toBe(true);
+    expect(player.video.currentTime).toBe(seekBefore);
+    expect(player.onAction("back")).toBe(true);
+    expect(player.onAction("back")).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("doesn't translate while subtitles are off until they are turned on", async () => {
+    const { player, calls } = await playing({ subtitlesOn: false });
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+
+    player.onAction("subtitles");
+    await flush();
+    player.render();
+
+    expect(calls).toContain("POST /api/subtitles/v1/en");
+    expect(player.subtitleBox.textContent).toBe("Hello");
     player.onHide();
     player.destroy();
   });

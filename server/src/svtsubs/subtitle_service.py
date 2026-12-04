@@ -20,6 +20,9 @@ from svtsubs.translation import TranslationError, Translator, translate_cues
 
 log = logging.getLogger(__name__)
 
+ORIGINAL = "sv"
+"""Language code that asks for SVT's untranslated Swedish subtitles."""
+
 _VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
@@ -122,6 +125,15 @@ class SubtitleService:
                 raise NoSubtitlesError(f"{video_id} has an empty subtitle file")
             self._write(path, cues)
             return cues
+
+    async def original_status(self, video_id: str) -> SubtitleStatus:
+        """SVT's own Swedish subtitles, shaped like a finished translation."""
+        key = (validate_video_id(video_id), ORIGINAL)
+        try:
+            cues = await self.source(video_id)
+        except NoSubtitlesError as e:
+            return self._status(key, SubtitleState.UNAVAILABLE, 0, [], str(e))
+        return self._status(key, SubtitleState.DONE, len(cues), cues)
 
     def cached(self, video_id: str, language: Language) -> list[Cue] | None:
         return self._read(self._path(video_id, language.code))

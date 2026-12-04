@@ -82,6 +82,20 @@ def test_subtitles_start_poll_and_vtt(client: TestClient) -> None:
     assert "[en] HEJ DÅ" in vtt.text
 
 
+def test_original_swedish_subtitles(client: TestClient) -> None:
+    for method in (client.post, client.get):
+        body = method("/api/subtitles/abc/sv").json()
+        assert body["state"] == "done"
+        assert body["language"] == "sv"
+        assert [c["text"] for c in body["cues"]] == ["Hej", "Hej då"]
+
+    vtt = client.get("/api/subtitles/abc/sv.vtt")
+    assert "Hej då" in vtt.text
+
+    unavailable = client.get("/api/subtitles/jdqBoNa/sv").json()
+    assert unavailable["state"] == "unavailable"
+
+
 def test_pages_are_served(client: TestClient) -> None:
     assert client.get("/", follow_redirects=False).headers["location"] == "/tv/"
     assert "tv app" in client.get("/tv/").text

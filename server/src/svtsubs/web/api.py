@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 from svtsubs.languages import LANGUAGES, get_language
 from svtsubs.services import Services
-from svtsubs.subtitle_service import SubtitleState, SubtitleStatus
+from svtsubs.subtitle_service import ORIGINAL, SubtitleState, SubtitleStatus
 from svtsubs.subtitles import Cue, to_webvtt
 from svtsubs.svt import Category, Details, Item, Row, path_from_url
 
@@ -90,9 +90,20 @@ async def playback(request: Request, video_id: str) -> Playback:
     )
 
 
+async def _subtitles(
+    request: Request, video_id: str, language: str, start: bool
+) -> SubtitleStatus:
+    subtitles = services(request).subtitles
+    if language == ORIGINAL:
+        return await subtitles.original_status(video_id)
+    if start:
+        return subtitles.start(video_id, get_language(language))
+    return subtitles.status(video_id, get_language(language))
+
+
 @router.get("/subtitles/{video_id}/{language}.vtt")
 async def subtitle_file(request: Request, video_id: str, language: str) -> Response:
-    status = services(request).subtitles.status(video_id, get_language(language))
+    status = await _subtitles(request, video_id, language, start=False)
     if status.state is not SubtitleState.DONE:
         return Response(status_code=404, content=f"subtitles are {status.state}")
     cues = [Cue(c.start_ms, c.end_ms, c.text) for c in status.cues]
@@ -103,11 +114,11 @@ async def subtitle_file(request: Request, video_id: str, language: str) -> Respo
 async def start_subtitles(
     request: Request, video_id: str, language: str
 ) -> SubtitleStatus:
-    return services(request).subtitles.start(video_id, get_language(language))
+    return await _subtitles(request, video_id, language, start=True)
 
 
 @router.get("/subtitles/{video_id}/{language}")
 async def subtitle_status(
     request: Request, video_id: str, language: str
 ) -> SubtitleStatus:
-    return services(request).subtitles.status(video_id, get_language(language))
+    return await _subtitles(request, video_id, language, start=False)

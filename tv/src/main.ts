@@ -1,5 +1,5 @@
 import { ApiClient } from "./api/client";
-import type { Item } from "./api/types";
+import type { Item, Language } from "./api/types";
 import type { AppContext } from "./app";
 import { actionFor, isTypingTarget, registerTvKeys } from "./input/keys";
 import { PlayerView } from "./player/player";
@@ -34,7 +34,7 @@ export function start(root: HTMLElement): void {
     subtitlesOn: true,
   });
   let settings: Settings = store.load();
-  const languageNames = new Map<string, string>();
+  let languages: Language[] = [];
   const toastElement = h("div", { class: "toast" });
   toastElement.hidden = true;
   const views = h("div", { class: "views" });
@@ -62,8 +62,7 @@ export function start(root: HTMLElement): void {
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
-        const language = languageNames.get(settings.language) ?? settings.language;
-        router.push(new PlayerView(ctx, item, attachStream, language));
+        router.push(new PlayerView(ctx, item, attachStream, () => languages));
       }
     },
   };
@@ -71,7 +70,7 @@ export function start(root: HTMLElement): void {
   const loadLanguages = () =>
     ctx.api
       .config()
-      .then((config) => config.languages.forEach((l) => languageNames.set(l.code, l.name)))
+      .then((config) => (languages = config.languages))
       .catch(() => undefined);
 
   const screens: Screens = {

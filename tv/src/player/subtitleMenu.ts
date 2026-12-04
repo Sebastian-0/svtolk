@@ -1,0 +1,78 @@
+import type { Language } from "../api/types";
+import type { Action } from "../input/keys";
+import { h } from "../ui/dom";
+
+/** Language code for SVT's own Swedish subtitles. */
+export const ORIGINAL = "sv";
+
+export interface SubtitleChoice {
+  /** null turns subtitles off. */
+  code: string | null;
+  label: string;
+}
+
+export function subtitleChoices(languages: Language[]): SubtitleChoice[] {
+  return [
+    { code: null, label: "Off" },
+    { code: ORIGINAL, label: "Svenska (original)" },
+    ...languages.map((language) => ({ code: language.code, label: language.native_name })),
+  ];
+}
+
+/** The in-player list for picking subtitles; Up/Down to move, OK to pick, Back to close. */
+export class SubtitleMenu {
+  readonly element: HTMLElement;
+  private readonly list: HTMLElement;
+  private choices: SubtitleChoice[] = [];
+  private focused = 0;
+  private current: string | null = null;
+
+  constructor(private readonly onPick: (code: string | null) => void) {
+    this.list = h("div", { class: "menu__list" });
+    this.element = h("div", { class: "player__menu" }, h("div", { class: "menu__title", text: "Subtitles" }), this.list);
+    this.element.hidden = true;
+  }
+
+  get isOpen(): boolean {
+    return !this.element.hidden;
+  }
+
+  open(choices: SubtitleChoice[], current: string | null): void {
+    this.choices = choices;
+    this.current = current;
+    this.focused = Math.max(0, choices.findIndex((choice) => choice.code === current));
+    this.element.hidden = false;
+    this.paint();
+  }
+
+  close(): void {
+    this.element.hidden = true;
+  }
+
+  /** Handles every key while open, so the player underneath doesn't seek or pause. */
+  onAction(action: Action): boolean {
+    if (!this.isOpen) return false;
+    if (action === "up") this.focused = Math.max(0, this.focused - 1);
+    else if (action === "down") this.focused = Math.min(this.choices.length - 1, this.focused + 1);
+    else if (action === "back") this.close();
+    else if (action === "enter") {
+      const choice = this.choices[this.focused];
+      this.close();
+      if (choice) this.onPick(choice.code);
+      return true;
+    }
+    this.paint();
+    return true;
+  }
+
+  private paint(): void {
+    this.list.replaceChildren(
+      ...this.choices.map((choice, i) => {
+        const classes = ["menu__item"];
+        if (i === this.focused) classes.push("is-focused");
+        if (choice.code === this.current) classes.push("is-selected");
+        return h("div", { class: classes.join(" "), text: choice.label });
+      }),
+    );
+  }
+}

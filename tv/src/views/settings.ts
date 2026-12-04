@@ -5,6 +5,9 @@ import type { Action } from "../input/keys";
 import { FocusGrid } from "../nav/focus";
 import { normalizeServerUrl } from "../settings";
 import { h } from "../ui/dom";
+import { ORIGINAL } from "../player/subtitleMenu";
+
+const ORIGINAL_LANGUAGE: Language = { code: ORIGINAL, name: "Swedish", native_name: "Svenska (original)" };
 import type { View } from "../ui/router";
 
 /**
@@ -63,7 +66,7 @@ export class SettingsView implements View {
     }
     try {
       const config = await this.makeClient(url).config();
-      this.languages = config.languages;
+      this.languages = [ORIGINAL_LANGUAGE, ...config.languages];
       if (!this.languages.some((l) => l.code === this.language)) this.language = config.default_language;
       this.message.textContent = "";
     } catch (e) {
