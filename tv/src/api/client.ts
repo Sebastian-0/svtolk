@@ -110,6 +110,11 @@ export class ApiClient {
     return this.request(this.subtitlePath(videoId, language));
   }
 
+  /** Drops the Pi's translation so the next start makes it afresh. */
+  forgetSubtitles(videoId: string, language: string): Promise<SubtitleStatus> {
+    return this.request(this.subtitlePath(videoId, language), { method: "DELETE" });
+  }
+
   /** A blockified copy of an SVT image, made by the Pi. */
   thumbnailUrl(src: string, style: "pixel" | "teletext"): string {
     return `${this.baseUrl}/api/thumbnail?style=${style}&src=${encodeURIComponent(src)}`;

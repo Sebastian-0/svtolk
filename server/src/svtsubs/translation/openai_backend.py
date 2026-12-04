@@ -21,14 +21,21 @@ class OpenAICompatibleTranslator:
         self._prompt_for = prompt_for
 
     async def translate_batch(
-        self, lines: Sequence[str], target: Language, context: Sequence[str]
+        self,
+        lines: Sequence[str],
+        target: Language,
+        context: Sequence[str],
+        glossary: str = "",
     ) -> list[str]:
         try:
             response = await self._client.chat.completions.create(
                 model=self._model,
                 messages=[
                     {"role": "system", "content": self._prompt_for(target)},
-                    {"role": "user", "content": prompt.user_message(lines, context)},
+                    {
+                        "role": "user",
+                        "content": prompt.user_message(lines, context, glossary),
+                    },
                 ],
                 response_format={"type": "json_object"},
             )

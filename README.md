@@ -63,6 +63,8 @@ Set in `deploy/.env`:
 
 An hour of TV is roughly 600–900 subtitle lines. Each video and language is translated once and cached in `deploy/data/subtitles`, so rewatching costs nothing.
 
+Each series also gets a glossary per language, kept in `deploy/data/glossaries`: before an episode is translated, the model reads all of its subtitles and notes how the series' names and recurring words should be translated (for example *tomte → Santa*), extending what earlier episodes noted. Every batch of every episode follows it, so terms stay the same throughout. This costs one extra request per new episode, reading its subtitles once more (each episode contributes once, also when translated again), so a new episode costs up to about twice what it did. The first subtitles don't wait for it: early batches use the glossary so far and later ones pick up the update. Episodes translated before a glossary existed keep their old wording; *Translate again* in the TV app's subtitle menu redoes the current episode.
+
 When the TV app's menus are in English or Chinese, it also has SVT's row headings, descriptions and show pages translated, a screen at a time as you browse. Each text is translated once and kept in `deploy/data/catalog`. The first visit to the start page sends roughly 800 short texts; after that only new programmes cost anything. This uses a cheaper model, `claude-haiku-5-5` by default with Anthropic, or your OpenAI-compatible model; set `SVTSUBS_CATALOG_MODEL` to change it.
 
 When SVT offers both, the subtitles that cover all speech ("Svenska (allt tal)") are used rather than the ones that only translate foreign speech, since a non-Swedish speaker needs all of it.

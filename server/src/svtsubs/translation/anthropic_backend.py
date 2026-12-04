@@ -32,7 +32,11 @@ class AnthropicTranslator:
         self._prompt_for = prompt_for
 
     async def translate_batch(
-        self, lines: Sequence[str], target: Language, context: Sequence[str]
+        self,
+        lines: Sequence[str],
+        target: Language,
+        context: Sequence[str],
+        glossary: str = "",
     ) -> list[str]:
         output_config: BetaOutputConfigParam = {
             "format": {"type": "json_schema", "schema": prompt.RESPONSE_SCHEMA},
@@ -41,7 +45,7 @@ class AnthropicTranslator:
             output_config["effort"] = self._effort
         message: BetaUserMessageParam = {
             "role": "user",
-            "content": prompt.user_message(lines, context),
+            "content": prompt.user_message(lines, context, glossary),
         }
         try:
             response = await self._client.beta.messages.create(

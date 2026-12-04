@@ -130,7 +130,7 @@ async def test_failures_say_what_kind_they_are(svt: SvtClient, tmp_path: Path) -
         calls = 0
 
         async def translate_batch(
-            self, lines: object, target: object, context: object
+            self, lines: object, target: object, context: object, glossary: str = ""
         ) -> list[str]:
             BadKey.calls += 1
             raise TranslationConfigError("API key is missing or invalid")
@@ -164,7 +164,7 @@ async def test_unexpected_crash_is_reported_as_failed(
 
     class Exploding:
         async def translate_batch(
-            self, lines: object, target: object, context: object
+            self, lines: object, target: object, context: object, glossary: str = ""
         ) -> list[str]:
             raise RuntimeError("boom")
 
@@ -187,7 +187,7 @@ async def test_retry_after_failure_keeps_translated_part(
         calls = 0
 
         async def translate_batch(
-            self, lines: list[str], target: object, context: object
+            self, lines: list[str], target: object, context: object, glossary: str = ""
         ) -> list[str]:
             FailsLater.calls += 1
             if FailsLater.calls == 2:

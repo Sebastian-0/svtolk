@@ -62,7 +62,11 @@ async def test_pipeline_gives_up_after_attempts() -> None:
 async def test_pipeline_rejects_wrong_count_and_keeps_source_for_blank() -> None:
     class Short:
         async def translate_batch(
-            self, lines: Sequence[str], target: object, context: Sequence[str]
+            self,
+            lines: Sequence[str],
+            target: object,
+            context: Sequence[str],
+            glossary: str = "",
         ) -> list[str]:
             return ["only one"]
 
@@ -71,7 +75,11 @@ async def test_pipeline_rejects_wrong_count_and_keeps_source_for_blank() -> None
 
     class Blank:
         async def translate_batch(
-            self, lines: Sequence[str], target: object, context: Sequence[str]
+            self,
+            lines: Sequence[str],
+            target: object,
+            context: Sequence[str],
+            glossary: str = "",
         ) -> list[str]:
             return ["  " for _ in lines]
 
@@ -208,7 +216,7 @@ async def test_catalogue_translator_uses_its_own_prompt_and_haiku(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     recorder = Recorder(anthropic_reply(ONE))
     settings = Settings(_env_file=None, translator="anthropic", catalog_model="")  # type: ignore[call-arg]
-    translator = build_translator(settings, catalogue=True)
+    translator = build_translator(settings, "catalogue")
     assert isinstance(translator, AnthropicTranslator)
     translator._client = anthropic.AsyncAnthropic(
         api_key="test", max_retries=0, http_client=recorder.client()

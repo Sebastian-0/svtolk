@@ -7,7 +7,7 @@ import { SubtitleLoader, type Timers } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
 import type { View } from "../ui/router";
 import type { AttachStream, StreamHandle } from "./stream";
-import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
+import { ORIGINAL, RETRANSLATE, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
 import { autoRetryable, type DialogChoice, type FailureKind, SubtitleErrorDialog } from "./errorDialog";
 import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
@@ -211,12 +211,31 @@ export class PlayerView implements View {
       this.setSubtitlesOn(false);
       return;
     }
+    if (code === RETRANSLATE) {
+      void this.retranslate();
+      return;
+    }
     this.subtitlesOn = true;
     this.retries = 0;
     this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: true, language: code });
     const stuck = this.status?.state === "failed" || this.status?.state === "unavailable";
     if (code !== this.language || this.loader === null || stuck) void this.load(code);
     else this.render();
+  }
+
+  private async retranslate(): Promise<void> {
+    const videoId = this.item.video_id;
+    if (!videoId) return;
+    this.loader?.stop();
+    this.loader = null;
+    try {
+      await this.ctx.api.forgetSubtitles(videoId, this.language);
+    } catch (e) {
+      this.showFailure("connection", e instanceof Error ? e.message : String(e));
+      return;
+    }
+    this.track.set([]);
+    void this.load(this.language);
   }
 
   private setSubtitlesOn(on: boolean): void {
@@ -363,7 +382,10 @@ export class PlayerView implements View {
       case "up":
       case "down":
         if (this.hasSubtitles) {
-          this.menu.open(subtitleChoices(this.languages(), this.language), this.subtitlesOn ? this.language : null);
+          this.menu.open(
+            subtitleChoices(this.languages(), this.language, this.subtitlesOn),
+            this.subtitlesOn ? this.language : null,
+          );
           return true;
         }
         break;

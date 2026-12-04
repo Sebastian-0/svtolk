@@ -28,6 +28,7 @@ async def translate_cues(
     attempts: int = 2,
     on_batch: BatchCallback | None = None,
     done: dict[int, Cue] | None = None,
+    glossary: str | Callable[[], str] = "",
 ) -> list[Cue]:
     """Translates cues in batches, earliest first, keeping every cue's timing.
 
@@ -47,7 +48,12 @@ async def translate_cues(
         async with semaphore:
             for attempt in range(1, attempts + 1):
                 try:
-                    texts = await translator.translate_batch(lines, target, context)
+                    texts = await translator.translate_batch(
+                        lines,
+                        target,
+                        context,
+                        glossary() if callable(glossary) else glossary,
+                    )
                     if len(texts) != len(lines):
                         raise TranslationError(
                             f"expected {len(lines)} translations, got {len(texts)}"

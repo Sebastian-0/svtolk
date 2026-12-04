@@ -19,5 +19,9 @@ class Translator(Protocol):
     """
 
     async def translate_batch(
-        self, lines: Sequence[str], target: Language, context: Sequence[str]
+        self,
+        lines: Sequence[str],
+        target: Language,
+        context: Sequence[str],
+        glossary: str = "",
     ) -> list[str]: ...
