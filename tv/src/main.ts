@@ -157,6 +157,10 @@ export function start(root: HTMLElement): void {
     }
     if (isTypingTarget(event.target) && action !== "down" && action !== "up" && action !== "back") return;
     event.preventDefault();
+    if (!toastElement.hidden) {
+      window.clearTimeout(toastTimer);
+      toastElement.hidden = true;
+    }
     router.handle(action);
   });
 }
