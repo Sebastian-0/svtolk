@@ -41,7 +41,7 @@ mkdir -p data
 docker compose up -d --build
 ```
 
-Check it's up at `http://<pi-address>:8000/`. Then try the TV app in a browser at `http://<pi-address>:8000/tv/` (arrow keys, Enter and Escape act as the remote), and install it on the TV with [`tv/README.md`](tv/README.md).
+Check it's up at `http://<pi-address>:8000/` (or the port you set as `SVTSUBS_PORT` in `.env`, if 8000 is taken). Then try the TV app in a browser at `http://<pi-address>:8000/tv/` (arrow keys, Enter and Escape act as the remote), and install it on the TV with [`tv/README.md`](tv/README.md).
 
 ### Translation backends and cost
 

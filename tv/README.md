@@ -47,7 +47,7 @@ This is a one-time setup on a computer on the same network as the TV. The app ne
 
    The script builds the app, signs it, and installs it. If Tizen Studio lives somewhere other than `~/tizen-studio`, set `TIZEN_CLI` and `SDB`.
 
-5. On the TV, open **SVT Subtitles** from Apps. On first start it asks for the Pi's address (for example `192.168.1.20`; port 8000 is assumed) and the subtitle language. You can change both later under Settings.
+5. On the TV, open **SVT Subtitles** from Apps. On first start it asks for the Pi's address (for example `192.168.1.20`; port 8000 is assumed, so add yours if you changed it, as in `192.168.1.20:8765`) and the subtitle language. You can change both later under Settings.
 
 Developer Mode installs stay installed, but the certificate expires after a while, after which you rerun step 4.
 

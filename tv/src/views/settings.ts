@@ -41,7 +41,7 @@ export class SettingsView implements View {
     this.thumbnails = settings.thumbnails;
     this.serverInput = h("input", {
       class: "settings__input",
-      attrs: { type: "url", placeholder: "Raspberry Pi address, e.g. 192.168.1.20" },
+      attrs: { type: "url", placeholder: "Raspberry Pi address, e.g. 192.168.1.20 or 192.168.1.20:8765" },
     });
     this.serverInput.value = settings.serverUrl;
     this.serverInput.addEventListener("change", () => void this.loadLanguages());
