@@ -138,6 +138,7 @@
 .look-svtolk .info__chip { border-radius: 0; font-family: var(--tt-font); font-size: 1.5rem; background: #222; padding: 0 0.6rem; }
 .look-svtolk .info__chip--drm { background: var(--tt-red); color: #000; }
 .look-svtolk .info__chip--upcoming { background: var(--tt-cyan); color: #000; }
+.look-svtolk .info__chip--series { background: var(--tt-green); color: #000; }
 .look-svtolk .info__chip--translating { background: none; color: var(--tt-yellow); animation: teletext-flash 1s steps(1) infinite; }
 @keyframes teletext-flash { 50% { visibility: hidden; } }
 .look-svtolk .info__synopsis { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }

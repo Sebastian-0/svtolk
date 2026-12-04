@@ -33,6 +33,10 @@ class Item(_Frozen):
     show_title: str | None = None
     available_from: datetime | None = None
     """Only set while the item hasn't aired yet; it can't be played before then."""
+    episode_count: int | None = None
+    """Only for shows: how many episodes can be watched now."""
+    next_episode_at: datetime | None = None
+    """Only for shows with a new episode on the way."""
 
 
 class Row(_Frozen):

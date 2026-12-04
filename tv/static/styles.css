@@ -202,6 +202,7 @@ html, body {
 .info__chip { padding: 0.15rem 0.6rem; border-radius: 0.3rem; background: #39424c; font-size: 0.95rem; white-space: nowrap; }
 .info__chip--drm { background: var(--blocked); }
 .info__chip--upcoming { background: #3d7bd9; }
+.info__chip--series { background: #2f8a4c; }
 .info__chip--translating { background: none; color: #9cc2ff; animation: info-pulse 1.2s ease-in-out infinite; }
 @keyframes info-pulse { 50% { opacity: 0.55; } }
 .info__synopsis {

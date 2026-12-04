@@ -14,6 +14,10 @@ export const en = {
   searchFailed: "Search failed: {error}",
 
   upcoming: "Upcoming",
+  series: "Series",
+  seriesEpisodes: "Series · {n} episodes",
+  seriesOneEpisode: "Series · 1 episode",
+  newEpisode: "New episode {when}",
   translating: "Translating…",
   drmChip: "DRM · can't be played here",
   airs: "Airs {when}",
@@ -108,6 +112,10 @@ export const sv: Messages = {
   searchFailed: "Sökningen misslyckades: {error}",
 
   upcoming: "Kommer",
+  series: "Serie",
+  seriesEpisodes: "Serie · {n} avsnitt",
+  seriesOneEpisode: "Serie · 1 avsnitt",
+  newEpisode: "Nytt avsnitt {when}",
   translating: "Översätter…",
   drmChip: "DRM · kan inte spelas här",
   airs: "Sänds {when}",
@@ -199,6 +207,10 @@ export const zhHans: Messages = {
   searchFailed: "搜索失败：{error}",
 
   upcoming: "即将播出",
+  series: "剧集",
+  seriesEpisodes: "剧集 · 共 {n} 集",
+  seriesOneEpisode: "剧集 · 共 1 集",
+  newEpisode: "{when} 更新",
   translating: "翻译中…",
   drmChip: "DRM · 无法在此播放",
   airs: "{when} 播出",

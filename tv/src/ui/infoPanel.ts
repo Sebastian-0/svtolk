@@ -4,7 +4,7 @@ import { formatAirTime, formatDuration, t } from "../i18n";
 import { airsAt } from "./card";
 import { h } from "./dom";
 
-type ChipKind = "drm" | "upcoming" | "plain" | "translating";
+type ChipKind = "drm" | "upcoming" | "series" | "plain" | "translating";
 
 /** The focused item's title, status and synopsis, in the menu language when translated. */
 export class InfoPanel {
@@ -84,6 +84,13 @@ export class InfoPanel {
 
 function chipsFor(item: Item): [ChipKind, string][] {
   const chips: [ChipKind, string][] = [];
+  if (item.kind === "show") {
+    const count = item.episode_count;
+    const label = !count ? t("series") : count === 1 ? t("seriesOneEpisode") : t("seriesEpisodes", { n: count });
+    chips.push(["series", label]);
+    const next = item.next_episode_at ? new Date(item.next_episode_at) : null;
+    if (next && next.getTime() > Date.now()) chips.push(["upcoming", t("newEpisode", { when: formatAirTime(next) })]);
+  }
   const airs = airsAt(item);
   if (item.drm) chips.push(["drm", t("drmChip")]);
   else if (airs) chips.push(["upcoming", t("airs", { when: formatAirTime(airs) })]);

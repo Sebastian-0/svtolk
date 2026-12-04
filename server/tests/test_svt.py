@@ -315,3 +315,21 @@ def test_falls_back_to_aired_loose_episodes_when_seasons_have_none() -> None:
     assert details is not None
     assert details.seasons[-1].name == "Avsnitt"
     assert all(e.available_from is None for e in details.seasons[-1].episodes)
+
+
+def test_shows_carry_their_episode_count_and_next_episode() -> None:
+    raw = {
+        "__typename": "TvSeries",
+        "svtId": "s1",
+        "name": "Julkalendern",
+        "urls": {"svtplay": "/julkalendern"},
+        "numberOfActiveEpisodes": 4,
+        "nextEpisodeAvailable": "2026-12-05T02:00:00+01:00",
+    }
+    show = parse.parse_item(raw)
+    assert show is not None
+    assert show.episode_count == 4
+    assert show.next_episode_at == datetime.fromisoformat("2026-12-05T02:00:00+01:00")
+
+    raw["nextEpisodeAvailable"] = None
+    assert (parse.parse_item(raw) or show).next_episode_at is None

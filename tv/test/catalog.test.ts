@@ -153,6 +153,7 @@ describe("browsing with translations", () => {
     expect(info.querySelector(".info__translated")?.textContent).toBe("Bonusfamiljen (en)");
     expect(info.querySelector(".info__synopsis")?.textContent).toBe("Familjen försöker få vardagen att gå ihop. (en)");
     expect([...info.querySelectorAll(".info__chip:not([hidden])")].map((c) => c.textContent)).toEqual([
+      "Series",
       "DRM · can't be played here",
       "45 min",
     ]);
@@ -212,5 +213,22 @@ describe("InfoPanel", () => {
     await run();
 
     expect(pi.asked[0]).toEqual(["Tre", "Ett", "Två"]);
+  });
+});
+
+describe("InfoPanel chips", () => {
+  const chips = (panel: InfoPanel) =>
+    [...panel.element.querySelectorAll(".info__chip:not(.info__chip--translating)")].map((c) => c.textContent);
+
+  it("says a show is a series, how many episodes it has and when the next arrives", () => {
+    const panel = new InfoPanel(new CatalogTranslator(() => fakePi(), null));
+    const tomorrow = new Date(Date.now() + 86_400_000);
+    tomorrow.setHours(2, 0, 0, 0);
+
+    panel.show(item({ kind: "show", episode: null, duration_s: null, episode_count: 4, next_episode_at: tomorrow.toISOString() }));
+    expect(chips(panel)).toEqual(["Series · 4 episodes", "New episode tomorrow 02:00"]);
+
+    panel.show(item({ id: "x", kind: "show", episode: null, duration_s: null, episode_count: 1 }));
+    expect(chips(panel)).toEqual(["Series · 1 episode"]);
   });
 });
