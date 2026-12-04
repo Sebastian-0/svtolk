@@ -4,6 +4,17 @@ Browse SVT Play on the TV (start page, categories, search, show pages) and watch
 
 Copy-protected (DRM) titles are greyed out with a red **DRM** badge and can't be played.
 
+## Looks
+
+Settings → Look switches the whole app's style:
+
+- **Classic**: a plain streaming-app look.
+- **SVTolk (Text-TV)**: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be **Text-TV** mosaics, **Pixel** (chunky but recognisable) or **Original**. The Pi makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
+
+## When translation fails
+
+The video pauses and a dialog says what went wrong, how far the translation got (those subtitles keep showing), and offers *Try again*, *Show Swedish* or *Change language*. Temporary problems, like an overloaded translation service, retry by themselves after 15 seconds, twice at most. A wrong API key or model waits for you to fix it on the Pi.
+
 ## Remote control
 
 | Key | Browsing | Playing |
@@ -55,8 +66,10 @@ npm run build      # writes dist/
 |---|---|
 | `src/api/` | Typed client for the Pi's HTTP API |
 | `src/subtitles/` | `CueTrack` (which line is on screen at a time) and `SubtitleLoader` (starts translation and polls for progress) |
-| `src/player/` | `PlayerView` (controls, overlay, notices) and `stream.ts` (hls.js) |
+| `src/player/` | `PlayerView` (controls, overlay), `stream.ts` (hls.js), the subtitle menu, translation progress and the error dialog |
+| `src/looks/` | The swappable looks: `Look` interface, Classic and SVTolk, and the registry |
 | `src/nav/focus.ts` | Remote-control focus over rows of cards |
 | `src/ui/` | Router (screen stack and Back), cards, the row browser |
 | `src/views/` | Home, categories, show page, search and settings screens |
+| `static/` | Page, stylesheets (`styles.css` for Classic and shared layout, `svtolk.css` scoped to `.look-svtolk`) and the bundled font |
 | `tizen/` | `config.xml` and icon for the TV package |
