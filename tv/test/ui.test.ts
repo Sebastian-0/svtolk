@@ -258,7 +258,7 @@ describe("screens", () => {
     expect(view.element.querySelector(".details__kicker")?.textContent).toBe("Brittisk actionthriller · 2025");
     expect(view.element.querySelector(".card__subtitle")?.textContent).toBe("50 min");
     const subtitles = [...view.element.querySelectorAll(".card__subtitle")].map((e) => e.textContent);
-    expect(subtitles).toEqual(["50 min", "Avsnitt 2 · 50 min"]);
+    expect(subtitles).toEqual(["50 min", "Episode 2 · 50 min"]);
   });
 
   it("categories open a category page", async () => {
@@ -335,11 +335,58 @@ describe("SettingsView", () => {
     view.onAction("enter");
     view.onAction("down");
     view.onAction("down");
+    view.onAction("down");
     view.onAction("enter");
     await flush();
 
     expect(saved).toHaveBeenCalledOnce();
     expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans", look: "classic" });
+  });
+
+  it("leaves the menu language unset, following the subtitles, until it is chosen", async () => {
+    const config = { default_language: "en", languages: [{ code: "en", name: "English", native_name: "English" }, { code: "zh-Hans", name: "Chinese", native_name: "简体中文" }] };
+    const { api } = fakeApi({ "/api/config": config });
+    const ctx = context(api);
+    const view = new SettingsView(ctx, vi.fn(), () => api);
+    view.onShow();
+    await flush();
+    const selectedMenu = () =>
+      [...view.element.querySelectorAll(".settings__languages")][1].querySelector(".is-selected")?.textContent;
+    expect(selectedMenu()).toBe("English");
+
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("right");
+    view.onAction("enter");
+    expect(selectedMenu()).toBe("简体中文");
+    for (let i = 0; i < 4; i++) view.onAction("down");
+    view.onAction("enter");
+    await flush();
+
+    expect(ctx.settings().language).toBe("zh-Hans");
+    expect(ctx.settings().menuLanguage).toBeUndefined();
+  });
+
+  it("saves the menu language, which starts out following the subtitle language", async () => {
+    const config = { default_language: "en", languages: [{ code: "zh-Hans", name: "Chinese", native_name: "简体中文" }] };
+    const { api } = fakeApi({ "/api/config": config });
+    const ctx = context(api, { language: "zh-Hans" });
+    const view = new SettingsView(ctx, vi.fn(), () => api);
+    view.onShow();
+    await flush();
+    const menuChips = () => [...view.element.querySelectorAll(".settings__languages")][1].querySelectorAll(".chip");
+    expect([...menuChips()].map((c) => c.textContent)).toEqual(["English", "Svenska", "简体中文"]);
+    expect(menuChips()[2].classList.contains("is-selected")).toBe(true);
+
+    view.onAction("down");
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    for (let i = 0; i < 4; i++) view.onAction("down");
+    view.onAction("enter");
+    await flush();
+
+    expect(ctx.settings().menuLanguage).toBe("sv");
   });
 
   it("offers thumbnail styles only for looks that have them", async () => {
@@ -349,9 +396,10 @@ describe("SettingsView", () => {
     const view = new SettingsView(ctx, vi.fn(), () => api);
     view.onShow();
     await flush();
-    const thumbnailChips = () => [...view.element.querySelectorAll(".settings__languages")][2].children.length;
+    const thumbnailChips = () => [...view.element.querySelectorAll(".settings__languages")][3].children.length;
     expect(thumbnailChips()).toBe(0);
 
+    view.onAction("down");
     view.onAction("down");
     view.onAction("down");
     view.onAction("right");

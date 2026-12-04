@@ -1,5 +1,6 @@
 import type { SubtitleStatus } from "../api/types";
 import { h } from "../ui/dom";
+import { t } from "../i18n";
 
 const BLOCKS = 10;
 
@@ -30,7 +31,7 @@ export class TranslationProgress {
       return;
     }
     const fraction = waiting || !status.total ? 0 : status.translated / status.total;
-    this.label.textContent = waiting ? `Preparing ${languageName}` : `Translating to ${languageName}`;
+    this.label.textContent = t(waiting ? "preparing" : "translatingTo", { language: languageName });
     const filled = Math.floor(fraction * BLOCKS);
     this.blocks.forEach((block, i) => block.classList.toggle("is-on", i < filled));
     this.percent.textContent = waiting ? "" : `${Math.floor(100 * fraction)}%`;

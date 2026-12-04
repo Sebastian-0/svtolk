@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyLook, lookById } from "../src/looks";
 import { classic } from "../src/looks/classic";
-import { pageNumber, svtolk, teletextClock } from "../src/looks/svtolk";
+import { setLocale, teletextClock } from "../src/i18n";
+import { pageNumber, svtolk } from "../src/looks/svtolk";
 import { iconFor } from "../src/looks/teletextIcons";
 import { Router, type View } from "../src/ui/router";
 import { context, fakeApi } from "./helpers";
 
 const SRC = "https://www.svtstatic.se/image/custom/400/1/2";
+
+afterEach(() => setLocale("en"));
 
 describe("looks", () => {
   it("falls back to SVTolk for unknown ids", () => {
@@ -52,11 +55,17 @@ describe("looks", () => {
     expect(category).toBeLessThan(300);
   });
 
-  it("draws a page bar with number, title and a Swedish clock", () => {
+  it("draws a page bar with number, title and a clock in the menu language", () => {
     const bar = svtolk.pageBar({ kind: "home", title: "Start" })!;
     expect(bar.querySelector(".pagebar__number")?.textContent).toBe("P100");
     expect(bar.textContent).toContain("Start");
-    expect(teletextClock(new Date(2026, 11, 4, 9, 5, 7))).toBe("Fre 04 dec 09:05:07");
+    const date = new Date(2026, 11, 4, 9, 5, 7);
+    expect(teletextClock(date)).toBe("Fri 04 Dec 09:05:07");
+    setLocale("sv");
+    expect(teletextClock(date)).toBe("Fre 04 dec 09:05:07");
+    setLocale("zh-Hans");
+    expect(teletextClock(date)).toBe("12月04日 周五 09:05:07");
+    setLocale("en");
   });
 
   it("lets the router add a look's page bar once per screen", () => {
@@ -87,7 +96,7 @@ describe("home header and start-up screen", () => {
   it("SVTolk shows the coloured logo and tagline; Classic a plain title", () => {
     const brand = svtolk.brand();
     expect([...brand.querySelectorAll("h1 span")].map((s) => s.textContent)).toEqual(["S", "V", "T", "olk"]);
-    expect(brand.textContent).toContain("SVT Play, tolkat. Sida 100.");
+    expect(brand.textContent).toContain("SVT Play, interpreted. Page 100.");
     expect(classic.brand().textContent).toBe("SVT Play");
   });
 

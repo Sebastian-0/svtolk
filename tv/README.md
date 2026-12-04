@@ -11,6 +11,10 @@ Settings → Look switches the whole app's style:
 - **SVTolk (Text-TV)**, the default: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be **Pixel** (chunky, vivid and recognisable; the default), **Text-TV** mosaics or **Original**. The Pi makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
 - **Classic**: a plain streaming-app look.
 
+## Menu language
+
+Settings → Menu language sets the language of the app's own text: menus, messages and dates. It can be English, Svenska or 简体中文, and until you choose, it follows the subtitle language. SVT's titles and descriptions stay as SVT wrote them. Chinese is drawn with a bundled pixel font (GNU Unifont), so it looks the same on every TV.
+
 ## When translation fails
 
 The video pauses and a dialog says what went wrong, how far the translation got (those subtitles keep showing), and offers *Try again*, *Show Swedish* or *Change language*. Temporary problems, like an overloaded translation service, retry by themselves after 15 seconds, twice at most. A wrong API key or model, or an account out of credit, waits for you to fix it on the Pi. Trying again picks up where the translation stopped.

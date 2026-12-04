@@ -1,12 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiClient, ApiError } from "../src/api/client";
 import { actionFor, isTypingTarget } from "../src/input/keys";
 import { FocusGrid } from "../src/nav/focus";
 import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
 import { SubtitleLoader, type Timers } from "../src/subtitles/loader";
 import { CueTrack } from "../src/subtitles/track";
-import { formatAirTime, formatClock, formatDuration } from "../src/ui/dom";
+import { formatAirTime, formatDuration, languageName, localeFor, setLocale, t } from "../src/i18n";
+import { formatClock } from "../src/ui/dom";
 import { fakeApi, status } from "./helpers";
+
+afterEach(() => setLocale("en"));
 
 describe("ApiClient", () => {
   it("encodes paths and parses JSON", async () => {
@@ -156,6 +159,25 @@ describe("formatting", () => {
     expect(formatAirTime(new Date(2026, 11, 4, 19, 30), now)).toBe("today 19:30");
     expect(formatAirTime(new Date(2026, 11, 5, 9, 5), now)).toBe("tomorrow 09:05");
     expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("Sun 10 Jan 19:30");
+    setLocale("zh-Hans");
+    expect(formatAirTime(new Date(2026, 11, 5, 9, 5), now)).toBe("明天 09:05");
+    expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("1月10日 周日 19:30");
+    setLocale("sv");
+    expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("sön 10 jan 19:30");
+    setLocale("en");
+  });
+
+  it("translates the menus, filling in placeholders", () => {
+    expect(t("nothingFound", { query: "bron" })).toBe("Nothing found for “bron”.");
+    setLocale("zh-Hans");
+    expect(t("goingBackIn", { n: 9 })).toBe("9 秒后返回");
+    setLocale("en");
+    expect(localeFor(undefined, "zh-Hans")).toBe("zh-Hans");
+    expect(localeFor(undefined, "de")).toBe("en");
+    expect(localeFor("sv", "zh-Hans")).toBe("sv");
+    setLocale("zh-Hans");
+    expect(formatDuration(4500)).toBe("1 小时 15 分钟");
+    expect(languageName("en", "English")).toBe("英语");
     expect(formatDuration(null)).toBe("");
     expect(formatClock(65)).toBe("1:05");
     expect(formatClock(3725)).toBe("1:02:05");

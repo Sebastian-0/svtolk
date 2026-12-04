@@ -19,7 +19,7 @@
   --tt-magenta: #ff3df2;
   --tt-red: #ff3b30;
   --tt-blue: #2a5cff;
-  --tt-font: "VT323", "Courier New", monospace;
+  --tt-font: "VT323", "Unifont", "Courier New", monospace;
 }
 
 .look-svtolk body { font-family: var(--tt-font); }
@@ -87,7 +87,7 @@
 .look-svtolk .osd__key--green { background: var(--tt-green); }
 .look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
 .look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
-.look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
+.look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; border-radius: 0; background: #000; color: var(--tt-yellow); font-family: var(--tt-font); font-size: 2rem; }
 .look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
 .look-svtolk .menu__title { font-weight: 400; font-size: 2.2rem; color: var(--tt-cyan); }
@@ -107,7 +107,7 @@
 .look-svtolk .dialog__head { background: var(--tt-red); color: #fff; font-size: 2rem; padding: 0.4rem 1.4rem; text-transform: uppercase; }
 .look-svtolk .dialog__heading::before { content: "P888 "; }
 .look-svtolk .dialog__title { font-weight: 400; font-size: 2.3rem; color: var(--tt-yellow); }
-.look-svtolk .dialog__body p { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; font-size: 1.15rem; }
+.look-svtolk .dialog__body p { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; font-size: 1.15rem; }
 .look-svtolk .dialog__button { border-radius: 0; background: #111; font-size: 1.8rem; display: flex; align-items: center; gap: 0.7rem; }
 .look-svtolk .dialog__button.is-focused { border-color: #fff; background: #111; }
 .look-svtolk .dialog__key { display: inline-block; width: 1rem; height: 1rem; }

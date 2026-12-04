@@ -25,7 +25,7 @@ const message: Message = {
   title: "SVT has no stream for this video right now.",
   button: "Back",
   closeInS: 3,
-  closingText: "Going back",
+  countdown: "goingBackIn",
   modal: true,
 };
 

@@ -1,3 +1,4 @@
+import { t, teletextClock } from "../i18n";
 import { h } from "../ui/dom";
 import type { Look, Page, PageKind } from "./look";
 import { iconDataUri, iconFor } from "./teletextIcons";
@@ -26,15 +27,6 @@ export function pageNumber(page: Page): number {
   const first = FIRST_PAGE[page.kind];
   const spread = SPREAD[page.kind];
   return spread && page.id ? first + (hash(page.id) % spread) : first;
-}
-
-const DAYS = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"];
-const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
-const two = (n: number) => String(n).padStart(2, "0");
-
-export function teletextClock(date: Date): string {
-  const day = `${DAYS[date.getDay()]} ${two(date.getDate())} ${MONTHS[date.getMonth()]}`;
-  return `${day} ${two(date.getHours())}:${two(date.getMinutes())}:${two(date.getSeconds())}`;
 }
 
 const clocks = new Set<HTMLElement>();
@@ -69,7 +61,7 @@ function logo(className: string): HTMLElement {
   );
 }
 
-/** "Söker sida 100…" with a page counter that ticks like teletext hunting for a page. */
+/** "Searching for page 100…" with a page counter that ticks like teletext hunting for a page. */
 function searchingLine(): HTMLElement {
   const counter = h("span", { class: "splash__counter", text: "P101" });
   let page = 101;
@@ -81,17 +73,17 @@ function searchingLine(): HTMLElement {
     page = page >= 899 ? 101 : page + 7;
     counter.textContent = `P${page}`;
   }, 90);
-  return h("p", { class: "splash__searching" }, "Söker sida 100… ", counter);
+  return h("p", { class: "splash__searching" }, t("searchingPage"), counter);
 }
 
 export const svtolk: Look = {
   id: "svtolk",
-  name: "SVTolk (Text-TV)",
+  name: "lookSvtolk",
   className: "look-svtolk",
   thumbnailModes: [
-    { value: "pixel", label: "Pixel" },
-    { value: "teletext", label: "Text-TV" },
-    { value: "original", label: "Original" },
+    { value: "pixel", label: "thumbPixel" },
+    { value: "teletext", label: "thumbTeletext" },
+    { value: "original", label: "thumbOriginal" },
   ],
   image(src, ctx) {
     const mode = ctx.settings().thumbnails;
@@ -100,7 +92,7 @@ export const svtolk: Look = {
   },
   categoryIcon: (categoryId) => iconDataUri(iconFor(categoryId)),
   brand: () =>
-    h("div", { class: "brand" }, logo("brand__logo"), h("p", { class: "brand__tagline", text: "SVT Play, tolkat. Sida 100." })),
+    h("div", { class: "brand" }, logo("brand__logo"), h("p", { class: "brand__tagline", text: t("tagline") })),
   splash: () => h("div", { class: "splash" }, logo("splash__logo"), searchingLine()),
   pageBar(page) {
     return h(

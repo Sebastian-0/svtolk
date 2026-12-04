@@ -1,4 +1,5 @@
 import type { ApiClient } from "../api/client";
+import type { MessageKey } from "../i18n";
 import type { Settings } from "../settings";
 
 /** The screens a look may decorate, e.g. with a Text-TV page number. */
@@ -15,7 +16,7 @@ export type ThumbnailMode = "original" | "pixel" | "teletext";
 
 export interface Choice<T extends string> {
   value: T;
-  label: string;
+  label: MessageKey;
 }
 
 export interface LookContext {
@@ -26,7 +27,7 @@ export interface LookContext {
 /** A swappable visual style: a stylesheet scope (its class on <html>) plus optional extras. */
 export interface Look {
   id: string;
-  name: string;
+  name: MessageKey;
   className: string;
   /** Thumbnail styles this look offers in Settings; empty means it only shows originals. */
   thumbnailModes: Choice<ThumbnailMode>[];

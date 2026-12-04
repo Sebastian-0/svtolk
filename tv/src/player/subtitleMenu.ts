@@ -1,6 +1,7 @@
 import type { Language } from "../api/types";
 import type { Action } from "../input/keys";
 import { h } from "../ui/dom";
+import { t } from "../i18n";
 
 /** Language code for SVT's own Swedish subtitles. */
 export const ORIGINAL = "sv";
@@ -14,8 +15,8 @@ export interface SubtitleChoice {
 /** `current` is always offered, even if the language list hasn't loaded. */
 export function subtitleChoices(languages: Language[], current: string): SubtitleChoice[] {
   const choices: SubtitleChoice[] = [
-    { code: null, label: "Off" },
-    { code: ORIGINAL, label: "Svenska (original)" },
+    { code: null, label: t("off") },
+    { code: ORIGINAL, label: t("swedishOriginal") },
     ...languages.map((language) => ({ code: language.code, label: language.native_name })),
   ];
   if (!choices.some((choice) => choice.code === current)) choices.push({ code: current, label: current });
@@ -32,7 +33,7 @@ export class SubtitleMenu {
 
   constructor(private readonly onPick: (code: string | null) => void) {
     this.list = h("div", { class: "menu__list" });
-    this.element = h("div", { class: "player__menu" }, h("div", { class: "menu__title", text: "Subtitles" }), this.list);
+    this.element = h("div", { class: "player__menu" }, h("div", { class: "menu__title", text: t("hintSubtitles") }), this.list);
     this.element.hidden = true;
   }
 

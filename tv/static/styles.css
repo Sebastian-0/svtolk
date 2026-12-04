@@ -1,3 +1,12 @@
+/* Chinese text in both looks. Drawn 4% smaller so a 25 px line lands on Unifont's 24 px (1.5x) grid. */
+@font-face {
+  font-family: "Unifont";
+  src: url("fonts/unifont-zh-hans.woff2") format("woff2");
+  unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
+  size-adjust: 96%;
+  font-display: swap;
+}
+
 /* Sized for a 1920×1080 TV; 1rem = 20px at that width. */
 :root {
   --bg: #0f1215;
@@ -18,7 +27,7 @@ html, body {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif;
+  font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif;
 }
 
 #app, .views { position: relative; width: 100%; height: 100%; }

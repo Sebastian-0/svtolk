@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import type {
   Category,
   Details,
@@ -43,8 +44,8 @@ export class ApiClient {
     } catch (e) {
       throw new ApiError(
         abort.signal.aborted
-          ? `The server at ${this.baseUrl} didn't answer in time`
-          : `Cannot reach the server at ${this.baseUrl}`,
+          ? t("serverTimeout", { url: this.baseUrl })
+          : t("serverUnreachable", { url: this.baseUrl }),
         0,
       );
     } finally {

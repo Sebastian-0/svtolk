@@ -1,13 +1,14 @@
 import type { Action } from "../input/keys";
 import type { Timers } from "../subtitles/loader";
 import { h } from "../ui/dom";
+import { type MessageKey, t } from "../i18n";
 
 export interface Message {
   title: string;
   button: string;
   closeInS: number;
-  /** As in "Going back in 9 s". */
-  closingText: string;
+  /** The countdown line, given the seconds left as {n}. */
+  countdown: MessageKey;
   /** Takes every key while open. Otherwise only OK and Back close it, and other keys pass on to the player. */
   modal: boolean;
 }
@@ -97,6 +98,6 @@ export class MessageDialog {
   }
 
   private paint(): void {
-    this.countdown.textContent = `${this.message?.closingText ?? "Closing"} in ${this.remainingS} s`;
+    this.countdown.textContent = t(this.message?.countdown ?? "closingIn", { n: this.remainingS });
   }
 }
