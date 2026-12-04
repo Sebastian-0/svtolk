@@ -302,6 +302,10 @@ describe("SearchView", () => {
     view.onAction("right");
     view.onAction("enter");
     expect(ctx.opened.map((i) => i.id)).toEqual(["e2"]);
+
+    view.onShow();
+    expect(view.input.classList.contains("is-focused")).toBe(false);
+    expect(document.activeElement).not.toBe(view.input);
     view.onAction("up");
     expect(view.input.classList.contains("is-focused")).toBe(true);
     view.element.remove();

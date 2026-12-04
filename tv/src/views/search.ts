@@ -21,6 +21,7 @@ export class SearchView implements View {
   private readonly info: InfoPanel;
   private items: Item[] = [];
   private inResults = false;
+  private opened = false;
   private timer: number | undefined;
   private generation = 0;
 
@@ -61,7 +62,8 @@ export class SearchView implements View {
   }
 
   onShow(): void {
-    this.setFocusOnInput(true);
+    if (!this.opened || !this.inResults) this.setFocusOnInput(true);
+    this.opened = true;
   }
 
   destroy(): void {

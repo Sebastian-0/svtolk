@@ -1,4 +1,4 @@
-# SVT Subtitles – Samsung TV app
+# SVTolk – Samsung TV app
 
 Browse SVT Play on the TV (start page, categories, search, show pages) and watch with subtitles in another language. Video streams straight from SVT; the translated subtitles come from the Raspberry Pi backend in `../server`, which translates each episode once and caches it.
 
@@ -51,7 +51,7 @@ This is a one-time setup on a computer on the same network as the TV. The app ne
 
    The script builds the app, signs it, and installs it. If Tizen Studio lives somewhere other than `~/tizen-studio`, set `TIZEN_CLI` and `SDB`.
 
-5. On the TV, open **SVT Subtitles** from Apps. On first start it asks for the Pi's address (for example `192.168.1.20`; port 8000 is assumed, so add yours if you changed it, as in `192.168.1.20:8765`) and the subtitle language. You can change both later under Settings.
+5. On the TV, open **SVTolk** from Apps. On first start it asks for the Pi's address (for example `192.168.1.20`; port 8000 is assumed, so add yours if you changed it, as in `192.168.1.20:8765`) and the subtitle language. You can change both later under Settings.
 
 Developer Mode installs stay installed, but the certificate expires after a while, after which you rerun step 4.
 
