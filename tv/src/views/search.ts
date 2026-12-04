@@ -22,6 +22,8 @@ export class SearchView implements View {
   private items: Item[] = [];
   private inResults = false;
   private opened = false;
+  /** The query whose results are on screen. */
+  private shownQuery = "";
   private timer: number | undefined;
   private generation = 0;
 
@@ -54,10 +56,16 @@ export class SearchView implements View {
     );
     this.input.addEventListener("input", () => this.scheduleSearch());
     this.input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
-        this.input.blur();
-        void this.search();
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const query = this.input.value.trim();
+      if (query && query === this.shownQuery) {
+        this.enterResults();
+        return;
       }
+      void this.search().then(() => {
+        if (query === this.shownQuery) this.enterResults();
+      });
     });
   }
 
@@ -98,17 +106,22 @@ export class SearchView implements View {
     const query = this.input.value.trim();
     const generation = ++this.generation;
     if (!query) {
+      this.shownQuery = "";
       this.show([], t("typeToSearch"));
       return;
     }
-    this.status.textContent = t("searching");
-    this.status.hidden = false;
+    if (this.items.length === 0) {
+      this.status.textContent = t("searching");
+      this.status.hidden = false;
+    }
     try {
       const items = await this.ctx.api.search(query);
       if (generation !== this.generation) return;
       this.show(items, items.length ? "" : t("nothingFound", { query }));
+      this.shownQuery = query;
     } catch (e) {
       if (generation !== this.generation) return;
+      this.shownQuery = "";
       this.show([], t("searchFailed", { error: e instanceof Error ? e.message : String(e) }));
     }
   }
@@ -128,6 +141,13 @@ export class SearchView implements View {
     this.status.textContent = message;
     this.status.hidden = !message;
     if (!items.length) this.setFocusOnInput(true);
+  }
+
+  /** Moves from the field to the first result, if there are any. */
+  private enterResults(): void {
+    if (this.items.length === 0) return;
+    this.results.focus(0, 0);
+    this.setFocusOnInput(false);
   }
 
   private setFocusOnInput(onInput: boolean): void {
