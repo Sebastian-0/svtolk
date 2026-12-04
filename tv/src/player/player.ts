@@ -10,6 +10,7 @@ import type { AttachStream, StreamHandle } from "./stream";
 import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
 import { autoRetryable, type DialogChoice, type FailureKind, SubtitleErrorDialog } from "./errorDialog";
 import { TranslationProgress } from "./progress";
+import { type KeyIcon, keyIcon } from "./keyIcons";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -64,8 +65,8 @@ export class PlayerView implements View {
     this.notice = h("div", { class: "player__notice" });
     this.osdTime = h("span", { class: "osd__time" });
     this.osdBar = h("div", { class: "osd__fill" });
-    const hint = (key: string, colour: string, label: string) =>
-      h("span", { class: "osd__hint" }, h("b", { class: `osd__key osd__key--${colour}`, text: key }), label);
+    const hint = (icon: KeyIcon, colour: string, label: string) =>
+      h("span", { class: "osd__hint" }, h("b", { class: `osd__key osd__key--${colour}` }, keyIcon(icon)), label);
     this.osd = h(
       "div",
       { class: "player__osd" },
@@ -74,10 +75,10 @@ export class PlayerView implements View {
       h(
         "div",
         { class: "osd__hints" },
-        hint("▲▼", "plain", "Subtitles"),
-        hint("◀▶", "plain", "10 s"),
-        hint("◀◀ ▶▶", "plain", "30 s"),
-        hint("\u00a0", "yellow", "Subtitles on/off"),
+        hint("upDown", "cyan", "Subtitles"),
+        hint("leftRight", "green", "10 s"),
+        hint("rewindForward", "blue", "30 s"),
+        hint("none", "yellow", "Subtitles on/off"),
       ),
     );
     this.element = h(

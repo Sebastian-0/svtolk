@@ -120,6 +120,7 @@ export class SearchView implements View {
     this.inResults = !onInput;
     this.input.classList.toggle("is-focused", onInput);
     this.results.element.classList.toggle("is-inactive", onInput);
-    if (!onInput) this.input.blur();
+    if (onInput) this.input.focus();
+    else this.input.blur();
   }
 }

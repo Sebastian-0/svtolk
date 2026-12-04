@@ -269,3 +269,21 @@ describe("SettingsView", () => {
     expect(view.element.textContent).toContain("Cannot reach http://10.0.0.5:8000");
   });
 });
+
+describe("SearchView focus", () => {
+  it("puts the text cursor in the field when opened and when coming back up from results", async () => {
+    const { api } = fakeApi({ "/api/catalog/search?q=bron": [item()] });
+    const view = new SearchView(context(api), 0);
+    document.body.append(view.element);
+    view.onShow();
+    expect(document.activeElement).toBe(view.input);
+
+    view.input.value = "bron";
+    await view.search();
+    view.onAction("down");
+    expect(document.activeElement).not.toBe(view.input);
+    view.onAction("up");
+    expect(document.activeElement).toBe(view.input);
+    view.element.remove();
+  });
+});

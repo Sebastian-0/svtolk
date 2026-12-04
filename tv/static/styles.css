@@ -110,8 +110,12 @@ html, body {
 .osd__fill { height: 100%; width: 0; background: var(--accent); }
 .osd__hints { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 0.9rem; font-size: 1rem; color: var(--muted); }
 .osd__hint { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
-.osd__key { font-weight: 600; padding: 0.05rem 0.45rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0.3rem; color: var(--text); }
-.osd__key--yellow { background: #f2c400; border-color: #f2c400; min-width: 1.3rem; }
+.osd__key { display: inline-flex; align-items: center; justify-content: center; height: 1.5rem; padding: 0 0.45rem; border-radius: 0.3rem; color: #0f1215; }
+.osd__icon { height: 0.7rem; width: auto; display: block; }
+.osd__key--cyan { background: #3cc8dc; }
+.osd__key--green { background: #39c477; }
+.osd__key--blue { background: #4a78ff; color: #fff; }
+.osd__key--yellow { background: #f2c400; }
 .player__osd:not([hidden]) ~ .player__subtitles { bottom: 18%; }
 
 .toast {

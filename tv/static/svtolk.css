@@ -69,6 +69,7 @@
 .look-svtolk .chip, .look-svtolk .button { border-radius: 0; font-family: var(--tt-font); font-size: 1.7rem; }
 .look-svtolk .chip.is-selected { background: var(--tt-green); color: #000; }
 .look-svtolk .button { background: var(--tt-yellow); color: #000; }
+.look-svtolk .button.is-focused, .look-svtolk .chip.is-focused { border-color: #fff; outline: 0.2rem solid #000; }
 
 /* Subtitles keep the plain face: pixel text over video is tiring to read. */
 .look-svtolk .player__osd { font-family: var(--tt-font); }
@@ -79,8 +80,11 @@
 .look-svtolk .osd__time { margin-left: 0; font-size: 2.1rem; }
 .look-svtolk .osd__time::before { content: "\00a0·\00a0"; }
 .look-svtolk .osd__hints { font-size: 1.6rem; color: var(--muted); gap: 2rem; }
-.look-svtolk .osd__key { border: 0; border-radius: 0; color: #000; font-weight: 400; padding: 0 0.5rem; min-width: 1.6rem; text-align: center; }
-.look-svtolk .osd__key--plain { background: #fff; }
+.look-svtolk .osd__key { border-radius: 0; height: 1.9rem; padding: 0 0.5rem; color: #000; }
+.look-svtolk .osd__icon { height: 0.9rem; }
+.look-svtolk .osd__key--cyan { background: var(--tt-cyan); }
+.look-svtolk .osd__key--green { background: var(--tt-green); }
+.look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
 .look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; }
