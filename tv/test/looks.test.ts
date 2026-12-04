@@ -79,5 +79,6 @@ describe("looks", () => {
     expect(iconFor("serier")).not.toBe(iconFor("filmer"));
     expect(iconFor("samiska-sami")).toBe(iconFor("finska-suomi"));
     expect(iconFor("something-new")).toBe(iconFor("another-new-one"));
+    expect(iconFor("constructor")).toBe(iconFor("something-new"));
   });
 });

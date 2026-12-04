@@ -111,6 +111,7 @@ html, body {
 .osd__hints { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 0.9rem; font-size: 1rem; color: var(--muted); }
 .osd__hint { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
 .osd__key { font-weight: 600; padding: 0.05rem 0.45rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 0.3rem; color: var(--text); }
+.osd__key--yellow { background: #f2c400; border-color: #f2c400; min-width: 1.3rem; }
 .player__osd:not([hidden]) ~ .player__subtitles { bottom: 18%; }
 
 .toast {

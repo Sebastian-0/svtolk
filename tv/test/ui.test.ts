@@ -135,7 +135,7 @@ describe("screens", () => {
     const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", drm: true, video_id: null });
     const details = {
       item: show,
-      seasons: [{ name: "Säsong 1", episodes: [item({ drm: true })] }],
+      seasons: [{ name: "Säsong 1", episodes: [item({ drm: true }), item({ id: "e2", title: "Mordet på ön", episode: 2 })] }],
       kicker: "Brittisk actionthriller · 2025",
     };
     const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": details });
@@ -147,6 +147,8 @@ describe("screens", () => {
     expect(view.element.querySelector(".row__title")?.textContent).toBe("Säsong 1");
     expect(view.element.querySelector(".details__kicker")?.textContent).toBe("Brittisk actionthriller · 2025");
     expect(view.element.querySelector(".card__subtitle")?.textContent).toBe("50 min");
+    const subtitles = [...view.element.querySelectorAll(".card__subtitle")].map((e) => e.textContent);
+    expect(subtitles).toEqual(["50 min", "Avsnitt 2 · 50 min"]);
   });
 
   it("categories open a category page", async () => {

@@ -74,10 +74,10 @@ export class PlayerView implements View {
       h(
         "div",
         { class: "osd__hints" },
-        hint("▲▼", "cyan", "Subtitles"),
-        hint("◀▶", "green", "10 s"),
-        hint("◀◀ ▶▶", "blue", "30 s"),
-        hint("S", "yellow", "On/off"),
+        hint("▲▼", "plain", "Subtitles"),
+        hint("◀▶", "plain", "10 s"),
+        hint("◀◀ ▶▶", "plain", "30 s"),
+        hint("\u00a0", "yellow", "Subtitles on/off"),
       ),
     );
     this.element = h(

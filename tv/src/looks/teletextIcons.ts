@@ -265,7 +265,7 @@ const BY_CATEGORY: Record<string, string> = {
 const LANGUAGE_CATEGORY = /(finska|suomi|jiddisch|yiddish|meankieli|romani|samiska|sami|teckensprak|tolkat|syntolkat)/;
 
 export function iconFor(categoryId: string): string {
-  if (BY_CATEGORY[categoryId]) return BY_CATEGORY[categoryId];
+  if (Object.prototype.hasOwnProperty.call(BY_CATEGORY, categoryId)) return BY_CATEGORY[categoryId];
   return LANGUAGE_CATEGORY.test(categoryId) ? SPEECH : TEST_CARD;
 }
 

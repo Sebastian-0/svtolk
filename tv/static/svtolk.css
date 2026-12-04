@@ -80,9 +80,7 @@
 .look-svtolk .osd__time::before { content: "\00a0·\00a0"; }
 .look-svtolk .osd__hints { font-size: 1.6rem; color: var(--muted); gap: 2rem; }
 .look-svtolk .osd__key { border: 0; border-radius: 0; color: #000; font-weight: 400; padding: 0 0.5rem; min-width: 1.6rem; text-align: center; }
-.look-svtolk .osd__key--cyan { background: var(--tt-cyan); }
-.look-svtolk .osd__key--green { background: var(--tt-green); }
-.look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
+.look-svtolk .osd__key--plain { background: #fff; }
 .look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; }

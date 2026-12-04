@@ -21,9 +21,10 @@ export function itemEntry(ctx: AppContext, item: Item): Entry {
   return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item) };
 }
 
-/** On a show's own page the show name is noise; the length is what's useful. */
 export function episodeEntry(ctx: AppContext, item: Item): Entry {
-  const card = { ...itemCard(item, ctx.image(item.image_url)), subtitle: formatDuration(item.duration_s) };
+  const number = item.episode !== null && !item.title.includes(`Avsnitt ${item.episode}`) ? `Avsnitt ${item.episode}` : "";
+  const subtitle = [number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
+  const card = { ...itemCard(item, ctx.image(item.image_url)), subtitle };
   return { card, select: () => ctx.openItem(item) };
 }
 

@@ -201,7 +201,10 @@ def test_details_kicker_has_type_and_year() -> None:
         (
             {
                 "shortDescription": "Svensk serie",
-                "episodes": [{"productionYear": 2019}, {"productionYear": 2023}],
+                "episodes": [
+                    {"__typename": "Episode", "productionYear": 2019},
+                    {"__typename": "Episode", "productionYear": 2023},
+                ],
             },
             "Svensk serie · 2019–2023",
         ),
@@ -220,3 +223,19 @@ def test_details_kicker_has_type_and_year() -> None:
 )
 def test_kicker_rules(raw: dict[str, object], expected: str) -> None:
     assert parse.kicker(raw) == expected
+
+
+def test_kicker_ignores_clips_nulls_and_years_already_given() -> None:
+    raw = {
+        "shortDescription": "Svensk serie från 2021",
+        "genres": [None, {"name": "Serier", "type": "Main"}],
+        "seasons": [
+            None,
+            {"episodes": [None, {"__typename": "Episode", "productionYear": 2019}]},
+        ],
+        "episodes": [{"__typename": "Clip", "productionYear": 2024}],
+    }
+    assert parse.kicker(raw) == "Svensk serie från 2021"
+
+    raw["shortDescription"] = "Svensk serie"
+    assert parse.kicker(raw) == "Svensk serie · 2019"
