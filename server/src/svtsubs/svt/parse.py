@@ -53,7 +53,10 @@ def parse_item(
     if not raw:
         return None
     kind = _KINDS.get(raw.get("__typename", ""))
-    if kind is None or (not include_upcoming and _not_yet_available(raw, now)):
+    if kind is None:
+        return None
+    upcoming = _not_yet_available(raw, now)
+    if upcoming and not include_upcoming:
         return None
     path = (raw.get("urls") or {}).get("svtplay") or ""
     if not path:
@@ -82,20 +85,42 @@ def parse_item(
         # numbers are SVT's internal counters, shared across editions.
         episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
+        available_from=_valid_from(raw) if upcoming else None,
     )
 
 
-def _not_yet_available(raw: JSON, now: datetime | None) -> bool:
-    valid_from = raw.get("validFrom")
-    if not valid_from:
-        return False
+def _valid_from(raw: JSON) -> datetime | None:
     try:
-        starts = datetime.fromisoformat(valid_from)
+        starts = datetime.fromisoformat(raw.get("validFrom") or "")
     except ValueError:
-        return False
-    if starts.tzinfo is None:
-        return False
-    return starts > (now or datetime.now(UTC))
+        return None
+    return starts if starts.tzinfo is not None else None
+
+
+def _not_yet_available(raw: JSON, now: datetime | None) -> bool:
+    starts = _valid_from(raw)
+    return starts is not None and starts > (now or datetime.now(UTC))
+
+
+def _aired_and_next(
+    raw_episodes: list[JSON], season: int | None, now: datetime | None
+) -> list[Item]:
+    """Episodes that have aired, plus the next one to air, in SVT's order."""
+    items = [
+        parse_item(e, season=season, now=now, include_upcoming=True)
+        for e in raw_episodes
+    ]
+    upcoming = [
+        (i.available_from, n)
+        for n, i in enumerate(items)
+        if i is not None and i.available_from is not None
+    ]
+    following = min(upcoming)[1] if upcoming else None
+    return [
+        i
+        for n, i in enumerate(items)
+        if i is not None and (i.available_from is None or n == following)
+    ]
 
 
 def _items(raw_items: list[JSON]) -> list[Item]:
@@ -173,26 +198,21 @@ def parse_details(data: JSON, now: datetime | None = None) -> Details | None:
     if not page:
         return None
     raw = page["item"]
-    item = parse_item(raw, include_upcoming=True)
+    item = parse_item(raw, now=now, include_upcoming=True)
     if item is None:
         return None
     seasons: list[Season] = []
     if item.kind is ItemKind.SHOW:
         for raw_season in raw.get("seasons") or []:
-            episodes = [
-                parse_item(e, season=raw_season.get("number"), now=now)
-                for e in raw_season.get("episodes") or []
-            ]
-            kept = [e for e in episodes if e is not None]
+            kept = _aired_and_next(
+                raw_season.get("episodes") or [], raw_season.get("number"), now
+            )
             if kept:
                 seasons.append(Season(name=raw_season.get("name") or "", episodes=kept))
-        if not seasons:
-            loose = [
-                e
-                for e in (parse_item(e, now=now) for e in raw.get("episodes") or [])
-                if e is not None
-            ]
-            if loose:
+        aired = any(e.available_from is None for s in seasons for e in s.episodes)
+        if not aired:
+            loose = _aired_and_next(raw.get("episodes") or [], None, now)
+            if any(e.available_from is None for e in loose):
                 seasons.append(Season(name="Avsnitt", episodes=loose))
     return Details(item=item, seasons=seasons, kicker=kicker(raw, now))
 

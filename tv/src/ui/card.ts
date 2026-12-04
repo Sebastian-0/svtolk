@@ -1,5 +1,5 @@
 import type { Category, Item } from "../api/types";
-import { formatDuration, h } from "./dom";
+import { formatAirTime, formatDuration, h } from "./dom";
 
 export interface CardModel {
   title: string;
@@ -7,18 +7,28 @@ export interface CardModel {
   imageUrl?: string | null;
   /** Shown greyed out with this reason, e.g. "DRM". Still focusable. */
   blockedReason?: string;
+  upcoming?: boolean;
   variant?: "poster" | "menu";
 }
 
 export const DRM_LABEL = "DRM";
+export const UPCOMING_LABEL = "Upcoming";
+
+export function airsAt(item: Item, now: Date = new Date()): Date | null {
+  const when = item.available_from ? new Date(item.available_from) : null;
+  return when && when.getTime() > now.getTime() ? when : null;
+}
 
 export function itemCard(item: Item, imageUrl: string | null = item.image_url): CardModel {
-  const parts = [item.subtitle, formatDuration(item.duration_s)].filter(Boolean);
+  const airs = airsAt(item);
+  const lead = airs ? `Airs ${formatAirTime(airs)}` : item.subtitle;
+  const parts = [lead, formatDuration(item.duration_s)].filter(Boolean);
   return {
     title: item.title,
     subtitle: parts.join(" · "),
     imageUrl,
-    blockedReason: item.drm ? DRM_LABEL : undefined,
+    blockedReason: item.drm ? DRM_LABEL : airs ? UPCOMING_LABEL : undefined,
+    upcoming: airs !== null && !item.drm,
   };
 }
 
@@ -34,6 +44,7 @@ export function renderCard(model: CardModel): HTMLElement {
   const blocked = model.blockedReason !== undefined;
   const classes = ["card", model.variant === "menu" ? "card--menu" : "card--poster"];
   if (blocked) classes.push("card--blocked");
+  if (model.upcoming) classes.push("card--upcoming");
   const image =
     model.variant === "menu"
       ? null

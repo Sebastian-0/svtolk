@@ -2,8 +2,8 @@ import type { AppContext } from "../app";
 import type { Item } from "../api/types";
 import type { Page } from "../looks/look";
 import type { Action } from "../input/keys";
-import { type CardModel, itemCard } from "../ui/card";
-import { formatDuration, h } from "../ui/dom";
+import { airsAt, type CardModel, itemCard } from "../ui/card";
+import { formatAirTime, formatDuration, h } from "../ui/dom";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 
@@ -24,7 +24,9 @@ export function itemEntry(ctx: AppContext, item: Item): Entry {
 
 export function episodeEntry(ctx: AppContext, item: Item): Entry {
   const number = item.episode !== null && !item.title.includes(`Avsnitt ${item.episode}`) ? `Avsnitt ${item.episode}` : "";
-  const subtitle = [number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
+  const airs = airsAt(item);
+  const lead = airs ? `Airs ${formatAirTime(airs)}` : "";
+  const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), subtitle };
   return { card, select: () => ctx.openItem(item) };
 }

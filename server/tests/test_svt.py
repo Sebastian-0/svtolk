@@ -243,23 +243,30 @@ def test_kicker_ignores_clips_nulls_and_years_already_given() -> None:
     assert parse.kicker(raw) == "Svensk serie · 2019"
 
 
-def test_details_hide_broadcasts_that_havent_aired() -> None:
+def test_details_keep_only_the_next_broadcast_that_hasnt_aired() -> None:
     data = copy.deepcopy(load_json("details_news.json")["data"])
     seasons = data["detailsPageByPath"]["item"]["seasons"]
     seasons[0]["episodes"][0]["validFrom"] = "2027-01-10T19:30:00+01:00"
     seasons[0]["episodes"][1]["validFrom"] = "2027-01-03T19:30:00+01:00"
-    for episode in seasons[1]["episodes"]:
-        episode["validFrom"] = "2027-02-01T18:00:00+01:00"
+    for day, episode in zip((9, 5, 7), seasons[1]["episodes"]):
+        episode["validFrom"] = f"2027-02-0{day}T18:00:00+01:00"
     now = datetime(2027, 1, 4, 12, 0, tzinfo=UTC)
 
     details = parse.parse_details(data, now=now)
 
     assert details is not None
-    names = [season.name for season in details.seasons]
-    assert seasons[1]["name"] not in names
     first = details.seasons[0].episodes
-    assert len(first) == len(seasons[0]["episodes"]) - 1
-    assert first[0].video_id == seasons[0]["episodes"][1]["videoSvtId"]
+    assert [e.video_id for e in first] == [
+        e["videoSvtId"] for e in seasons[0]["episodes"]
+    ]
+    assert first[0].available_from == datetime.fromisoformat(
+        "2027-01-10T19:30:00+01:00"
+    )
+    assert all(e.available_from is None for e in first[1:])
+    only_upcoming = details.seasons[1].episodes
+    assert [e.video_id for e in only_upcoming] == [
+        seasons[1]["episodes"][1]["videoSvtId"]
+    ]
 
 
 def test_episode_numbers_only_for_episodes_placed_in_a_season() -> None:
@@ -277,7 +284,7 @@ def test_a_link_to_an_unaired_episode_still_opens_its_page() -> None:
 
     details = parse.parse_details(data, now=datetime(2027, 1, 4, tzinfo=UTC))
 
-    assert details is not None
+    assert details is not None and details.item.available_from is not None
 
 
 def test_kicker_ignores_years_of_unaired_episodes() -> None:
@@ -294,3 +301,17 @@ def test_kicker_ignores_years_of_unaired_episodes() -> None:
     }
     now = datetime(2027, 1, 4, tzinfo=UTC)
     assert parse.kicker(raw, now) == "Svensk serie · 2026"
+
+
+def test_falls_back_to_aired_loose_episodes_when_seasons_have_none() -> None:
+    data = copy.deepcopy(load_json("details_news.json")["data"])
+    item = data["detailsPageByPath"]["item"]
+    for season in item["seasons"]:
+        for episode in season["episodes"]:
+            episode["validFrom"] = "2099-01-01T18:00:00+01:00"
+
+    details = parse.parse_details(data, now=datetime(2027, 1, 4, tzinfo=UTC))
+
+    assert details is not None
+    assert details.seasons[-1].name == "Avsnitt"
+    assert all(e.available_from is None for e in details.seasons[-1].episodes)

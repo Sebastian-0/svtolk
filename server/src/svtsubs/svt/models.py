@@ -1,3 +1,4 @@
+from datetime import datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict
@@ -30,6 +31,8 @@ class Item(_Frozen):
     season: int | None = None
     episode: int | None = None
     show_title: str | None = None
+    available_from: datetime | None = None
+    """Only set while the item hasn't aired yet; it can't be played before then."""
 
 
 class Row(_Frozen):
