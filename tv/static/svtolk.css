@@ -96,6 +96,8 @@
 .look-svtolk .menu__item.is-focused { background: var(--tt-yellow); color: #000; border-color: transparent; }
 
 .look-svtolk .toast { border-radius: 0; font-family: var(--tt-font); font-size: 1.8rem; background: #000; border: 0.2rem solid var(--tt-cyan); }
+.look-svtolk .toast--error { background: var(--tt-red); color: #000; border-color: var(--tt-red); }
+.look-svtolk .toast--warning { background: var(--tt-yellow); color: #000; border-color: var(--tt-yellow); }
 
 .look-svtolk .player__progress { top: 3.6rem; border-radius: 0; background: #000; font-family: var(--tt-font); font-size: 1.7rem; color: var(--tt-cyan); padding: 0.3rem 1rem; }
 .look-svtolk .progress__bar { gap: 4px; }

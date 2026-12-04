@@ -132,6 +132,8 @@ html, body {
   position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%);
   padding: 1rem 2rem; border-radius: 0.6rem; background: #2a3139; font-size: 1.3rem; max-width: 70rem;
 }
+.toast--error { background: #8c1f19; border: 0.15rem solid #ff6b5e; font-weight: 600; }
+.toast--warning { background: #5c4800; border: 0.15rem solid #ffd23f; font-weight: 600; }
 
 .player__menu {
   position: absolute; top: 0; right: 0; bottom: 0; width: 26rem; padding: 3rem 2rem;

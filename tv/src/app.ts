@@ -5,13 +5,16 @@ import type { Look } from "./looks/look";
 import type { Settings } from "./settings";
 import type { Router } from "./ui/router";
 
+export type ToastTone = "info" | "warning" | "error";
+
 /** What every view may use; built once in main.ts. */
 export interface AppContext {
   api: ApiClient;
   router: Router;
   settings(): Settings;
   saveSettings(settings: Settings): void;
-  toast(message: string): void;
+  /** A short message; `tone` colours it, e.g. red for DRM. */
+  toast(message: string, tone?: ToastTone): void;
   look: Look;
   /** The picture to show for an SVT image in the active look. */
   image(src: string | null): string | null;
