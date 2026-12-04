@@ -6,6 +6,7 @@ fragment Listable on Listable {
   slug
   videoSvtId
   shortDescription
+  longDescription
   image { id changed }
   restrictions { drmCopyProtection }
   urls { svtplay }
