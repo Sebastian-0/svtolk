@@ -81,9 +81,9 @@ export const svtolk: Look = {
   name: "lookSvtolk",
   className: "look-svtolk",
   thumbnailModes: [
+    { value: "original", label: "thumbOriginal" },
     { value: "pixel", label: "thumbPixel" },
     { value: "teletext", label: "thumbTeletext" },
-    { value: "original", label: "thumbOriginal" },
   ],
   image(src, ctx) {
     const mode = ctx.settings().thumbnails;
