@@ -1,9 +1,13 @@
 import { build } from "esbuild";
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 
 const out = "dist";
-rmSync(out, { recursive: true, force: true });
+// Replace only what the build makes: the Tizen VS Code extension keeps its project
+// settings in this folder, and deleting the whole folder makes it forget the project.
+const built = ["app.js", "config.xml", "icon.png", ...readdirSync("static")];
 mkdirSync(out, { recursive: true });
+for (const name of built) rmSync(`${out}/${name}`, { recursive: true, force: true });
+for (const name of readdirSync(out)) if (name.endsWith(".wgt")) rmSync(`${out}/${name}`);
 
 await build({
   entryPoints: ["src/index.ts"],
