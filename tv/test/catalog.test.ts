@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { CatalogTranslations } from "../src/api/types";
 import { CatalogTranslator } from "../src/catalog/translator";
 import type { Timers } from "../src/subtitles/loader";
+import { InfoPanel } from "../src/ui/infoPanel";
 import { BrowseView } from "../src/views/browse";
-import { context, fakeApi, flush } from "./helpers";
+import { context, fakeApi, flush, item } from "./helpers";
 
 function manualTimers(): { timers: Timers; run: () => Promise<void> } {
   const pending = new Map<number, () => void>();
@@ -122,7 +123,7 @@ describe("CatalogTranslator", () => {
 });
 
 describe("browsing with translations", () => {
-  it("translates headings and descriptions, and captions the focused title", async () => {
+  it("translates headings and descriptions, and describes the focused item", async () => {
     const { api } = fakeApi({
       "/api/catalog/translate": (init?: RequestInit) => {
         const { texts } = JSON.parse(String(init?.body)) as { texts: string[] };
@@ -132,9 +133,10 @@ describe("browsing with translations", () => {
     const instant: Timers = { setTimeout: (fn) => setTimeout(fn, 0), clearTimeout: (h) => clearTimeout(h as number) };
     const catalog = new CatalogTranslator(() => api, "en", instant);
     const ctx = { ...context(api), catalog };
-    const item = { title: "Bonusfamiljen", svtSubtitle: "Svensk dramakomedi", subtitle: "45 min" };
+    const card = { title: "Bonusfamiljen", svtSubtitle: "Svensk dramakomedi", subtitle: "45 min" };
+    const show = item({ kind: "show", title: "Bonusfamiljen", description: "Familjen försöker få vardagen att gå ihop.", episode: null, duration_s: 2700, drm: true });
     const view = new BrowseView(
-      async () => [{ title: "Populärt", entries: [{ card: item, select: () => undefined, caption: item.title }] }],
+      async () => [{ title: "Populärt", entries: [{ card, select: () => undefined, item: show }] }],
       { catalog: ctx.catalog },
     );
     view.onShow();
@@ -145,8 +147,70 @@ describe("browsing with translations", () => {
     expect(view.element.querySelector(".row__title")?.textContent).toBe("Populärt (en)");
     expect(view.element.querySelector(".card__subtitle")?.textContent).toBe("Svensk dramakomedi (en) · 45 min");
     expect(view.element.querySelector(".card__title")?.textContent).toBe("Bonusfamiljen");
-    const caption = view.element.querySelector<HTMLElement>(".caption")!;
-    expect(caption.hidden).toBe(false);
-    expect(caption.textContent).toBe("Bonusfamiljen (en)");
+    const info = view.element.querySelector<HTMLElement>(".info")!;
+    expect(info.hidden).toBe(false);
+    expect(info.querySelector(".info__title")?.textContent).toBe("Bonusfamiljen");
+    expect(info.querySelector(".info__translated")?.textContent).toBe("Bonusfamiljen (en)");
+    expect(info.querySelector(".info__synopsis")?.textContent).toBe("Familjen försöker få vardagen att gå ihop. (en)");
+    expect([...info.querySelectorAll(".info__chip:not([hidden])")].map((c) => c.textContent)).toEqual([
+      "DRM · can't be played here",
+      "45 min",
+    ]);
+  });
+});
+
+describe("InfoPanel", () => {
+  it("shows Swedish with a Translating… chip until the translation lands", async () => {
+    const pi = fakePi(["Ett långt referat."]);
+    const { timers, run } = manualTimers();
+    const catalog = new CatalogTranslator(() => pi, "en", timers);
+    const panel = new InfoPanel(catalog);
+    const translating = () => !panel.element.querySelector<HTMLElement>(".info__chip--translating")!.hidden;
+
+    panel.show(item({ title: "Avsnitt 1", description: "Ett långt referat." }));
+    expect(panel.element.querySelector(".info__synopsis")?.textContent).toBe("Ett långt referat.");
+    expect(translating()).toBe(true);
+
+    await run();
+    expect(translating()).toBe(true);
+    await run();
+    expect(panel.element.querySelector(".info__synopsis")?.textContent).toBe("ETT LÅNGT REFERAT.");
+    expect(panel.element.querySelector(".info__translated")?.textContent).toBe("AVSNITT 1");
+    expect(translating()).toBe(false);
+
+    panel.show(null);
+    expect(panel.element.hidden).toBe(true);
+  });
+
+  it("keeps Translating… until both texts arrive, even after leaving and coming back", async () => {
+    const pi = fakePi(["Titel", "Referat"]);
+    const { timers, run } = manualTimers();
+    const catalog = new CatalogTranslator(() => pi, "en", timers);
+    const panel = new InfoPanel(catalog);
+    const translating = () => !panel.element.querySelector<HTMLElement>(".info__chip--translating")!.hidden;
+    const a = item({ title: "Titel", description: "Referat" });
+
+    panel.show(a);
+    panel.show(item({ id: "b", title: "Annat", description: "" }));
+    panel.show(a);
+    catalog.whenTranslated("Titel", () => undefined);
+    expect(translating()).toBe(true);
+    await run();
+    await run();
+
+    expect(panel.element.querySelector(".info__synopsis")?.textContent).toBe("REFERAT");
+    expect(translating()).toBe(false);
+  });
+
+  it("moves the focused item's texts to the front of the next request", async () => {
+    const pi = fakePi();
+    const { timers, run } = manualTimers();
+    const catalog = new CatalogTranslator(() => pi, "en", timers);
+
+    catalog.prefetch(["Ett", "Två", "Tre"]);
+    catalog.prioritize(["Tre"]);
+    await run();
+
+    expect(pi.asked[0]).toEqual(["Tre", "Ett", "Två"]);
   });
 });

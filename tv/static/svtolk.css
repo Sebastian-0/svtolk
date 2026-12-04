@@ -132,8 +132,13 @@
 .look-svtolk .splash__searching { margin: 0; font-family: var(--tt-font); font-size: 2.6rem; color: var(--tt-green); }
 .look-svtolk .splash__counter { color: var(--tt-yellow); display: inline-block; min-width: 4ch; }
 
-.look-svtolk .caption {
-  left: 0; right: 0; bottom: 0; max-width: none; padding: 0.5rem 4rem; border-radius: 0;
-  background: #000; color: var(--tt-cyan); font-family: var(--tt-font); font-size: 2rem;
-}
+.look-svtolk .info { border-radius: 0; background: #000; border: 0.2rem solid var(--tt-cyan); box-shadow: none; }
+.look-svtolk .info__title { font-family: var(--tt-font); font-weight: 400; font-size: 2.1rem; color: var(--tt-yellow); }
+.look-svtolk .info__translated { font-family: var(--tt-font); font-weight: 400; font-size: 2.1rem; color: var(--tt-cyan); }
+.look-svtolk .info__chip { border-radius: 0; font-family: var(--tt-font); font-size: 1.5rem; background: #222; padding: 0 0.6rem; }
+.look-svtolk .info__chip--drm { background: var(--tt-red); color: #000; }
+.look-svtolk .info__chip--upcoming { background: var(--tt-cyan); color: #000; }
+.look-svtolk .info__chip--translating { background: none; color: var(--tt-yellow); animation: teletext-flash 1s steps(1) infinite; }
+@keyframes teletext-flash { 50% { visibility: hidden; } }
+.look-svtolk .info__synopsis { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }
 .look-svtolk .details__translation { font-family: var(--tt-font); font-size: 2.2rem; color: var(--tt-cyan); }

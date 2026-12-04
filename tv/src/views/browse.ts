@@ -6,14 +6,15 @@ import type { Action } from "../input/keys";
 import { airsAt, type CardModel, itemCard } from "../ui/card";
 import { formatAirTime, formatDuration, t } from "../i18n";
 import { h } from "../ui/dom";
+import { InfoPanel } from "../ui/infoPanel";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 
 export interface Entry {
   card: CardModel;
   select(): void;
-  /** SVT's title, translated in the caption while the card is focused. */
-  caption?: string;
+  /** Described in the info panel while the card is focused. */
+  item?: Item;
 }
 
 export interface EntryRow {
@@ -23,7 +24,7 @@ export interface EntryRow {
 }
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
-  return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item), caption: item.title };
+  return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item), item };
 }
 
 export function episodeEntry(ctx: AppContext, item: Item): Entry {
@@ -33,7 +34,7 @@ export function episodeEntry(ctx: AppContext, item: Item): Entry {
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), svtSubtitle: undefined, subtitle };
-  return { card, select: () => ctx.openItem(item), caption: item.title };
+  return { card, select: () => ctx.openItem(item), item };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
@@ -42,9 +43,8 @@ export class BrowseView implements View {
   readonly page?: Page;
   private readonly browser: RowsBrowser;
   private readonly status: HTMLElement;
-  private readonly caption: HTMLElement;
+  private readonly info: InfoPanel | null;
   private rows: EntryRow[] = [];
-  private focused: Entry | undefined;
   private loaded = false;
   /** Settles once the first load has finished, successfully or not. */
   readonly firstLoad: Promise<void>;
@@ -70,19 +70,18 @@ export class BrowseView implements View {
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
     if (header && options.title && options.svtTitle && catalog) catalog.bind(header, options.title);
-    this.caption = h("p", { class: "caption" });
-    this.caption.hidden = true;
+    this.info = catalog ? new InfoPanel(catalog) : null;
     this.browser = new RowsBrowser((row, col) => this.rows[row]?.entries[col]?.select(), header, {
       grid: options.grid,
       svtText: catalog ? (element, text) => catalog.bind(element, text) : undefined,
-      onFocus: catalog ? (row, col) => this.showCaption(catalog, row, col) : undefined,
+      onFocus: catalog ? (row, col) => this.describe(catalog, row, col) : undefined,
     });
     this.element = h(
       "div",
       { class: `view ${options.className ?? ""}` },
       this.browser.element,
       this.status,
-      this.caption,
+      this.info?.element ?? null,
     );
   }
 
@@ -106,20 +105,11 @@ export class BrowseView implements View {
     this.settleFirstLoad();
   }
 
-  /** Shows the focused card's title in the menu language, when it differs from SVT's. */
-  private showCaption(catalog: CatalogTranslator, row: number, col: number): void {
-    const entry = this.rows[row]?.entries[col];
-    if (entry === this.focused) return;
-    this.focused = entry;
-    this.caption.hidden = true;
-    const source = entry?.caption;
-    if (!source) return;
-    catalog.prefetch(this.rows[row].entries.map((e) => e.caption ?? ""));
-    catalog.whenTranslated(source, (translation) => {
-      if (this.focused !== entry) return;
-      this.caption.textContent = translation;
-      this.caption.hidden = false;
-    });
+  private describe(catalog: CatalogTranslator, row: number, col: number): void {
+    const entries = this.rows[row]?.entries ?? [];
+    this.info?.show(entries[col]?.item ?? null);
+    const next = entries.slice(col + 1, col + 2).flatMap((e) => (e.item ? [e.item.title, e.item.description] : []));
+    catalog.prefetch(next);
   }
 
   onAction(action: Action): boolean {

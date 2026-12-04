@@ -14,6 +14,8 @@ export const en = {
   searchFailed: "Search failed: {error}",
 
   upcoming: "Upcoming",
+  translating: "Translating…",
+  drmChip: "DRM · can't be played here",
   airs: "Airs {when}",
   episode: "Episode {n}",
   drmToast: "Copy-protected (DRM): SVT only allows this in its own app.",
@@ -106,6 +108,8 @@ export const sv: Messages = {
   searchFailed: "Sökningen misslyckades: {error}",
 
   upcoming: "Kommer",
+  translating: "Översätter…",
+  drmChip: "DRM · kan inte spelas här",
   airs: "Sänds {when}",
   episode: "Avsnitt {n}",
   drmToast: "Kopieringsskyddad (DRM): SVT tillåter bara detta i sin egen app.",
@@ -195,6 +199,8 @@ export const zhHans: Messages = {
   searchFailed: "搜索失败：{error}",
 
   upcoming: "即将播出",
+  translating: "翻译中…",
+  drmChip: "DRM · 无法在此播放",
   airs: "{when} 播出",
   episode: "第 {n} 集",
   drmToast: "受版权保护（DRM）：SVT 只允许在其官方应用中播放。",
