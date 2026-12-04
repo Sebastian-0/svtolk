@@ -40,10 +40,16 @@ export class SettingsStore {
 
 /**
  * When the app is served by the Pi (browser testing), the Pi is its own origin.
- * Installed on the TV it runs from local files and must be told the address.
+ * Installed on the TV it runs from local files, and uses the address it was built
+ * with (PI_ADDRESS), if any, until one is saved in Settings.
  */
-export function defaultServerUrl(location: Pick<Location, "protocol" | "origin">): string {
-  return location.protocol.startsWith("http") ? location.origin : "";
+export function defaultServerUrl(location: Pick<Location, "protocol" | "origin">, builtIn = ""): string {
+  if (location.protocol.startsWith("http")) return location.origin;
+  try {
+    return normalizeServerUrl(builtIn);
+  } catch {
+    return "";
+  }
 }
 
 export function normalizeServerUrl(input: string): string {

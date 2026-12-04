@@ -18,9 +18,10 @@ await build({
   // Tizen 7 (Samsung 2023 TVs) runs a Chromium 94 based engine.
   target: ["chrome94"],
   outfile: `${out}/app.js`,
+  define: { __PI_ADDRESS__: JSON.stringify(process.env.PI_ADDRESS ?? "") },
 });
 
 cpSync("static", out, { recursive: true });
 cpSync("tizen/config.xml", `${out}/config.xml`);
 cpSync("tizen/icon.png", `${out}/icon.png`);
-console.log(`built ${out}/`);
+console.log(`built ${out}/${process.env.PI_ADDRESS ? ` for the Pi at ${process.env.PI_ADDRESS}` : ""}`);
