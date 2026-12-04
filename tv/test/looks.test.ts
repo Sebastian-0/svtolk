@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyLook, lookById } from "../src/looks";
 import { classic } from "../src/looks/classic";
 import { pageNumber, svtolk, teletextClock } from "../src/looks/svtolk";
+import { iconFor } from "../src/looks/teletextIcons";
 import { Router, type View } from "../src/ui/router";
 import { context, fakeApi } from "./helpers";
 
@@ -68,5 +69,15 @@ describe("looks", () => {
     router.push(view);
     expect(view.element.querySelectorAll(".pagebar").length).toBe(1);
     expect(view.element.textContent).toContain("P300");
+  });
+
+  it("draws teletext icons for categories in SVTolk only", () => {
+    expect(classic.categoryIcon("serier")).toBeNull();
+    const icon = svtolk.categoryIcon("serier");
+    expect(icon?.startsWith("data:image/svg+xml,")).toBe(true);
+    expect(decodeURIComponent(icon!)).toContain('viewBox="0 0 16 9"');
+    expect(iconFor("serier")).not.toBe(iconFor("filmer"));
+    expect(iconFor("samiska-sami")).toBe(iconFor("finska-suomi"));
+    expect(iconFor("something-new")).toBe(iconFor("another-new-one"));
   });
 });

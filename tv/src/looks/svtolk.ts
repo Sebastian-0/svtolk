@@ -1,5 +1,6 @@
 import { h } from "../ui/dom";
 import type { Look, Page, PageKind } from "./look";
+import { iconDataUri, iconFor } from "./teletextIcons";
 
 const FIRST_PAGE: Record<PageKind, number> = {
   home: 100,
@@ -72,6 +73,7 @@ export const svtolk: Look = {
     if (!src || mode === "original") return src;
     return ctx.api.thumbnailUrl(src, mode);
   },
+  categoryIcon: (categoryId) => iconDataUri(iconFor(categoryId)),
   pageBar(page) {
     return h(
       "div",

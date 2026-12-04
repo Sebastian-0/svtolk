@@ -3,7 +3,7 @@ import type { Item } from "../api/types";
 import type { Page } from "../looks/look";
 import type { Action } from "../input/keys";
 import { type CardModel, itemCard } from "../ui/card";
-import { h } from "../ui/dom";
+import { formatDuration, h } from "../ui/dom";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 
@@ -19,6 +19,12 @@ export interface EntryRow {
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
   return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item) };
+}
+
+/** On a show's own page the show name is noise; the length is what's useful. */
+export function episodeEntry(ctx: AppContext, item: Item): Entry {
+  const card = { ...itemCard(item, ctx.image(item.image_url)), subtitle: formatDuration(item.duration_s) };
+  return { card, select: () => ctx.openItem(item) };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */

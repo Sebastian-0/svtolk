@@ -61,6 +61,7 @@
 
 .look-svtolk .details__image { border-radius: 0; }
 .look-svtolk .details__description { font-size: 1.15rem; color: var(--text); }
+.look-svtolk .details__kicker { font-family: var(--tt-font); font-size: 1.8rem; color: var(--tt-green); }
 .look-svtolk .details__drm { font-family: var(--tt-font); font-weight: 400; font-size: 1.7rem; color: var(--tt-red); }
 
 .look-svtolk .search__input, .look-svtolk .settings__input { border-radius: 0; font-family: var(--tt-font); font-size: 2rem; background: #111; }
@@ -71,10 +72,18 @@
 
 /* Subtitles keep the plain face: pixel text over video is tiring to read. */
 .look-svtolk .player__osd { font-family: var(--tt-font); }
-.look-svtolk .osd__title { font-weight: 400; font-size: 2rem; }
 .look-svtolk .osd__bar { border-radius: 0; height: 0.6rem; }
 .look-svtolk .osd__fill { background: var(--tt-yellow); }
-.look-svtolk .osd__time, .look-svtolk .osd__hint { font-size: 1.5rem; }
+.look-svtolk .osd__top { gap: 0; }
+.look-svtolk .osd__title { font-weight: 400; font-size: 2.1rem; }
+.look-svtolk .osd__time { margin-left: 0; font-size: 2.1rem; }
+.look-svtolk .osd__time::before { content: "\00a0·\00a0"; }
+.look-svtolk .osd__hints { font-size: 1.6rem; color: var(--muted); gap: 2rem; }
+.look-svtolk .osd__key { border: 0; border-radius: 0; color: #000; font-weight: 400; padding: 0 0.5rem; min-width: 1.6rem; text-align: center; }
+.look-svtolk .osd__key--cyan { background: var(--tt-cyan); }
+.look-svtolk .osd__key--green { background: var(--tt-green); }
+.look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
+.look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; }
 .look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
@@ -86,8 +95,9 @@
 .look-svtolk .toast { border-radius: 0; font-family: var(--tt-font); font-size: 1.8rem; background: #000; border: 0.2rem solid var(--tt-cyan); }
 
 .look-svtolk .player__progress { top: 3.6rem; border-radius: 0; background: #000; font-family: var(--tt-font); font-size: 1.7rem; color: var(--tt-cyan); padding: 0.3rem 1rem; }
-.look-svtolk .progress__bar { width: 10rem; height: 1rem; border-radius: 0; background: repeating-linear-gradient(90deg, #333 0 0.9rem, transparent 0.9rem 1rem); }
-.look-svtolk .progress__bar i { background: repeating-linear-gradient(90deg, var(--tt-yellow) 0 0.9rem, transparent 0.9rem 1rem); transition: none; }
+.look-svtolk .progress__bar { gap: 4px; }
+.look-svtolk .progress__bar i, .look-svtolk .progress__bar i:first-child, .look-svtolk .progress__bar i:last-child { width: 16px; height: 20px; border-radius: 0; background: #333; }
+.look-svtolk .progress__bar i.is-on { background: var(--tt-yellow); }
 .look-svtolk .progress__percent { color: var(--tt-yellow); }
 
 .look-svtolk .player__dialog { border-radius: 0; background: #000; border: 0.2rem solid #fff; box-shadow: none; font-family: var(--tt-font); }

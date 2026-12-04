@@ -64,13 +64,21 @@ export class PlayerView implements View {
     this.notice = h("div", { class: "player__notice" });
     this.osdTime = h("span", { class: "osd__time" });
     this.osdBar = h("div", { class: "osd__fill" });
+    const hint = (key: string, colour: string, label: string) =>
+      h("span", { class: "osd__hint" }, h("b", { class: `osd__key osd__key--${colour}`, text: key }), label);
     this.osd = h(
       "div",
       { class: "player__osd" },
-      h("div", { class: "osd__title", text: this.title() }),
+      h("div", { class: "osd__top" }, h("span", { class: "osd__title", text: this.title() }), this.osdTime),
       h("div", { class: "osd__bar" }, this.osdBar),
-      this.osdTime,
-      h("div", { class: "osd__hint", text: "Up/Down: subtitle menu · Left/Right: 10 s · Rewind/Forward: 30 s · Yellow (S): subtitles on/off" }),
+      h(
+        "div",
+        { class: "osd__hints" },
+        hint("▲▼", "cyan", "Subtitles"),
+        hint("◀▶", "green", "10 s"),
+        hint("◀◀ ▶▶", "blue", "30 s"),
+        hint("S", "yellow", "On/off"),
+      ),
     );
     this.element = h(
       "div",

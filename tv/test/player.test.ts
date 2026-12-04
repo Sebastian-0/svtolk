@@ -140,6 +140,8 @@ describe("PlayerView", () => {
     await flush();
 
     expect(player.element.querySelector(".player__progress")?.textContent).toBe("Translating to English10%");
+    expect(player.element.querySelectorAll(".progress__bar i").length).toBe(10);
+    expect(player.element.querySelectorAll(".progress__bar i.is-on").length).toBe(1);
     setTime(player.video, 1.2);
     player.render();
     expect(player.subtitleBox.textContent).toBe("Hello");

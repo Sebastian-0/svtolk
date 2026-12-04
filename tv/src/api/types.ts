@@ -37,6 +37,8 @@ export interface Season {
 export interface Details {
   item: Item;
   seasons: Season[];
+  /** Type and year, e.g. "Brittisk dramaserie · 2008"; may be empty. */
+  kicker?: string;
 }
 
 export interface Language {

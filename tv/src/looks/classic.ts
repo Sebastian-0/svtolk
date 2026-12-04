@@ -8,4 +8,5 @@ export const classic: Look = {
   thumbnailModes: [],
   image: (src) => src,
   pageBar: () => null,
+  categoryIcon: () => null,
 };

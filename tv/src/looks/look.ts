@@ -36,4 +36,6 @@ export interface Look {
   image(src: string | null, ctx: LookContext): string | null;
   /** A bar drawn above a screen, or null for none. */
   pageBar(page: Page): HTMLElement | null;
+  /** The look's own picture for an SVT category, or null to use SVT's photo. */
+  categoryIcon(categoryId: string): string | null;
 }
