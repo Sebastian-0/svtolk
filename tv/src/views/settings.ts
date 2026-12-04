@@ -4,7 +4,7 @@ import type { Language } from "../api/types";
 import type { Action } from "../input/keys";
 import { FocusGrid } from "../nav/focus";
 import { normalizeServerUrl } from "../settings";
-import { LOCALES, type Locale, localeFor, t } from "../i18n";
+import { LOCALES, type Locale, menuLocale, t } from "../i18n";
 import { h } from "../ui/dom";
 import { ORIGINAL } from "../player/subtitleMenu";
 import { LOOKS, lookById, type Look, type ThumbnailMode } from "../looks";
@@ -35,8 +35,7 @@ export class SettingsView implements View {
   private readonly menuList: HTMLElement;
   private languages: Language[] = [];
   private language: string;
-  /** Unset until chosen, so the menus keep following the subtitle language. */
-  private menuLanguage: Locale | undefined;
+  private menuLanguage: Locale;
   private look: Look;
   private thumbnails: ThumbnailMode;
   private readonly grid = new FocusGrid();
@@ -48,7 +47,7 @@ export class SettingsView implements View {
   ) {
     const settings = ctx.settings();
     this.language = settings.language;
-    this.menuLanguage = settings.menuLanguage;
+    this.menuLanguage = menuLocale(settings.menuLanguage);
     this.look = lookById(settings.look);
     this.thumbnails = settings.thumbnails;
     this.serverInput = h("input", {
@@ -188,7 +187,7 @@ export class SettingsView implements View {
       ...chips(Row.Language, this.languages.map((l) => ({ label: l.native_name, selected: l.code === this.language }))),
     );
     this.menuList.replaceChildren(
-      ...chips(Row.Menu, LOCALES.map((l) => ({ label: l.label, selected: l.value === localeFor(this.menuLanguage, this.language) }))),
+      ...chips(Row.Menu, LOCALES.map((l) => ({ label: l.label, selected: l.value === this.menuLanguage }))),
     );
     this.lookList.replaceChildren(
       ...chips(Row.Look, LOOKS.map((look) => ({ label: t(look.name), selected: look === this.look }))),

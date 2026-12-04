@@ -6,7 +6,7 @@ import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { airsAt } from "./ui/card";
-import { formatAirTime, localeFor, setLocale, t } from "./i18n";
+import { formatAirTime, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
 import { applyLook, lookById } from "./looks";
@@ -25,7 +25,7 @@ function storage(): Storage | null {
 }
 
 function applyLocale(settings: Settings): void {
-  const locale = localeFor(settings.menuLanguage, settings.language);
+  const locale = menuLocale(settings.menuLanguage);
   setLocale(locale);
   document.documentElement.lang = locale;
 }

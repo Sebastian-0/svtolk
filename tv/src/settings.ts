@@ -7,7 +7,7 @@ export interface Settings {
   subtitlesOn: boolean;
   look: string;
   thumbnails: ThumbnailMode;
-  /** Unset until chosen; the menus then follow the subtitle language. */
+  /** Set on its own, separately from the subtitle language; English when unset. */
   menuLanguage?: Locale;
 }
 

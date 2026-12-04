@@ -5,7 +5,7 @@ import { FocusGrid } from "../src/nav/focus";
 import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
 import { SubtitleLoader, type Timers } from "../src/subtitles/loader";
 import { CueTrack } from "../src/subtitles/track";
-import { formatAirTime, formatDuration, languageName, localeFor, setLocale, t } from "../src/i18n";
+import { formatAirTime, formatDuration, languageName, menuLocale, setLocale, t } from "../src/i18n";
 import { formatClock } from "../src/ui/dom";
 import { fakeApi, status } from "./helpers";
 
@@ -172,9 +172,9 @@ describe("formatting", () => {
     setLocale("zh-Hans");
     expect(t("goingBackIn", { n: 9 })).toBe("9 秒后返回");
     setLocale("en");
-    expect(localeFor(undefined, "zh-Hans")).toBe("zh-Hans");
-    expect(localeFor(undefined, "de")).toBe("en");
-    expect(localeFor("sv", "zh-Hans")).toBe("sv");
+    expect(menuLocale(undefined)).toBe("en");
+    expect(menuLocale("sv")).toBe("sv");
+    expect(menuLocale("klingon")).toBe("en");
     setLocale("zh-Hans");
     expect(formatDuration(4500)).toBe("1 小时 15 分钟");
     expect(languageName("en", "English")).toBe("英语");

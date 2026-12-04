@@ -27,10 +27,9 @@ export function isLocale(value: unknown): value is Locale {
   return LOCALES.some((l) => l.value === value);
 }
 
-/** The menu language to use when none is chosen: the subtitle language if the menus have it. */
-export function localeFor(menuLanguage: string | undefined, subtitleLanguage: string): Locale {
-  if (isLocale(menuLanguage)) return menuLanguage;
-  return isLocale(subtitleLanguage) ? subtitleLanguage : "en";
+/** The chosen menu language; English until one is chosen. */
+export function menuLocale(menuLanguage: string | undefined): Locale {
+  return isLocale(menuLanguage) ? menuLanguage : "en";
 }
 
 export function t(key: MessageKey, params: Record<string, string | number> = {}): string {

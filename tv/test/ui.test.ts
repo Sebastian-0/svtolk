@@ -343,7 +343,7 @@ describe("SettingsView", () => {
     expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans", look: "classic" });
   });
 
-  it("leaves the menu language unset, following the subtitles, until it is chosen", async () => {
+  it("keeps the menu language when the subtitle language changes", async () => {
     const config = { default_language: "en", languages: [{ code: "en", name: "English", native_name: "English" }, { code: "zh-Hans", name: "Chinese", native_name: "简体中文" }] };
     const { api } = fakeApi({ "/api/config": config });
     const ctx = context(api);
@@ -358,16 +358,16 @@ describe("SettingsView", () => {
     view.onAction("right");
     view.onAction("right");
     view.onAction("enter");
-    expect(selectedMenu()).toBe("简体中文");
+    expect(selectedMenu()).toBe("English");
     for (let i = 0; i < 4; i++) view.onAction("down");
     view.onAction("enter");
     await flush();
 
     expect(ctx.settings().language).toBe("zh-Hans");
-    expect(ctx.settings().menuLanguage).toBeUndefined();
+    expect(ctx.settings().menuLanguage).toBe("en");
   });
 
-  it("saves the menu language, which starts out following the subtitle language", async () => {
+  it("saves the menu language, which starts out in English", async () => {
     const config = { default_language: "en", languages: [{ code: "zh-Hans", name: "Chinese", native_name: "简体中文" }] };
     const { api } = fakeApi({ "/api/config": config });
     const ctx = context(api, { language: "zh-Hans" });
@@ -376,7 +376,7 @@ describe("SettingsView", () => {
     await flush();
     const menuChips = () => [...view.element.querySelectorAll(".settings__languages")][1].querySelectorAll(".chip");
     expect([...menuChips()].map((c) => c.textContent)).toEqual(["English", "Svenska", "简体中文"]);
-    expect(menuChips()[2].classList.contains("is-selected")).toBe(true);
+    expect(menuChips()[0].classList.contains("is-selected")).toBe(true);
 
     view.onAction("down");
     view.onAction("down");
