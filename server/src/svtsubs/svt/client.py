@@ -110,9 +110,9 @@ class SvtClient:
         except (ValueError, KeyError, TypeError) as e:
             raise SvtError(f"unexpected SVT video response: {e!r}") from e
 
-    async def fetch_bytes(self, url: str) -> bytes:
+    async def fetch_bytes(self, url: str, follow_redirects: bool = True) -> bytes:
         try:
-            response = await self._http.get(url)
+            response = await self._http.get(url, follow_redirects=follow_redirects)
             response.raise_for_status()
         except httpx.HTTPError as e:
             raise SvtError(f"download failed: {e}") from e

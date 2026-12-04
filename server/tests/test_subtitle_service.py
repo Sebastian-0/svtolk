@@ -175,3 +175,37 @@ async def test_unexpected_crash_is_reported_as_failed(
     status = service.status("KPBAr3R", EN)
     assert status.state is SubtitleState.FAILED
     assert status.error and "boom" in status.error
+
+
+@respx.mock
+async def test_retry_after_failure_keeps_translated_part(
+    svt: SvtClient, tmp_path: Path
+) -> None:
+    mock_video(vtt=load_text("sample_closed.vtt"))
+
+    class FailsLater:
+        calls = 0
+
+        async def translate_batch(
+            self, lines: list[str], target: object, context: object
+        ) -> list[str]:
+            FailsLater.calls += 1
+            if FailsLater.calls == 2:
+                raise TranslationConfigError("out of credit")
+            return [f"ok {line}" for line in lines]
+
+    service = SubtitleService(
+        svt, FailsLater(), tmp_path, batch_size=200, concurrency=1
+    )
+    with pytest.raises(TranslationConfigError):
+        await service.translated("KPBAr3R", EN)
+    partial = service.status("KPBAr3R", EN)
+    assert 0 < partial.translated < partial.total
+    calls_before = FailsLater.calls
+
+    service.start("KPBAr3R", EN)
+    assert service.status("KPBAr3R", EN).translated == partial.translated
+    result = await service.translated("KPBAr3R", EN)
+
+    assert len(result) == partial.total
+    assert FailsLater.calls == calls_before + 1

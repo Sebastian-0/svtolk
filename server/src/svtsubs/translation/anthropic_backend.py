@@ -60,6 +60,12 @@ class AnthropicTranslator:
             raise TranslationConfigError(
                 f"the Anthropic account can't use {self._model}: {e.message}"
             ) from e
+        except anthropic.BadRequestError as e:
+            if "credit" in e.message.lower() or "billing" in e.message.lower():
+                raise TranslationConfigError(
+                    f"the Anthropic account is out of credit: {e.message}"
+                ) from e
+            raise TranslationError(f"Anthropic API error 400: {e.message}") from e
         except anthropic.APIStatusError as e:
             raise TranslationError(
                 f"Anthropic API error {e.status_code}: {e.message}"

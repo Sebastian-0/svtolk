@@ -1,7 +1,6 @@
 import type { SubtitleStatus } from "../api/types";
 import { h } from "../ui/dom";
 
-/** "Translating to Chinese" with a bar, shown in the corner while a translation runs. */
 export class TranslationProgress {
   readonly element: HTMLElement;
   private readonly label: HTMLElement;
@@ -22,7 +21,6 @@ export class TranslationProgress {
     this.element.hidden = true;
   }
 
-  /** Shows progress for a running translation, or hides itself for any other state. */
   update(status: SubtitleStatus | null, languageName: string): void {
     const waiting = status === null;
     if (!waiting && status.state !== "translating") {

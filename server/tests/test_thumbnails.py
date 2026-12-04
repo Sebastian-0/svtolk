@@ -87,3 +87,18 @@ async def test_service_reports_fetch_failures(tmp_path: Path) -> None:
         service = ThumbnailService(SvtClient(http), tmp_path)
         with pytest.raises(SvtError):
             await service.get(SRC, ThumbnailStyle.PIXEL)
+
+
+async def test_service_rejects_non_images_and_redirects(tmp_path: Path) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/html"):
+            return httpx.Response(200, text="<html>oops</html>")
+        return httpx.Response(302, headers={"location": "http://10.0.0.1/secret"})
+
+    transport = httpx.MockTransport(handler)
+    async with httpx.AsyncClient(transport=transport, follow_redirects=True) as http:
+        service = ThumbnailService(SvtClient(http), tmp_path)
+        with pytest.raises(SvtError, match="usable image"):
+            await service.get(SRC + "/html", ThumbnailStyle.PIXEL)
+        with pytest.raises(SvtError):
+            await service.get(SRC, ThumbnailStyle.PIXEL)

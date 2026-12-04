@@ -26,7 +26,6 @@
 .look-svtolk .view { padding-top: 4.6rem; }
 .look-svtolk .view--player { padding: 0; }
 
-/* Page bar: P100 SVTolk Start ............ Fre 04 dec 20:15:03 */
 .pagebar {
   position: absolute; top: 0; left: 0; right: 0; height: 3.2rem; z-index: 5;
   display: flex; align-items: center; gap: 2rem; padding: 0 4rem;
@@ -41,7 +40,6 @@
 .look-svtolk .page-title { font-family: var(--tt-font); font-weight: 400; font-size: 4rem; line-height: 0.9; color: var(--tt-yellow); }
 .look-svtolk .status { font-family: var(--tt-font); font-size: 1.8rem; color: var(--tt-green); }
 
-/* Rows and cards */
 .look-svtolk .row { opacity: 1; }
 .look-svtolk .row__title { font-family: var(--tt-font); font-weight: 400; font-size: 2rem; color: var(--tt-cyan); }
 .look-svtolk .card { border-radius: 0; outline-width: 0.3rem; }
@@ -52,7 +50,6 @@
 .look-svtolk .card.is-focused .card__title { background: var(--tt-yellow); color: #000; padding: 0 0.4rem; margin-left: -0.4rem; display: inline-block; max-width: calc(100% + 0.4rem); }
 .look-svtolk .card__badge { border-radius: 0; background: var(--tt-red); color: #000; font-family: var(--tt-font); font-weight: 400; font-size: 1.3rem; }
 
-/* The menu row looks like the remote's colour keys. */
 .look-svtolk .card--menu { border-radius: 0; padding: 0.4rem 1.4rem; color: #000; outline-offset: 0.3rem; }
 .look-svtolk .card--menu .card__title { font-size: 1.8rem; }
 .look-svtolk .card--menu:nth-child(4n + 1) { background: var(--tt-red); }
@@ -62,26 +59,25 @@
 .look-svtolk .card--menu.is-focused { outline-color: #fff; }
 .look-svtolk .card--menu.is-focused .card__title { background: none; color: #000; padding: 0; margin: 0; }
 
-/* Show page */
 .look-svtolk .details__image { border-radius: 0; }
 .look-svtolk .details__description { font-size: 1.15rem; color: var(--text); }
 .look-svtolk .details__drm { font-family: var(--tt-font); font-weight: 400; font-size: 1.7rem; color: var(--tt-red); }
 
-/* Search and settings */
 .look-svtolk .search__input, .look-svtolk .settings__input { border-radius: 0; font-family: var(--tt-font); font-size: 2rem; background: #111; }
 .look-svtolk .settings__label { font-family: var(--tt-font); font-size: 1.7rem; color: var(--tt-cyan); }
 .look-svtolk .chip, .look-svtolk .button { border-radius: 0; font-family: var(--tt-font); font-size: 1.7rem; }
 .look-svtolk .chip.is-selected { background: var(--tt-green); color: #000; }
 .look-svtolk .button { background: var(--tt-yellow); color: #000; }
 
-/* Player chrome; the subtitles themselves keep the plain, readable face. */
+/* Subtitles keep the plain face: pixel text over video is tiring to read. */
 .look-svtolk .player__osd { font-family: var(--tt-font); }
 .look-svtolk .osd__title { font-weight: 400; font-size: 2rem; }
 .look-svtolk .osd__bar { border-radius: 0; height: 0.6rem; }
 .look-svtolk .osd__fill { background: var(--tt-yellow); }
 .look-svtolk .osd__time, .look-svtolk .osd__hint { font-size: 1.5rem; }
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
-.look-svtolk .player__menu { background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
+.look-svtolk .player__notice { top: 3.6rem; }
+.look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
 .look-svtolk .menu__title { font-weight: 400; font-size: 2.2rem; color: var(--tt-cyan); }
 .look-svtolk .menu__item { border-radius: 0; font-size: 2rem; }
 .look-svtolk .menu__item.is-selected::before { content: "■ "; color: var(--tt-green); }
@@ -89,13 +85,11 @@
 
 .look-svtolk .toast { border-radius: 0; font-family: var(--tt-font); font-size: 1.8rem; background: #000; border: 0.2rem solid var(--tt-cyan); }
 
-/* Translation progress as a Text-TV status line */
 .look-svtolk .player__progress { top: 3.6rem; border-radius: 0; background: #000; font-family: var(--tt-font); font-size: 1.7rem; color: var(--tt-cyan); padding: 0.3rem 1rem; }
 .look-svtolk .progress__bar { width: 10rem; height: 1rem; border-radius: 0; background: repeating-linear-gradient(90deg, #333 0 0.9rem, transparent 0.9rem 1rem); }
 .look-svtolk .progress__bar i { background: repeating-linear-gradient(90deg, var(--tt-yellow) 0 0.9rem, transparent 0.9rem 1rem); transition: none; }
 .look-svtolk .progress__percent { color: var(--tt-yellow); }
 
-/* Error dialog as a Text-TV page: red header line, yellow headline, colour-key buttons */
 .look-svtolk .player__dialog { border-radius: 0; background: #000; border: 0.2rem solid #fff; box-shadow: none; font-family: var(--tt-font); }
 .look-svtolk .dialog__head { background: var(--tt-red); color: #fff; font-size: 2rem; padding: 0.4rem 1.4rem; text-transform: uppercase; }
 .look-svtolk .dialog__heading::before { content: "P888 "; }

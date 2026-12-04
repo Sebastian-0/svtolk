@@ -10,7 +10,7 @@ import pytest
 
 from svtsubs.languages import get_language
 from svtsubs.subtitles import Cue
-from svtsubs.translation import TranslationError, translate_cues
+from svtsubs.translation import TranslationConfigError, TranslationError, translate_cues
 from svtsubs.translation import prompt
 from svtsubs.translation.anthropic_backend import FALLBACK_BETA, AnthropicTranslator
 from svtsubs.translation.openai_backend import OpenAICompatibleTranslator
@@ -263,3 +263,59 @@ async def test_openai_compatible_backend_errors(
 ) -> None:
     with pytest.raises(TranslationError, match=message):
         await openai_translator(Recorder(response)).translate_batch(["Hej"], EN, [])
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx2.Response(
+            400,
+            json={
+                "type": "error",
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "Your credit balance is too low",
+                },
+            },
+        ),
+    ],
+)
+async def test_anthropic_out_of_credit_needs_fixing(response: httpx2.Response) -> None:
+    with pytest.raises(TranslationConfigError, match="credit"):
+        await anthropic_translator(Recorder(response)).translate_batch(["Hej"], EN, [])
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx2.Response(402, json={"error": {"message": "Insufficient credits"}}),
+        httpx2.Response(
+            429,
+            json={
+                "error": {
+                    "message": "quota",
+                    "code": "insufficient_quota",
+                    "type": "insufficient_quota",
+                }
+            },
+        ),
+    ],
+)
+async def test_openai_out_of_credit_needs_fixing(response: httpx2.Response) -> None:
+    with pytest.raises(TranslationConfigError, match="credit"):
+        await openai_translator(Recorder(response)).translate_batch(["Hej"], EN, [])
+
+
+async def test_pipeline_reuses_finished_batches() -> None:
+    translator = FakeTranslator()
+    done = {
+        i: Cue(c.start_ms, c.end_ms, f"old {i}") for i, c in enumerate(cues(8)) if i < 4
+    }
+
+    result = await translate_cues(translator, cues(8), EN, batch_size=4, done=done)
+
+    assert [c.text for c in result[:4]] == ["old 0", "old 1", "old 2", "old 3"]
+    assert result[4].text == "[en] RAD 4"
+    assert [call[0] for call in translator.calls] == [
+        ["rad 4", "rad 5", "rad 6", "rad 7"]
+    ]

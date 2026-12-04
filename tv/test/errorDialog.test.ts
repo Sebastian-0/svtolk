@@ -57,7 +57,7 @@ describe("SubtitleErrorDialog", () => {
     expect(dialog.element.textContent).toContain("in 1 s");
     timers.tick();
 
-    expect(onChoice).toHaveBeenCalledWith("retry");
+    expect(onChoice).toHaveBeenCalledWith("autoRetry");
     expect(dialog.isOpen).toBe(false);
     expect(timers.pending).toBe(0);
   });

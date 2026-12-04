@@ -6,7 +6,7 @@ import { formatClock, h } from "../ui/dom";
 /** Server-reported kinds, plus "connection" for when the Pi itself can't be reached. */
 export type FailureKind = ErrorKind | "connection";
 
-export type DialogChoice = "retry" | "swedish" | "language" | "dismiss";
+export type DialogChoice = "retry" | "autoRetry" | "swedish" | "language" | "dismiss";
 
 export interface Failure {
   kind: FailureKind;
@@ -24,7 +24,7 @@ const COPY: Record<FailureKind, { code: string; title: string; hint: string }> =
   config: {
     code: "E-KEY",
     title: "The translation service refused the request",
-    hint: "The API key or model set on the Pi isn't accepted. Fix it there, then retry.",
+    hint: "The API key, model or account credit set up on the Pi isn't accepted. Fix it there, then retry.",
   },
   service: {
     code: "E-SVC",
@@ -48,7 +48,6 @@ const COPY: Record<FailureKind, { code: string; title: string; hint: string }> =
   },
 };
 
-/** Kinds where trying again later can work without anyone fixing anything. */
 export function autoRetryable(kind: FailureKind): boolean {
   return kind !== "config";
 }
@@ -63,7 +62,6 @@ const browserTimers: Timers = {
   clearTimeout: (handle) => window.clearTimeout(handle as number),
 };
 
-/** Explains a failed translation over the paused video and offers ways forward. */
 export class SubtitleErrorDialog {
   readonly element: HTMLElement;
   private readonly code: HTMLElement;
@@ -149,7 +147,7 @@ export class SubtitleErrorDialog {
     if (this.countdown === null || !this.isOpen) return;
     this.countdown -= 1;
     if (this.countdown <= 0) {
-      this.pick("retry");
+      this.pick("autoRetry");
       return;
     }
     this.paint();

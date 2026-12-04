@@ -129,7 +129,6 @@ html, body {
 /* Pi-made mosaic thumbnails are a few dozen pixels wide; keep their blocks sharp. */
 .thumbs-blocky .card__image img, .thumbs-blocky .details__image { image-rendering: pixelated; }
 
-/* Translation progress, top right of the player */
 .player__progress {
   position: absolute; top: 2.5rem; right: 3rem; display: flex; align-items: center; gap: 0.9rem;
   padding: 0.7rem 1.2rem; border-radius: 0.6rem; background: rgba(15, 18, 21, 0.85); font-size: 1.15rem;
@@ -138,7 +137,6 @@ html, body {
 .progress__bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 400ms ease-out; }
 .progress__percent { min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 
-/* Translation error dialog */
 .player__dialog {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52rem;
   background: var(--panel); border-radius: 1rem; overflow: hidden; box-shadow: 0 1rem 4rem rgba(0, 0, 0, 0.6);

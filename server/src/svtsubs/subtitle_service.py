@@ -45,7 +45,7 @@ class SubtitleState(StrEnum):
 
 class ErrorKind(StrEnum):
     CONFIG = "config"
-    """The API key, model or account; retrying won't help until it is fixed."""
+    """The API key, model or account credit; retrying won't help until it is fixed."""
     SERVICE = "service"
     """The translation service failed or timed out; a retry may work."""
     SOURCE = "source"
@@ -164,7 +164,10 @@ class SubtitleService:
         key = (validate_video_id(video_id), language.code)
         task = self._tasks.get(key)
         if self.cached(video_id, language) is None and (task is None or task.done()):
+            previous = self._progress.get(key)
             self._progress[key] = _Progress()
+            if previous is not None:
+                self._progress[key].cues = dict(previous.cues)
             task = asyncio.create_task(self._run(video_id, language))
             task.add_done_callback(_consume_exception)
             self._tasks[key] = task
@@ -242,6 +245,7 @@ class SubtitleService:
                 batch_size=self._batch_size,
                 concurrency=self._concurrency,
                 on_batch=on_batch,
+                done=dict(progress.cues),
             )
             self._write(self._path(video_id, language.code), result)
             return result

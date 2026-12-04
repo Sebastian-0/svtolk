@@ -11,9 +11,9 @@ from enum import StrEnum
 from pathlib import Path
 from urllib.parse import urlparse
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageEnhance, ImageOps, UnidentifiedImageError
 
-from svtsubs.svt import SvtClient
+from svtsubs.svt import SvtClient, SvtError
 
 ALLOWED_HOST = "www.svtstatic.se"
 PIXEL_GRID = (48, 27)
@@ -86,8 +86,11 @@ class ThumbnailService:
         path = self._cache_dir / key[:2] / f"{key}.png"
         if path.exists():
             return path.read_bytes()
-        original = await self._svt.fetch_bytes(url)
-        png = await asyncio.to_thread(blockify, original, style)
+        original = await self._svt.fetch_bytes(url, follow_redirects=False)
+        try:
+            png = await asyncio.to_thread(blockify, original, style)
+        except (UnidentifiedImageError, Image.DecompressionBombError) as e:
+            raise SvtError(f"SVT sent something that isn't a usable image: {e}") from e
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(".tmp")
         tmp.write_bytes(png)

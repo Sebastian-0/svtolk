@@ -40,7 +40,7 @@ export class PlayerView implements View {
   private readonly progress = new TranslationProgress();
   private readonly dialog: SubtitleErrorDialog;
   private retries = 0;
-  private resumeAfterDialog = false;
+  private userPaused = false;
   private status: SubtitleStatus | null = null;
   private failed = false;
   private destroyed = false;
@@ -139,14 +139,14 @@ export class PlayerView implements View {
     return this.languages().find((language) => language.code === code)?.name ?? code;
   }
 
-  /** Replaces the subtitles on screen with `code`'s, translating them if needed. */
-  private async load(code: string): Promise<void> {
+  /** Replaces the subtitles on screen with `code`'s; `keep` leaves the current lines up until new ones arrive. */
+  private async load(code: string, keep = false): Promise<void> {
     const videoId = this.item.video_id;
     if (!videoId || this.destroyed || this.failed) return;
     this.loader?.stop();
     this.language = code;
     this.status = null;
-    this.track.set([]);
+    if (!keep) this.track.set([]);
     this.render();
     this.loader = new SubtitleLoader(
       this.ctx.api,
@@ -202,7 +202,6 @@ export class PlayerView implements View {
     const canRetry = autoRetryable(kind) && this.retries < MAX_AUTO_RETRIES;
     this.progress.hide();
     this.menu.close();
-    if (!this.dialog.isOpen) this.resumeAfterDialog = !this.video.paused;
     this.video.pause();
     this.dialog.open({
       kind,
@@ -215,16 +214,15 @@ export class PlayerView implements View {
   }
 
   private onDialogChoice(choice: DialogChoice): void {
-    if (choice === "retry") {
-      this.retries += 1;
-      void this.load(this.language);
+    if (choice === "retry" || choice === "autoRetry") {
+      if (choice === "autoRetry") this.retries += 1;
+      void this.load(this.language, true);
     } else if (choice === "swedish") {
       this.choose(ORIGINAL);
     } else if (choice === "language") {
       this.menu.open(subtitleChoices(this.languages(), this.language), this.language);
     }
-    if (this.resumeAfterDialog) void this.video.play();
-    this.resumeAfterDialog = false;
+    if (!this.userPaused) void this.video.play();
   }
 
   get dialogOpen(): boolean {
@@ -287,13 +285,16 @@ export class PlayerView implements View {
         break;
       case "enter":
       case "playPause":
+        this.userPaused = !this.video.paused;
         if (this.video.paused) void this.video.play();
         else this.video.pause();
         break;
       case "play":
+        this.userPaused = false;
         void this.video.play();
         break;
       case "pause":
+        this.userPaused = true;
         this.video.pause();
         break;
       case "left":

@@ -94,7 +94,15 @@ export function start(root: HTMLElement): void {
     void loadLanguages();
   } else {
     router.push(
-      new SettingsView(ctx, () => window.location.reload()),
+      new SettingsView(ctx, (client) => {
+        if (store.load().serverUrl === settings.serverUrl) {
+          window.location.reload();
+          return;
+        }
+        ctx.api = client;
+        void loadLanguages();
+        router.replace(homeView(ctx, screens));
+      }),
     );
   }
 
