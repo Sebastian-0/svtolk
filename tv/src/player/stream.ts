@@ -60,5 +60,6 @@ function hideNativeSubtitles(video: HTMLVideoElement): void {
     for (let i = 0; i < video.textTracks.length; i++) video.textTracks[i].mode = "disabled";
   };
   video.textTracks.addEventListener("addtrack", hide);
+  video.textTracks.addEventListener("change", hide);
   hide();
 }

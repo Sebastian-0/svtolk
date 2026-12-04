@@ -95,6 +95,9 @@ def test_original_swedish_subtitles(client: TestClient) -> None:
     unavailable = client.get("/api/subtitles/jdqBoNa/sv").json()
     assert unavailable["state"] == "unavailable"
 
+    missing = client.get("/api/subtitles/gone404/sv").json()
+    assert missing["state"] == "failed"
+
 
 def test_pages_are_served(client: TestClient) -> None:
     assert client.get("/", follow_redirects=False).headers["location"] == "/tv/"

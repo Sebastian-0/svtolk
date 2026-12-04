@@ -276,6 +276,46 @@ describe("subtitle menu", () => {
     player.destroy();
   });
 
+  it("retries a failed translation when the same language is picked again", async () => {
+    let fail = true;
+    const { api, calls } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": () => (fail ? status({ state: "failed", cues: [], error: "bad key" }) : status()),
+    });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    expect(player.element.textContent).toContain("bad key");
+
+    fail = false;
+    player.onAction("down");
+    player.onAction("enter");
+    await flush();
+    setTime(player.video, 1.5);
+    player.render();
+
+    expect(calls.filter((c) => c === "POST /api/subtitles/v1/en")).toHaveLength(2);
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("offers the current language even before the list has loaded, and lets Stop through", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back");
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => []);
+    player.onShow();
+    await flush();
+
+    player.onAction("down");
+    expect(player.element.querySelector(".menu__item.is-focused")?.textContent).toBe("en");
+    player.onAction("stop");
+    expect(back).toHaveBeenCalled();
+    player.onHide();
+    player.destroy();
+  });
+
   it("doesn't translate while subtitles are off until they are turned on", async () => {
     const { player, calls } = await playing({ subtitlesOn: false });
     expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);

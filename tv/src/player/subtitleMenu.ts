@@ -11,12 +11,15 @@ export interface SubtitleChoice {
   label: string;
 }
 
-export function subtitleChoices(languages: Language[]): SubtitleChoice[] {
-  return [
+/** `current` is always offered, even if the language list hasn't loaded. */
+export function subtitleChoices(languages: Language[], current: string): SubtitleChoice[] {
+  const choices: SubtitleChoice[] = [
     { code: null, label: "Off" },
     { code: ORIGINAL, label: "Svenska (original)" },
     ...languages.map((language) => ({ code: language.code, label: language.native_name })),
   ];
+  if (!choices.some((choice) => choice.code === current)) choices.push({ code: current, label: current });
+  return choices;
 }
 
 /** The in-player list for picking subtitles; Up/Down to move, OK to pick, Back to close. */
@@ -49,12 +52,16 @@ export class SubtitleMenu {
     this.element.hidden = true;
   }
 
-  /** Handles every key while open, so the player underneath doesn't seek or pause. */
+  /** Takes every key but Stop while open, so the player underneath doesn't seek or pause. */
   onAction(action: Action): boolean {
     if (!this.isOpen) return false;
     if (action === "up") this.focused = Math.max(0, this.focused - 1);
     else if (action === "down") this.focused = Math.min(this.choices.length - 1, this.focused + 1);
     else if (action === "back") this.close();
+    else if (action === "stop") {
+      this.close();
+      return false;
+    }
     else if (action === "enter") {
       const choice = this.choices[this.focused];
       this.close();

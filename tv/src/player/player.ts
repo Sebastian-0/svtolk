@@ -165,7 +165,8 @@ export class PlayerView implements View {
     }
     this.subtitlesOn = true;
     this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: true, language: code });
-    if (code !== this.language || this.loader === null) void this.load(code);
+    const stuck = this.status?.state === "failed" || this.status?.state === "unavailable";
+    if (code !== this.language || this.loader === null || stuck) void this.load(code);
     else this.render();
   }
 
@@ -173,6 +174,10 @@ export class PlayerView implements View {
     this.subtitlesOn = on;
     this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: on });
     this.setNotice(on ? "Subtitles on" : "Subtitles off", 2000);
+    if (!on) {
+      this.loader?.stop();
+      this.loader = null;
+    }
     if (on && this.loader === null && this.hasSubtitles) void this.load(this.language);
     this.render();
   }
@@ -226,14 +231,14 @@ export class PlayerView implements View {
   }
 
   onAction(action: Action): boolean {
-    if (this.menu.isOpen) return this.menu.onAction(action);
+    if (this.menu.isOpen && this.menu.onAction(action)) return true;
     if (action === "back") return false;
     if (this.failed) return true;
     switch (action) {
       case "up":
       case "down":
         if (this.hasSubtitles) {
-          this.menu.open(subtitleChoices(this.languages()), this.subtitlesOn ? this.language : null);
+          this.menu.open(subtitleChoices(this.languages(), this.language), this.subtitlesOn ? this.language : null);
           return true;
         }
         break;

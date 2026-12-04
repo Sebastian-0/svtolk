@@ -133,6 +133,8 @@ class SubtitleService:
             cues = await self.source(video_id)
         except NoSubtitlesError as e:
             return self._status(key, SubtitleState.UNAVAILABLE, 0, [], str(e))
+        except (SvtError, ValueError) as e:
+            return self._status(key, SubtitleState.FAILED, 0, [], str(e))
         return self._status(key, SubtitleState.DONE, len(cues), cues)
 
     def cached(self, video_id: str, language: Language) -> list[Cue] | None:

@@ -6,9 +6,9 @@ import { FocusGrid } from "../nav/focus";
 import { normalizeServerUrl } from "../settings";
 import { h } from "../ui/dom";
 import { ORIGINAL } from "../player/subtitleMenu";
+import type { View } from "../ui/router";
 
 const ORIGINAL_LANGUAGE: Language = { code: ORIGINAL, name: "Swedish", native_name: "Svenska (original)" };
-import type { View } from "../ui/router";
 
 /**
  * The Pi's address and the subtitle language. Shown first when the address is
