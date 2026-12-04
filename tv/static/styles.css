@@ -188,3 +188,11 @@ html, body {
 .splash__name { font-size: 4rem; font-weight: 700; }
 .splash__spinner { width: 3rem; height: 3rem; border-radius: 50%; border: 0.35rem solid rgba(255, 255, 255, 0.15); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Translations of SVT's text */
+.caption {
+  position: absolute; left: 4rem; bottom: 2.5rem; max-width: calc(100% - 8rem); margin: 0;
+  padding: 0.6rem 1.2rem; border-radius: 0.5rem; background: rgba(0, 0, 0, 0.8);
+  font-size: 1.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.details__translation { margin: -0.6rem 0 1rem; font-size: 1.6rem; color: var(--muted); }

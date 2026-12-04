@@ -28,10 +28,14 @@ export class SearchView implements View {
   ) {
     this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: t("searchPlaceholder") } });
     this.status = h("p", { class: "status", text: t("typeToSearch") });
-    this.results = new RowsBrowser((row, col) => {
-      const item = this.items[row * COLUMNS + col];
-      if (item) this.ctx.openItem(item);
-    });
+    this.results = new RowsBrowser(
+      (row, col) => {
+        const item = this.items[row * COLUMNS + col];
+        if (item) this.ctx.openItem(item);
+      },
+      null,
+      { svtText: (element, text) => ctx.catalog.bind(element, text) },
+    );
     this.element = h(
       "div",
       { class: "view view--search" },

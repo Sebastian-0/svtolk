@@ -65,6 +65,13 @@ export interface Playback {
   duration_s: number;
 }
 
+export interface CatalogTranslations {
+  translations: Record<string, string>;
+  /** How many of the texts are still being translated; ask again for those. */
+  pending: number;
+  error: string | null;
+}
+
 export type SubtitleState = "idle" | "translating" | "done" | "failed" | "unavailable";
 
 /** Why a translation failed: config (key or model), service, source (SVT) or internal. */

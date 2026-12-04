@@ -1,5 +1,6 @@
 import type { AppContext } from "../app";
 import type { Category, Details, Item, Row } from "../api/types";
+import type { CatalogTranslator } from "../catalog/translator";
 import { categoryCard, menuCard } from "../ui/card";
 import { h } from "../ui/dom";
 import { BrowseView, type EntryRow, episodeEntry, itemEntry } from "./browse";
@@ -28,6 +29,7 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
     header: ctx.look.brand(),
     className: "view--home",
     page: { kind: "home", title: t("start") },
+    catalog: ctx.catalog,
   });
 }
 
@@ -47,28 +49,48 @@ export function categoriesView(ctx: AppContext): BrowseView {
           select: open(category),
         })),
       })),
-    { title: t("categories"), page: { kind: "categories", title: t("categories") }, grid: true },
+    { title: t("categories"), page: { kind: "categories", title: t("categories") }, grid: true, catalog: ctx.catalog },
   );
 }
 
 export function categoryView(ctx: AppContext, category: Category): BrowseView {
   return new BrowseView(async () => itemRows(ctx, await ctx.api.category(category.id)), {
     title: category.name,
+    svtTitle: true,
     page: { kind: "category", title: category.name, id: category.id },
+    catalog: ctx.catalog,
   });
 }
 
-export function fillDetailsHeader(header: HTMLElement, details: Details, image: string | null): void {
+export function fillDetailsHeader(
+  header: HTMLElement,
+  details: Details,
+  image: string | null,
+  catalog?: CatalogTranslator,
+): void {
   const item = details.item;
+  const kicker = details.kicker ? h("p", { class: "details__kicker", text: details.kicker }) : null;
+  const translatedTitle = h("p", { class: "details__translation" });
+  translatedTitle.hidden = true;
+  const description = h("p", { class: "details__description", text: item.description });
+  if (catalog) {
+    if (kicker && details.kicker) catalog.bind(kicker, details.kicker);
+    catalog.bind(description, item.description);
+    catalog.whenTranslated(item.title, (translation) => {
+      translatedTitle.textContent = translation;
+      translatedTitle.hidden = false;
+    });
+  }
   header.replaceChildren(
     image ? h("img", { class: "details__image", attrs: { src: image, alt: "" } }) : "",
     h(
       "div",
       { class: "details__text" },
-      details.kicker ? h("p", { class: "details__kicker", text: details.kicker }) : null,
+      kicker,
       h("h1", { class: "page-title", text: item.title }),
+      translatedTitle,
       item.drm ? h("p", { class: "details__drm", text: t("drmDetails") }) : null,
-      h("p", { class: "details__description", text: item.description }),
+      description,
     ),
   );
 }
@@ -79,12 +101,12 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
-      fillDetailsHeader(header, details, ctx.image(details.item.image_url));
+      fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog);
       return details.seasons.map((season) => ({
         title: season.name,
         entries: season.episodes.map((episode) => episodeEntry(ctx, episode)),
       }));
     },
-    { header, className: "view--details", page: { kind: "show", title: show.title, id: show.id } },
+    { header, className: "view--details", page: { kind: "show", title: show.title, id: show.id }, catalog: ctx.catalog },
   );
 }

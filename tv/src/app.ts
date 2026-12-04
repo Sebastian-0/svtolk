@@ -1,5 +1,6 @@
 import type { ApiClient } from "./api/client";
 import type { Item } from "./api/types";
+import type { CatalogTranslator } from "./catalog/translator";
 import type { Look } from "./looks/look";
 import type { Settings } from "./settings";
 import type { Router } from "./ui/router";
@@ -14,6 +15,8 @@ export interface AppContext {
   look: Look;
   /** The picture to show for an SVT image in the active look. */
   image(src: string | null): string | null;
+  /** Translates SVT's own text into the menu language. */
+  catalog: CatalogTranslator;
   /** Opens a show's page, or plays an episode, movie or clip. */
   openItem(item: Item): void;
 }

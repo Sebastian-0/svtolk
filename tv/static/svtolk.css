@@ -131,3 +131,9 @@
 .look-svtolk .splash__logo { font-size: 14rem; }
 .look-svtolk .splash__searching { margin: 0; font-family: var(--tt-font); font-size: 2.6rem; color: var(--tt-green); }
 .look-svtolk .splash__counter { color: var(--tt-yellow); display: inline-block; min-width: 4ch; }
+
+.look-svtolk .caption {
+  left: 0; right: 0; bottom: 0; max-width: none; padding: 0.5rem 4rem; border-radius: 0;
+  background: #000; color: var(--tt-cyan); font-family: var(--tt-font); font-size: 2rem;
+}
+.look-svtolk .details__translation { font-family: var(--tt-font); font-size: 2.2rem; color: var(--tt-cyan); }
