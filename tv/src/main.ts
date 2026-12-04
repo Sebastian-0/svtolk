@@ -35,7 +35,7 @@ export function start(root: HTMLElement): void {
     language: "en",
     subtitlesOn: true,
     look: "svtolk",
-    thumbnails: "teletext",
+    thumbnails: "pixel",
   });
   let settings: Settings = store.load();
   const look = lookById(settings.look);

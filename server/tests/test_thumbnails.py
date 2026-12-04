@@ -50,6 +50,21 @@ def test_pixel_keeps_real_colours_but_few_of_them() -> None:
     assert len(used) <= 24
 
 
+def mean_saturation(pixels: set[tuple[int, int, int]]) -> float:
+    return sum(max(rgb) - min(rgb) for rgb in pixels) / len(pixels)
+
+
+def test_pixel_makes_colours_more_vivid() -> None:
+    with Image.open(io.BytesIO(photo())) as source:
+        plain = source.resize(PIXEL_GRID, Image.Resampling.BOX)
+        buffer = io.BytesIO()
+        plain.save(buffer, format="PNG")
+    before = colours(buffer.getvalue(), PIXEL_GRID)
+    after = colours(blockify(photo(), ThumbnailStyle.PIXEL), PIXEL_GRID)
+
+    assert mean_saturation(after) > 1.3 * mean_saturation(before)
+
+
 @pytest.mark.parametrize(
     "url",
     [

@@ -89,8 +89,8 @@ export const svtolk: Look = {
   name: "SVTolk (Text-TV)",
   className: "look-svtolk",
   thumbnailModes: [
-    { value: "teletext", label: "Text-TV" },
     { value: "pixel", label: "Pixel" },
+    { value: "teletext", label: "Text-TV" },
     { value: "original", label: "Original" },
   ],
   image(src, ctx) {

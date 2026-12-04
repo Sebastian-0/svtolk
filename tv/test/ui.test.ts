@@ -265,7 +265,7 @@ describe("SettingsView", () => {
     view.onAction("enter");
     await flush();
 
-    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "pixel" });
+    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "teletext" });
   });
 
   it("refuses to save when the server doesn't answer", async () => {

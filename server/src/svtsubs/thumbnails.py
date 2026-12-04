@@ -18,6 +18,8 @@ from svtsubs.svt import SvtClient, SvtError
 ALLOWED_HOST = "www.svtstatic.se"
 PIXEL_GRID = (48, 27)
 TELETEXT_GRID = (32, 18)
+PIXEL_SATURATION = 2.0
+FILTER_VERSION = 2
 
 TELETEXT_COLOURS = [
     (0, 0, 0),
@@ -33,7 +35,7 @@ TELETEXT_COLOURS = [
 
 class ThumbnailStyle(StrEnum):
     PIXEL = "pixel"
-    """Big blocks in a reduced set of real colours."""
+    """Big blocks in a reduced set of the picture's own colours, made more vivid."""
     TELETEXT = "teletext"
     """Bigger blocks in only the eight teletext colours."""
 
@@ -62,6 +64,7 @@ def blockify(data: bytes, style: ThumbnailStyle) -> bytes:
         image = image.quantize(palette=_PALETTE, dither=Image.Dither.NONE)
     else:
         image = image.resize(PIXEL_GRID, Image.Resampling.BOX)
+        image = ImageEnhance.Color(image).enhance(PIXEL_SATURATION)
         image = image.quantize(colors=24, dither=Image.Dither.NONE)
     out = io.BytesIO()
     image.save(out, format="PNG", optimize=True)
@@ -82,7 +85,7 @@ class ThumbnailService:
 
     async def get(self, url: str, style: ThumbnailStyle) -> bytes:
         validate_source(url)
-        key = hashlib.sha256(f"{style}:{url}".encode()).hexdigest()
+        key = hashlib.sha256(f"{FILTER_VERSION}:{style}:{url}".encode()).hexdigest()
         path = self._cache_dir / key[:2] / f"{key}.png"
         if path.exists():
             return path.read_bytes()
