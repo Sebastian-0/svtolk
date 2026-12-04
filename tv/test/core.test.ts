@@ -123,7 +123,7 @@ describe("settings", () => {
   it("round-trips and survives broken storage", () => {
     const data = new Map<string, string>();
     const storage = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) };
-    const defaults = { serverUrl: "", language: "en", subtitlesOn: true };
+    const defaults = { serverUrl: "", language: "en", subtitlesOn: true, look: "classic", thumbnails: "teletext" as const };
     const store = new SettingsStore(storage, defaults);
     store.save({ ...defaults, language: "zh-Hans" });
     expect(store.load().language).toBe("zh-Hans");

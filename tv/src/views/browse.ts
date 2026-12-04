@@ -1,5 +1,6 @@
 import type { AppContext } from "../app";
 import type { Item } from "../api/types";
+import type { Page } from "../looks/look";
 import type { Action } from "../input/keys";
 import { type CardModel, itemCard } from "../ui/card";
 import { h } from "../ui/dom";
@@ -17,12 +18,13 @@ export interface EntryRow {
 }
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
-  return { card: itemCard(item), select: () => ctx.openItem(item) };
+  return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item) };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
 export class BrowseView implements View {
   readonly element: HTMLElement;
+  readonly page?: Page;
   private readonly browser: RowsBrowser;
   private readonly status: HTMLElement;
   private rows: EntryRow[] = [];
@@ -30,8 +32,9 @@ export class BrowseView implements View {
 
   constructor(
     private readonly load: () => Promise<EntryRow[]>,
-    options: { title?: string; header?: HTMLElement; className?: string } = {},
+    options: { title?: string; header?: HTMLElement; className?: string; page?: Page } = {},
   ) {
+    this.page = options.page;
     this.status = h("p", { class: "status", text: "Loading…" });
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);

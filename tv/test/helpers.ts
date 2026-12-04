@@ -4,6 +4,8 @@ import type { Item, Row, SubtitleStatus } from "../src/api/types";
 import type { AppContext } from "../src/app";
 import type { Settings } from "../src/settings";
 import { Router } from "../src/ui/router";
+import { classic } from "../src/looks/classic";
+import type { Look } from "../src/looks/look";
 
 export function item(overrides: Partial<Item> = {}): Item {
   return {
@@ -64,13 +66,26 @@ export function fakeApi(routes: Routes): { api: ApiClient; calls: string[] } {
   return { api: new ApiClient("http://pi:8000", fetchFn), calls };
 }
 
-export function context(api: ApiClient, settings: Partial<Settings> = {}): AppContext & { toasts: string[]; opened: Item[] } {
-  let current: Settings = { serverUrl: "http://pi:8000", language: "en", subtitlesOn: true, ...settings };
+export function context(
+  api: ApiClient,
+  settings: Partial<Settings> = {},
+  look: Look = classic,
+): AppContext & { toasts: string[]; opened: Item[] } {
+  let current: Settings = {
+    serverUrl: "http://pi:8000",
+    language: "en",
+    subtitlesOn: true,
+    look: look.id,
+    thumbnails: "teletext",
+    ...settings,
+  };
   const root = document.createElement("div");
   const toasts: string[] = [];
   const opened: Item[] = [];
   return {
     api,
+    look,
+    image: (src) => look.image(src, { api, settings: () => current }),
     router: new Router(root, () => undefined),
     settings: () => current,
     saveSettings: (next) => (current = next),

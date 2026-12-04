@@ -87,6 +87,11 @@ export class ApiClient {
     return this.request(this.subtitlePath(videoId, language));
   }
 
+  /** A blockified copy of an SVT image, made by the Pi. */
+  thumbnailUrl(src: string, style: "pixel" | "teletext"): string {
+    return `${this.baseUrl}/api/thumbnail?style=${style}&src=${encodeURIComponent(src)}`;
+  }
+
   private subtitlePath(videoId: string, language: string): string {
     return `/api/subtitles/${encodeURIComponent(videoId)}/${encodeURIComponent(language)}`;
   }

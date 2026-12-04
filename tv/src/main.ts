@@ -7,6 +7,7 @@ import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
+import { applyLook, lookById } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
 import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
@@ -32,8 +33,12 @@ export function start(root: HTMLElement): void {
     serverUrl: defaultServerUrl(window.location),
     language: "en",
     subtitlesOn: true,
+    look: "classic",
+    thumbnails: "teletext",
   });
   let settings: Settings = store.load();
+  const look = lookById(settings.look);
+  applyLook(look, settings.thumbnails);
   let languages: Language[] = [];
   const toastElement = h("div", { class: "toast" });
   toastElement.hidden = true;
@@ -41,11 +46,16 @@ export function start(root: HTMLElement): void {
   root.replaceChildren(views, toastElement);
   let toastTimer: number | undefined;
 
-  const router = new Router(views, exitApp);
+  const router = new Router(views, exitApp, (view) => {
+    const bar = view.page ? look.pageBar(view.page) : null;
+    if (bar) view.element.prepend(bar);
+  });
   const ctx: AppContext = {
     api: new ApiClient(settings.serverUrl),
     router,
     settings: () => settings,
+    look,
+    image: (src) => look.image(src, { api: ctx.api, settings: () => settings }),
     saveSettings: (next) => {
       settings = next;
       store.save(next);
@@ -84,11 +94,7 @@ export function start(root: HTMLElement): void {
     void loadLanguages();
   } else {
     router.push(
-      new SettingsView(ctx, (client) => {
-        ctx.api = client;
-        void loadLanguages();
-        router.replace(homeView(ctx, screens));
-      }),
+      new SettingsView(ctx, () => window.location.reload()),
     );
   }
 

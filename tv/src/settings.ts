@@ -1,7 +1,11 @@
+import type { ThumbnailMode } from "./looks/look";
+
 export interface Settings {
   serverUrl: string;
   language: string;
   subtitlesOn: boolean;
+  look: string;
+  thumbnails: ThumbnailMode;
 }
 
 const KEY = "svt-tv-settings";

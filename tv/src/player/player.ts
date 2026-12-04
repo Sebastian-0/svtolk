@@ -1,6 +1,7 @@
 import type { AppContext } from "../app";
 import type { Item, Language, SubtitleStatus } from "../api/types";
 import type { Action } from "../input/keys";
+import type { Page } from "../looks/look";
 import { CueTrack } from "../subtitles/track";
 import { SubtitleLoader } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
@@ -32,6 +33,7 @@ export function subtitleNotice(status: SubtitleStatus | null, languageName: stri
 /** Streams a video from SVT with translated subtitles drawn on top. */
 export class PlayerView implements View {
   readonly element: HTMLElement;
+  readonly page: Page;
   readonly video: HTMLVideoElement;
   readonly subtitleBox: HTMLElement;
   private readonly notice: HTMLElement;
@@ -58,6 +60,7 @@ export class PlayerView implements View {
     private readonly attach: AttachStream,
     private readonly languages: () => Language[],
   ) {
+    this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
     this.language = ctx.settings().language;
     this.menu = new SubtitleMenu((code) => this.choose(code));

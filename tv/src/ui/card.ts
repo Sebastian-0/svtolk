@@ -12,18 +12,18 @@ export interface CardModel {
 
 export const DRM_LABEL = "DRM";
 
-export function itemCard(item: Item): CardModel {
+export function itemCard(item: Item, imageUrl: string | null = item.image_url): CardModel {
   const parts = [item.subtitle, formatDuration(item.duration_s)].filter(Boolean);
   return {
     title: item.title,
     subtitle: parts.join(" · "),
-    imageUrl: item.image_url,
+    imageUrl,
     blockedReason: item.drm ? DRM_LABEL : undefined,
   };
 }
 
-export function categoryCard(category: Category): CardModel {
-  return { title: category.name, imageUrl: category.image_url };
+export function categoryCard(category: Category, imageUrl: string | null = category.image_url): CardModel {
+  return { title: category.name, imageUrl };
 }
 
 export function menuCard(title: string): CardModel {

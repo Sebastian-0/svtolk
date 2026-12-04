@@ -1,7 +1,10 @@
 import type { Action } from "../input/keys";
+import type { Page } from "../looks/look";
 
 export interface View {
   readonly element: HTMLElement;
+  /** Which screen this is, for looks that label screens. */
+  readonly page?: Page;
   /** Returns true when the view used the action. Unused "back" closes the view. */
   onAction(action: Action): boolean;
   onShow?(): void;
@@ -16,6 +19,7 @@ export class Router {
   constructor(
     private readonly root: HTMLElement,
     private readonly onExit: () => void,
+    private readonly decorate: (view: View) => void = () => undefined,
   ) {}
 
   get top(): View | undefined {
@@ -33,6 +37,7 @@ export class Router {
       previous.element.hidden = true;
     }
     this.stack.push(view);
+    if (!view.element.isConnected) this.decorate(view);
     this.root.append(view.element);
     view.onShow?.();
   }

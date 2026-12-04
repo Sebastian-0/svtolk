@@ -216,11 +216,37 @@ describe("SettingsView", () => {
     view.onAction("right");
     view.onAction("enter");
     view.onAction("down");
+    view.onAction("down");
     view.onAction("enter");
     await flush();
 
     expect(saved).toHaveBeenCalledOnce();
-    expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans" });
+    expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans", look: "classic" });
+  });
+
+  it("offers thumbnail styles only for looks that have them", async () => {
+    const config = { default_language: "en", languages: [{ code: "en", name: "English", native_name: "English" }] };
+    const { api } = fakeApi({ "/api/config": config });
+    const ctx = context(api);
+    const view = new SettingsView(ctx, vi.fn(), () => api);
+    view.onShow();
+    await flush();
+    const thumbnailChips = () => [...view.element.querySelectorAll(".settings__languages")][2].children.length;
+    expect(thumbnailChips()).toBe(0);
+
+    view.onAction("down");
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    expect(thumbnailChips()).toBe(3);
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    view.onAction("down");
+    view.onAction("enter");
+    await flush();
+
+    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "pixel" });
   });
 
   it("refuses to save when the server doesn't answer", async () => {
