@@ -40,6 +40,18 @@ class Playback(BaseModel):
     duration_s: int
 
 
+class TranslateIn(BaseModel):
+    language: str
+    texts: list[str]
+
+
+class TranslateOut(BaseModel):
+    translations: dict[str, str]
+    pending: int
+    """How many of the texts are still being translated; ask again for those."""
+    error: str | None
+
+
 @router.get("/config")
 async def config(request: Request) -> ConfigOut:
     return ConfigOut(
@@ -74,6 +86,17 @@ async def search(request: Request, q: str = "") -> list[Item]:
 @router.get("/catalog/details")
 async def details(request: Request, path: str) -> Details:
     return await services(request).svt.details(path_from_url(path))
+
+
+@router.post("/catalog/translate")
+async def translate_catalog(request: Request, body: TranslateIn) -> TranslateOut:
+    """Translations of SVT's text that are ready; the rest are queued."""
+    result = services(request).catalog_text.lookup(
+        body.texts, get_language(body.language)
+    )
+    return TranslateOut(
+        translations=result.translations, pending=result.pending, error=result.error
+    )
 
 
 @router.get("/playback/{video_id}")

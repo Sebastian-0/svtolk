@@ -20,20 +20,25 @@ class AnthropicTranslator:
         model: str,
         effort: Effort = "low",
         fallbacks: bool = True,
+        prompt_for: prompt.PromptFor = prompt.system_prompt,
     ) -> None:
         self._client = client
         self._model = model
-        self._effort = effort
-        # Haiku models reject the server-side fallback parameter.
+        # Haiku models reject server-side fallbacks; Haiku 4 also rejects effort.
+        self._effort: Effort | None = (
+            None if model.startswith("claude-haiku-4") else effort
+        )
         self._fallbacks = fallbacks and not model.startswith("claude-haiku")
+        self._prompt_for = prompt_for
 
     async def translate_batch(
         self, lines: Sequence[str], target: Language, context: Sequence[str]
     ) -> list[str]:
         output_config: BetaOutputConfigParam = {
-            "effort": self._effort,
             "format": {"type": "json_schema", "schema": prompt.RESPONSE_SCHEMA},
         }
+        if self._effort is not None:
+            output_config["effort"] = self._effort
         message: BetaUserMessageParam = {
             "role": "user",
             "content": prompt.user_message(lines, context),
@@ -42,7 +47,7 @@ class AnthropicTranslator:
             response = await self._client.beta.messages.create(
                 model=self._model,
                 max_tokens=16000,
-                system=prompt.system_prompt(target),
+                system=self._prompt_for(target),
                 messages=[message],
                 output_config=output_config,
                 betas=[FALLBACK_BETA] if self._fallbacks else anthropic.omit,

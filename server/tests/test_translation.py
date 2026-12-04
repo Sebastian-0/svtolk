@@ -14,6 +14,8 @@ from svtsubs.translation import TranslationConfigError, TranslationError, transl
 from svtsubs.translation import prompt
 from svtsubs.translation.anthropic_backend import FALLBACK_BETA, AnthropicTranslator
 from svtsubs.translation.openai_backend import OpenAICompatibleTranslator
+from svtsubs.config import Settings
+from svtsubs.services import build_translator
 from tests.fakes import FakeTranslator
 
 EN = get_language("en")
@@ -187,6 +189,36 @@ async def test_anthropic_backend_skips_fallbacks_for_haiku() -> None:
     )
 
     assert "fallbacks" not in recorder.body()
+    assert recorder.body()["output_config"]["effort"] == "low"
+
+
+async def test_anthropic_backend_skips_effort_for_haiku_4() -> None:
+    recorder = Recorder(anthropic_reply(ONE))
+
+    await anthropic_translator(recorder, "claude-haiku-4-5").translate_batch(
+        ["Hej"], EN, []
+    )
+
+    assert "effort" not in recorder.body()["output_config"]
+
+
+async def test_catalogue_translator_uses_its_own_prompt_and_haiku(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
+    recorder = Recorder(anthropic_reply(ONE))
+    settings = Settings(_env_file=None, translator="anthropic", catalog_model="")  # type: ignore[call-arg]
+    translator = build_translator(settings, catalogue=True)
+    assert isinstance(translator, AnthropicTranslator)
+    translator._client = anthropic.AsyncAnthropic(
+        api_key="test", max_retries=0, http_client=recorder.client()
+    )
+
+    await translator.translate_batch(["Hej"], EN, [])
+
+    body = recorder.body()
+    assert body["model"] == "claude-haiku-5-5"
+    assert "SVT Play" in body["system"] and "subtitles" not in body["system"]
 
 
 @pytest.mark.parametrize(
