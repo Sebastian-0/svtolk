@@ -37,23 +37,73 @@ The Pi serves this app at `http://<pi-address>:8000/tv/`. Use the arrow keys, En
 
 ## Install on the TV
 
-This is a one-time setup on a computer on the same network as the TV. The app needs Tizen 7 or newer (Samsung 2023 models onwards). The steps follow Samsung's sideloading procedure.
+The app is installed from a computer on the same network as the TV, with the **Tizen Extension for VS Code**, which has replaced Tizen Studio. The app needs Tizen 7 or newer (Samsung 2023 models onwards). These steps were done on Ubuntu with a 2023 QN85C.
 
-1. **Developer Mode on the TV:** open *Apps*, press `1 2 3 4 5` on the remote, switch Developer Mode on, enter your computer's IP address, then restart the TV (hold the power button until it reboots).
-2. **Tizen Studio:** install it with the *TV Extensions* and the *Samsung Certificate Extension* (Package Manager → Extension SDK).
-3. **Certificate:** in Tizen Studio's Certificate Manager, create a *Samsung* certificate profile (needs a free Samsung account). When it asks for device IDs, connect to the TV first (Device Manager → Remote Device Manager → add the TV's IP) so the TV's DUID gets included. Note the profile name.
-4. **Install:**
+Use IP addresses throughout, not names such as `mypc.local`: the TV's Developer Mode and the connection tools only accept IP addresses. It helps to give the computer a fixed IP in the router, since the TV only accepts connections from the address you enter in step 2.
+
+### 1. Tools on the computer
+
+- **Node.js 18 or newer** to build the app: `sudo apt install nodejs npm` (or nvm if your distribution's version is older).
+- **VS Code** with the **Tizen Extension** (`tizen.vscode-tizen-csharp`), found by searching "Tizen Extension" in the Extensions view. It brings the baseline tools used below: Device Manager, Certificate Manager and the `sdb` connection tool. Samsung's separate **Tizen TV** extension isn't needed.
+
+### 2. Developer Mode on the TV
+
+1. Note the computer's IP address: `hostname -I` (use the one on the same network as the TV, usually `192.168.x.x`, not Docker's `172.17.x.x`).
+2. On the TV, press **Home**, open **Apps**, and scroll **down** to **App Settings**. Open it.
+3. Type **1 2 3 4 5** while App Settings is open. Typing it anywhere else, such as the Apps tab itself, is taken as a channel number. Without number buttons, press **123** on the remote for the on-screen number pad and type the digits quickly; a USB keyboard plugged into the TV also works.
+4. In the **Developer mode configuration** box, switch Developer mode **On**, enter the computer's IP, and choose **OK**.
+5. **Reboot the TV by holding the power button** until the Samsung logo appears. A short press only puts it in standby, which doesn't apply the change.
+6. Open **Apps** again: "Develop Mode" is now shown at the top.
+
+### 3. Connect to the TV
+
+1. Find the TV's IP: Settings → General → Network → Network Status → IP Settings.
+2. In VS Code, open the Tizen sidebar → **Baseline tools → Device Manager** → **Connect remote device**, and enter the TV's IP with port **26101**.
+
+If it says "connection failed":
+
+```sh
+ping -c 3 <tv-ip>                 # fails: wrong IP, or the computer is on another network or a VPN
+nc -vz <tv-ip> 26101              # refused: Developer Mode isn't on yet (redo the reboot in step 2.5)
+hostname -I                       # must match the IP entered in Developer Mode; if not, redo step 2
+```
+
+### 4. Certificate (once)
+
+In VS Code, open the **Certificate Manager** from the Tizen sidebar and create a new profile:
+
+1. Profile type **Samsung** (not Tizen: a retail TV rejects apps signed with a Tizen profile), device type **TV**.
+2. **Author certificate:** create a new author key. Pick a key file name, your name and a password.
+3. **Distributor certificate:** the same password is fine. Privilege level **Public**. The **DUID** list should hold your TV's ID (14 characters, such as `U7C…`). The TV must be connected (step 3) while you do this. To confirm it is the TV's:
 
    ```sh
-   cd tv
-   ./scripts/install-on-tv.sh <tv-ip> <profile-name>
+   SDB=$(find ~ -name sdb -type f -perm -u+x 2>/dev/null | head -1)
+   "$SDB" shell 0 getduid
    ```
 
-   The script builds the app, signs it, and installs it. If Tizen Studio lives somewhere other than `~/tizen-studio`, set `TIZEN_CLI` and `SDB`.
+4. Sign in with a Samsung account when asked.
 
-5. On the TV, open **SVTolk** from Apps. On first start it asks for the Pi's address (for example `192.168.1.20`; port 8000 is assumed, so add yours if you changed it, as in `192.168.1.20:8765`) and the subtitle language. You can change both later under Settings.
+**Back up the certificate folder** (usually `~/SamsungCertificate/<profile-name>/`) and the password somewhere private, such as a password manager, not this repository. `author.p12` matters most: every later version of the app must be signed with the same author key, or the TV won't install it over the existing one. `distributor.p12` can be requested again from Samsung; the `.csr`, `.crt` and `.pri` files are its ingredients and are harmless to keep.
 
-Developer Mode installs stay installed, but the certificate expires after a while, after which you rerun step 4.
+### 5. Build and install
+
+```sh
+cd tv
+npm ci
+npm run build
+```
+
+Open the `tv/dist` folder in VS Code (the folder holding `config.xml`, not `tv`) and choose **Run Project** in the Tizen sidebar. It packages and signs the app with your certificate profile, installs it and starts **SVTolk**.
+
+Alternatively, the script `./scripts/install-on-tv.sh <tv-ip> <profile-name>` builds, signs and installs from the command line. It uses the `tizen` and `sdb` tools; if they aren't under `~/tizen-studio`, point `TIZEN_CLI` and `SDB` at them (`find ~ -name sdb -type f` finds the latter).
+
+If the install fails with error **1010**, the certificate doesn't match this TV: create the profile again with the TV connected, choosing the existing author key.
+
+### 6. First start
+
+Open **SVTolk** under Apps. It asks for the Pi's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
+
+Once installed, the app stays on the TV: VS Code and the computer can be disconnected, and Developer Mode can stay on. Reconnect (step 3) and repeat step 5 to install a new version. The distributor certificate expires after a while; when installs start failing because of it, create the profile again with the existing author key.
 
 ## Development
 
