@@ -36,12 +36,16 @@ export class BrowseView implements View {
   private readonly status: HTMLElement;
   private rows: EntryRow[] = [];
   private loaded = false;
+  /** Settles once the first load has finished, successfully or not. */
+  readonly firstLoad: Promise<void>;
+  private settleFirstLoad: () => void = () => undefined;
 
   constructor(
     private readonly load: () => Promise<EntryRow[]>,
     options: { title?: string; header?: HTMLElement; className?: string; page?: Page } = {},
   ) {
     this.page = options.page;
+    this.firstLoad = new Promise((resolve) => (this.settleFirstLoad = resolve));
     this.status = h("p", { class: "status", text: "Loading…" });
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
@@ -66,6 +70,7 @@ export class BrowseView implements View {
       this.loaded = false;
       this.status.textContent = `Could not load: ${e instanceof Error ? e.message : String(e)}. Press OK to retry.`;
     }
+    this.settleFirstLoad();
   }
 
   onAction(action: Action): boolean {

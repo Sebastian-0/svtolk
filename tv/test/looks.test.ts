@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { applyLook, lookById } from "../src/looks";
 import { classic } from "../src/looks/classic";
 import { pageNumber, svtolk, teletextClock } from "../src/looks/svtolk";
@@ -80,5 +80,28 @@ describe("looks", () => {
     expect(iconFor("samiska-sami")).toBe(iconFor("finska-suomi"));
     expect(iconFor("something-new")).toBe(iconFor("another-new-one"));
     expect(iconFor("constructor")).toBe(iconFor("something-new"));
+  });
+});
+
+describe("home header and start-up screen", () => {
+  it("SVTolk shows the coloured logo and tagline; Classic a plain title", () => {
+    const brand = svtolk.brand();
+    expect([...brand.querySelectorAll("h1 span")].map((s) => s.textContent)).toEqual(["S", "V", "T", "olk"]);
+    expect(brand.textContent).toContain("SVT Play, tolkat. Sida 100.");
+    expect(classic.brand().textContent).toBe("SVT Play");
+  });
+
+  it("SVTolk's splash hunts for page 100 until it is removed", () => {
+    vi.useFakeTimers();
+    const splash = svtolk.splash();
+    document.body.append(splash);
+    const counter = splash.querySelector(".splash__counter")!;
+    vi.advanceTimersByTime(90 * 3);
+    expect(counter.textContent).toBe("P122");
+    splash.remove();
+    vi.advanceTimersByTime(90 * 3);
+    expect(counter.textContent).toBe("P122");
+    vi.useRealTimers();
+    expect(classic.splash().querySelector(".splash__spinner")).not.toBeNull();
   });
 });

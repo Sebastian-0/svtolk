@@ -23,7 +23,7 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
     ],
   };
   return new BrowseView(async () => [menu, ...itemRows(ctx, await ctx.api.start())], {
-    title: ctx.look.appName,
+    header: ctx.look.brand(),
     className: "view--home",
     page: { kind: "home", title: "Start" },
   });

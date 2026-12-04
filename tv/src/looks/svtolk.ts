@@ -58,10 +58,35 @@ function clock(): HTMLElement {
   return element;
 }
 
+function logo(className: string): HTMLElement {
+  return h(
+    "h1",
+    { class: className, attrs: { "aria-label": "SVTolk" } },
+    h("span", { class: "logo__s", text: "S" }),
+    h("span", { class: "logo__v", text: "V" }),
+    h("span", { class: "logo__t", text: "T" }),
+    h("span", { class: "logo__rest", text: "olk" }),
+  );
+}
+
+/** "Söker sida 100…" with a page counter that ticks like teletext hunting for a page. */
+function searchingLine(): HTMLElement {
+  const counter = h("span", { class: "splash__counter", text: "P101" });
+  let page = 101;
+  const timer = window.setInterval(() => {
+    if (!counter.isConnected) {
+      window.clearInterval(timer);
+      return;
+    }
+    page = page >= 899 ? 101 : page + 7;
+    counter.textContent = `P${page}`;
+  }, 90);
+  return h("p", { class: "splash__searching" }, "Söker sida 100… ", counter);
+}
+
 export const svtolk: Look = {
   id: "svtolk",
   name: "SVTolk (Text-TV)",
-  appName: "SVTolk",
   className: "look-svtolk",
   thumbnailModes: [
     { value: "teletext", label: "Text-TV" },
@@ -74,6 +99,9 @@ export const svtolk: Look = {
     return ctx.api.thumbnailUrl(src, mode);
   },
   categoryIcon: (categoryId) => iconDataUri(iconFor(categoryId)),
+  brand: () =>
+    h("div", { class: "brand" }, logo("brand__logo"), h("p", { class: "brand__tagline", text: "SVT Play, tolkat. Sida 100." })),
+  splash: () => h("div", { class: "splash" }, logo("splash__logo"), searchingLine()),
   pageBar(page) {
     return h(
       "div",

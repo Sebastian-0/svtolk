@@ -12,6 +12,7 @@ import { categoriesView, homeView, showView, type Screens } from "./views/screen
 import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
 
+const SPLASH_FADE_MS = 400;
 const DRM_MESSAGE = "Copy-protected (DRM): SVT only allows this in its own app.";
 
 function storage(): Storage | null {
@@ -90,7 +91,14 @@ export function start(root: HTMLElement): void {
   };
 
   if (settings.serverUrl) {
-    router.push(homeView(ctx, screens));
+    const home = homeView(ctx, screens);
+    const splash = look.splash();
+    root.append(splash);
+    router.push(home);
+    void home.firstLoad.then(() => {
+      splash.classList.add("is-leaving");
+      window.setTimeout(() => splash.remove(), SPLASH_FADE_MS);
+    });
     void loadLanguages();
   } else {
     router.push(

@@ -117,6 +117,17 @@ describe("screens", () => {
     expect(ctx.opened.map((i) => i.title)).toEqual(["Die Hard"]);
   });
 
+  it("settles firstLoad whether loading works or fails", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": new TypeError("down") });
+    const failing = new BrowseView(async () => (await api.start()).map((r) => ({ title: r.name, entries: [] })));
+    failing.onShow();
+    await expect(failing.firstLoad).resolves.toBeUndefined();
+
+    const working = new BrowseView(async () => []);
+    working.onShow();
+    await expect(working.firstLoad).resolves.toBeUndefined();
+  });
+
   it("shows an error and retries on OK", async () => {
     let fail = true;
     const { api } = fakeApi({ "/api/catalog/start": () => (fail ? new TypeError("x") : rows()) });

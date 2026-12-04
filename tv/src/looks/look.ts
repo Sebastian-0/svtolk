@@ -27,8 +27,6 @@ export interface LookContext {
 export interface Look {
   id: string;
   name: string;
-  /** The app's name on the home screen. */
-  appName: string;
   className: string;
   /** Thumbnail styles this look offers in Settings; empty means it only shows originals. */
   thumbnailModes: Choice<ThumbnailMode>[];
@@ -38,4 +36,8 @@ export interface Look {
   pageBar(page: Page): HTMLElement | null;
   /** The look's own picture for an SVT category, or null to use SVT's photo. */
   categoryIcon(categoryId: string): string | null;
+  /** The app's name as shown at the top of the home screen. */
+  brand(): HTMLElement;
+  /** Shown over everything while the home screen loads at start-up. */
+  splash(): HTMLElement;
 }

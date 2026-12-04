@@ -165,3 +165,12 @@ html, body {
 .dialog__key { display: none; }
 .dialog__footer { font-size: 0.95rem; color: var(--muted); }
 .dialog__detail { overflow-wrap: anywhere; }
+
+.splash {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4rem;
+  background: var(--bg); transition: opacity 400ms ease-out;
+}
+.splash.is-leaving { opacity: 0; }
+.splash__name { font-size: 4rem; font-weight: 700; }
+.splash__spinner { width: 3rem; height: 3rem; border-radius: 50%; border: 0.35rem solid rgba(255, 255, 255, 0.15); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

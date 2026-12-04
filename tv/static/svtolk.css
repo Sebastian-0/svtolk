@@ -115,3 +115,16 @@
 .look-svtolk .dialog__button--language .dialog__key { background: var(--tt-blue); }
 .look-svtolk .dialog__footer { font-size: 1.5rem; color: var(--tt-cyan); }
 .look-svtolk .dialog__detail { color: var(--muted); }
+
+.brand { margin-bottom: 1.5rem; }
+.brand__logo, .splash__logo { margin: 0; font-family: var(--tt-font); font-weight: 400; line-height: 0.85; }
+.brand__logo { font-size: 6rem; }
+.logo__s { color: var(--tt-yellow); }
+.logo__v { color: var(--tt-cyan); }
+.logo__t { color: var(--tt-magenta); }
+.logo__rest { color: #fff; }
+.brand__tagline { margin: 0.6rem 0 0; font-family: var(--tt-font); font-size: 2rem; color: var(--tt-green); }
+.look-svtolk .splash { background: #000; gap: 1.6rem; }
+.splash__logo { font-size: 14rem; }
+.splash__searching { margin: 0; font-family: var(--tt-font); font-size: 2.6rem; color: var(--tt-green); }
+.splash__counter { color: var(--tt-yellow); display: inline-block; min-width: 4ch; }
