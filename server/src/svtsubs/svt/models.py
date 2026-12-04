@@ -52,6 +52,8 @@ class Details(_Frozen):
     item: Item
     seasons: list[Season]
     """Empty for movies, episodes and clips."""
+    kicker: str = ""
+    """Type and year above the title, e.g. "Brittisk dramaserie · 2008"."""
 
 
 class SubtitleTrack(_Frozen):

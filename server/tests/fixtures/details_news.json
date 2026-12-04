@@ -1,0 +1,369 @@
+{
+ "data": {
+  "detailsPageByPath": {
+   "item": {
+    "__typename": "TvShow",
+    "svtId": "eoVPJNz",
+    "name": "Rapport",
+    "slug": "rapport",
+    "videoSvtId": "KXv3n5Z",
+    "shortDescription": "Senaste nytt – dagens mest aktuella nyheter från Sverige och världen",
+    "image": {
+     "id": "35812861",
+     "changed": 1686133144
+    },
+    "restrictions": {
+     "drmCopyProtection": false
+    },
+    "urls": {
+     "svtplay": "/rapport"
+    },
+    "longDescription": "Rapport är Sveriges största nyhetsprogram.",
+    "genres": [
+     {
+      "name": "Nyheter",
+      "type": "Main"
+     },
+     {
+      "name": "Riksnyheter",
+      "type": "Editorial"
+     },
+     {
+      "name": "Teckenspråk",
+      "type": "Editorial"
+     },
+     {
+      "name": "Tydligare tal",
+      "type": "Editorial"
+     },
+     {
+      "name": "Uppläst undertext",
+      "type": "Editorial"
+     }
+    ],
+    "seasons": [
+     {
+      "name": "Huvudsändningar -  25 min",
+      "number": 5,
+      "episodes": [
+       {
+        "__typename": "Episode",
+        "svtId": "KAMa4xx",
+        "name": "Sön 10 jan 2027",
+        "slug": "son-10-jan-2027",
+        "videoSvtId": "KVw6oxb",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KAMa4xx/rapport/son-10-jan-2027"
+        },
+        "duration": 1500,
+        "productionYear": 2026,
+        "number": 321,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "8p5ak2p",
+        "name": "Lör 9 jan 2027",
+        "slug": "lor-9-jan-2027",
+        "videoSvtId": "KDvabxA",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/8p5ak2p/rapport/lor-9-jan-2027"
+        },
+        "duration": 900,
+        "productionYear": 2026,
+        "number": 54,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "eQr6Vxg",
+        "name": "Fre 8 jan 2027",
+        "slug": "fre-8-jan-2027",
+        "videoSvtId": "KPBAGxb",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/eQr6Vxg/rapport/fre-8-jan-2027"
+        },
+        "duration": 1500,
+        "productionYear": 2026,
+        "number": 320,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       }
+      ]
+     },
+     {
+      "name": "Sändningar - 15 min",
+      "number": 4,
+      "episodes": [
+       {
+        "__typename": "Episode",
+        "svtId": "85dV1bB",
+        "name": "Sön 10 jan 2027",
+        "slug": "son-10-jan-2027",
+        "videoSvtId": "8rQB54k",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/85dV1bB/rapport/son-10-jan-2027"
+        },
+        "duration": 900,
+        "productionYear": 2026,
+        "number": 58,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "KAMapqn",
+        "name": "Sön 10 jan 2027",
+        "slug": "son-10-jan-2027",
+        "videoSvtId": "KVw6r5X",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/KAMapqn/rapport/son-10-jan-2027"
+        },
+        "duration": 600,
+        "productionYear": 2026,
+        "number": 54,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "jQr6VLg",
+        "name": "Lör 9 jan 2027",
+        "slug": "lor-9-jan-2027",
+        "videoSvtId": "8PBAGqb",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/jQr6VLg/rapport/lor-9-jan-2027"
+        },
+        "duration": 900,
+        "productionYear": 2026,
+        "number": 54,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       }
+      ]
+     },
+     {
+      "name": "Nyhetsuppdateringar",
+      "number": 3,
+      "episodes": [
+       {
+        "__typename": "Episode",
+        "svtId": "e7dxaEA",
+        "name": "Sön 10 jan 2027",
+        "slug": "son-10-jan-2027",
+        "videoSvtId": "eXv7JXQ",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/e7dxaEA/rapport/son-10-jan-2027"
+        },
+        "duration": 300,
+        "productionYear": 2026,
+        "number": 375,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "Ky2a7dQ",
+        "name": "Lör 9 jan 2027",
+        "slug": "lor-9-jan-2027",
+        "videoSvtId": "KZx71bW",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/Ky2a7dQ/rapport/lor-9-jan-2027"
+        },
+        "duration": 300,
+        "productionYear": 2026,
+        "number": 374,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       },
+       {
+        "__typename": "Episode",
+        "svtId": "8p5aqxx",
+        "name": "Fre 8 jan 2027",
+        "slug": "fre-8-jan-2027",
+        "videoSvtId": "KDvaPRx",
+        "shortDescription": "",
+        "image": {
+         "id": "35812861",
+         "changed": 1686133144
+        },
+        "restrictions": {
+         "drmCopyProtection": false
+        },
+        "urls": {
+         "svtplay": "/video/8p5aqxx/rapport/fre-8-jan-2027"
+        },
+        "duration": 300,
+        "productionYear": 2026,
+        "number": 373,
+        "positionInSeason": "",
+        "parent": {
+         "name": "Rapport"
+        }
+       }
+      ]
+     }
+    ],
+    "episodes": [
+     {
+      "__typename": "Episode",
+      "svtId": "KAMa4xx",
+      "name": "Sön 10 jan 2027",
+      "slug": "son-10-jan-2027",
+      "videoSvtId": "KVw6oxb",
+      "shortDescription": "",
+      "image": {
+       "id": "35812861",
+       "changed": 1686133144
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/KAMa4xx/rapport/son-10-jan-2027"
+      },
+      "duration": 1500,
+      "productionYear": 2026,
+      "number": 321,
+      "positionInSeason": "",
+      "parent": {
+       "name": "Rapport"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "8p5ak2p",
+      "name": "Lör 9 jan 2027",
+      "slug": "lor-9-jan-2027",
+      "videoSvtId": "KDvabxA",
+      "shortDescription": "",
+      "image": {
+       "id": "35812861",
+       "changed": 1686133144
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/8p5ak2p/rapport/lor-9-jan-2027"
+      },
+      "duration": 900,
+      "productionYear": 2026,
+      "number": 54,
+      "positionInSeason": "",
+      "parent": {
+       "name": "Rapport"
+      }
+     },
+     {
+      "__typename": "Episode",
+      "svtId": "eQr6Vxg",
+      "name": "Fre 8 jan 2027",
+      "slug": "fre-8-jan-2027",
+      "videoSvtId": "KPBAGxb",
+      "shortDescription": "",
+      "image": {
+       "id": "35812861",
+       "changed": 1686133144
+      },
+      "restrictions": {
+       "drmCopyProtection": false
+      },
+      "urls": {
+       "svtplay": "/video/eQr6Vxg/rapport/fre-8-jan-2027"
+      },
+      "duration": 1500,
+      "productionYear": 2026,
+      "number": 320,
+      "positionInSeason": "",
+      "parent": {
+       "name": "Rapport"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

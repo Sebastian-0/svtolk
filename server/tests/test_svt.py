@@ -183,3 +183,40 @@ async def test_client_maps_garbage_to_svt_error(client: SvtClient) -> None:
     respx.get("https://api.svt.se/video/x").respond(json={"no": "id"})
     with pytest.raises(SvtError):
         await client.video("x")
+
+
+def test_details_kicker_has_type_and_year() -> None:
+    series = parse.parse_details(load_json("details_series.json")["data"])
+    movie = parse.parse_details(load_json("details_movie.json")["data"])
+    news = parse.parse_details(load_json("details_news.json")["data"])
+
+    assert series is not None and series.kicker == "Brittisk dramaserie · 2008"
+    assert movie is not None and movie.kicker == "Brittisk långfilm från 1957"
+    assert news is not None and news.kicker.startswith("Nyheter")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        (
+            {
+                "shortDescription": "Svensk serie",
+                "episodes": [{"productionYear": 2019}, {"productionYear": 2023}],
+            },
+            "Svensk serie · 2019–2023",
+        ),
+        (
+            {
+                "shortDescription": "x" * 60,
+                "genres": [
+                    {"name": "Drama", "type": "Editorial"},
+                    {"name": "Serier", "type": "Main"},
+                ],
+            },
+            "Serier",
+        ),
+        ({}, ""),
+    ],
+)
+def test_kicker_rules(raw: dict[str, object], expected: str) -> None:
+    assert parse.kicker(raw) == expected

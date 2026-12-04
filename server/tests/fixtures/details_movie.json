@@ -19,7 +19,62 @@
      "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
     },
     "duration": 9288,
+    "productionYear": 1957,
     "longDescription": "Under andra världskriget får en grupp brittiska krigsfångar i uppdrag av japanerna att bygga en järnvägsbro över floden Kwai. Samtidigt kämpar sig en brittisk kommandostyrka genom djungeln för att spränga den strategiskt viktiga bron. Filmen blev sjufaldigt Oscarsbelönad. Regi: David Lean. I rollerna: Alec Guinness, William Holden, Jack Hawkins, Sessue Hayakawa, James Donald, m.fl. (The Bridge on the River Kwai)",
+    "genres": [
+     {
+      "name": "Drama",
+      "type": "Editorial"
+     },
+     {
+      "name": "Andra världskriget",
+      "type": "Editorial"
+     },
+     {
+      "name": "Filmer",
+      "type": "Main"
+     },
+     {
+      "name": "Filmklassiker",
+      "type": "Editorial"
+     },
+     {
+      "name": "Oscarsvinnare",
+      "type": "Editorial"
+     },
+     {
+      "name": "1950-tal",
+      "type": "Editorial"
+     },
+     {
+      "name": "Starka draman",
+      "type": "Editorial"
+     },
+     {
+      "name": "Spännande",
+      "type": "Editorial"
+     },
+     {
+      "name": "Europeiska filmer",
+      "type": "Editorial"
+     },
+     {
+      "name": "Spännande filmer",
+      "type": "Editorial"
+     },
+     {
+      "name": "Tydligare tal",
+      "type": "Editorial"
+     },
+     {
+      "name": "Uppläst undertext",
+      "type": "Editorial"
+     },
+     {
+      "name": "5.1",
+      "type": "Editorial"
+     }
+    ],
     "seasons": [
      {
       "name": "Avsnitt",
@@ -43,6 +98,7 @@
          "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
         },
         "duration": 9288,
+        "productionYear": 1957,
         "number": 1,
         "positionInSeason": "",
         "parent": {
@@ -70,7 +126,8 @@
       "urls": {
        "svtplay": "/video/8qbz1Ax/bron-over-floden-kwai"
       },
-      "duration": 9288
+      "duration": 9288,
+      "productionYear": 1957
      }
     ]
    }
