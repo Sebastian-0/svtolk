@@ -15,7 +15,14 @@ export type AttachStream = (
 /** Plays SVT's HLS streams with hls.js, or natively where the browser can. */
 export const attachStream: AttachStream = (video, url, onFatal) => {
   if (Hls.isSupported()) {
-    const hls = new Hls({ enableWorker: true, capLevelToPlayerSize: false });
+    const hls = new Hls({
+      enableWorker: true,
+      capLevelToPlayerSize: false,
+      // SVT's streams carry their own Swedish subtitle track; we draw ours instead.
+      enableWebVTT: false,
+      enableIMSC1: false,
+      enableCEA708Captions: false,
+    });
     let networkRetries = 0;
     hls.on(Hls.Events.FRAG_LOADED, () => (networkRetries = 0));
     hls.on(Hls.Events.ERROR, (_event, data) => {
@@ -37,6 +44,7 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
   video.src = url;
   const onError = () => onFatal("Playback failed");
   video.addEventListener("error", onError);
+  hideNativeSubtitles(video);
   return {
     destroy: () => {
       video.removeEventListener("error", onError);
@@ -45,3 +53,12 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
     },
   };
 };
+
+/** Native HLS players show the stream's own subtitle tracks unless told not to. */
+function hideNativeSubtitles(video: HTMLVideoElement): void {
+  const hide = () => {
+    for (let i = 0; i < video.textTracks.length; i++) video.textTracks[i].mode = "disabled";
+  };
+  video.textTracks.addEventListener("addtrack", hide);
+  hide();
+}
