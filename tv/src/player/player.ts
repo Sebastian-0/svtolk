@@ -3,32 +3,20 @@ import type { Item, Language, SubtitleStatus } from "../api/types";
 import type { Action } from "../input/keys";
 import type { Page } from "../looks/look";
 import { CueTrack } from "../subtitles/track";
-import { SubtitleLoader } from "../subtitles/loader";
+import { SubtitleLoader, type Timers } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
 import type { View } from "../ui/router";
 import type { AttachStream, StreamHandle } from "./stream";
 import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
+import { autoRetryable, type DialogChoice, type FailureKind, SubtitleErrorDialog } from "./errorDialog";
+import { TranslationProgress } from "./progress";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
 const OSD_MS = 4000;
 const TICK_MS = 200;
-
-export function subtitleNotice(status: SubtitleStatus | null, languageName: string): string {
-  if (!status) return `Preparing ${languageName} subtitles…`;
-  switch (status.state) {
-    case "translating": {
-      const percent = status.total ? Math.floor((100 * status.translated) / status.total) : 0;
-      return `Translating subtitles… ${percent}%`;
-    }
-    case "unavailable":
-      return "SVT has no subtitles for this video";
-    case "failed":
-      return `Subtitles failed: ${status.error ?? "unknown error"}`;
-    default:
-      return "";
-  }
-}
+const AUTO_RETRY_AFTER_S = 15;
+const MAX_AUTO_RETRIES = 2;
 
 /** Streams a video from SVT with translated subtitles drawn on top. */
 export class PlayerView implements View {
@@ -49,6 +37,10 @@ export class PlayerView implements View {
   private language: string;
   private hasSubtitles = false;
   private readonly menu: SubtitleMenu;
+  private readonly progress = new TranslationProgress();
+  private readonly dialog: SubtitleErrorDialog;
+  private retries = 0;
+  private resumeAfterDialog = false;
   private status: SubtitleStatus | null = null;
   private failed = false;
   private destroyed = false;
@@ -59,11 +51,13 @@ export class PlayerView implements View {
     private readonly item: Item,
     private readonly attach: AttachStream,
     private readonly languages: () => Language[],
+    dialogTimers?: Timers,
   ) {
     this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
     this.language = ctx.settings().language;
     this.menu = new SubtitleMenu((code) => this.choose(code));
+    this.dialog = new SubtitleErrorDialog((choice) => this.onDialogChoice(choice), dialogTimers);
     this.video = h("video", { class: "player__video" });
     this.video.autoplay = true;
     this.subtitleBox = h("div", { class: "player__subtitles" });
@@ -85,7 +79,9 @@ export class PlayerView implements View {
       this.osd,
       this.subtitleBox,
       this.notice,
+      this.progress.element,
       this.menu.element,
+      this.dialog.element,
     );
   }
 
@@ -108,6 +104,7 @@ export class PlayerView implements View {
     this.destroyed = true;
     window.clearTimeout(this.osdTimer);
     window.clearTimeout(this.noticeTimer);
+    this.dialog.close();
     this.loader?.stop();
     this.stream?.destroy();
   }
@@ -127,6 +124,7 @@ export class PlayerView implements View {
     if (!playback.stream_url) return this.fail("SVT has no stream for this video right now.");
     if (this.destroyed) return;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
+    this.setNotice("");
     this.showOsd();
     this.hasSubtitles = playback.has_subtitles;
     if (!this.hasSubtitles) {
@@ -155,9 +153,9 @@ export class PlayerView implements View {
       videoId,
       code,
       (status) => this.onSubtitles(status),
-      (message) => this.setNotice(`Subtitles unavailable: ${message}`, 8000),
+      (message) => this.showFailure("connection", message),
     );
-    this.setNotice(subtitleNotice(null, this.languageName(code)));
+    this.progress.update(null, this.languageName(code));
     await this.loader.start();
   }
 
@@ -167,6 +165,7 @@ export class PlayerView implements View {
       return;
     }
     this.subtitlesOn = true;
+    this.retries = 0;
     this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: true, language: code });
     const stuck = this.status?.state === "failed" || this.status?.state === "unavailable";
     if (code !== this.language || this.loader === null || stuck) void this.load(code);
@@ -180,6 +179,7 @@ export class PlayerView implements View {
     if (!on) {
       this.loader?.stop();
       this.loader = null;
+      this.progress.hide();
     }
     if (on && this.loader === null && this.hasSubtitles) void this.load(this.language);
     this.render();
@@ -189,13 +189,52 @@ export class PlayerView implements View {
     if (this.failed) return;
     this.status = status;
     this.track.set(status.cues);
-    const notice = subtitleNotice(status, this.languageName(this.language));
-    this.setNotice(notice, status.state === "translating" ? undefined : 8000);
+    this.progress.update(status, this.languageName(this.language));
+    if (status.state === "done") this.retries = 0;
+    if (status.state === "unavailable") this.setNotice("SVT has no subtitles for this video", 8000);
+    if (status.state === "failed") this.showFailure(status.error_kind ?? "internal", status.error ?? "unknown error");
     this.render();
+  }
+
+  private showFailure(kind: FailureKind, detail: string): void {
+    if (this.failed || this.destroyed || !this.subtitlesOn) return;
+    const cues = this.status?.cues ?? [];
+    const canRetry = autoRetryable(kind) && this.retries < MAX_AUTO_RETRIES;
+    this.progress.hide();
+    this.menu.close();
+    if (!this.dialog.isOpen) this.resumeAfterDialog = !this.video.paused;
+    this.video.pause();
+    this.dialog.open({
+      kind,
+      detail,
+      languageName: this.languageName(this.language),
+      readyUntilMs: cues.length ? cues[cues.length - 1].end_ms : 0,
+      retryInS: canRetry ? AUTO_RETRY_AFTER_S : null,
+      offerSwedish: this.language !== ORIGINAL,
+    });
+  }
+
+  private onDialogChoice(choice: DialogChoice): void {
+    if (choice === "retry") {
+      this.retries += 1;
+      void this.load(this.language);
+    } else if (choice === "swedish") {
+      this.choose(ORIGINAL);
+    } else if (choice === "language") {
+      this.menu.open(subtitleChoices(this.languages(), this.language), this.language);
+    }
+    if (this.resumeAfterDialog) void this.video.play();
+    this.resumeAfterDialog = false;
+  }
+
+  get dialogOpen(): boolean {
+    return this.dialog.isOpen;
   }
 
   private fail(message: string): void {
     this.failed = true;
+    this.progress.hide();
+    this.dialog.close();
     this.loader?.stop();
     this.stream?.destroy();
     this.stream = null;
@@ -234,6 +273,7 @@ export class PlayerView implements View {
   }
 
   onAction(action: Action): boolean {
+    if (this.dialog.isOpen) return this.dialog.onAction(action);
     if (this.menu.isOpen && this.menu.onAction(action)) return true;
     if (action === "back") return false;
     if (this.failed) return true;

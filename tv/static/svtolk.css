@@ -88,3 +88,24 @@
 .look-svtolk .menu__item.is-focused { background: var(--tt-yellow); color: #000; border-color: transparent; }
 
 .look-svtolk .toast { border-radius: 0; font-family: var(--tt-font); font-size: 1.8rem; background: #000; border: 0.2rem solid var(--tt-cyan); }
+
+/* Translation progress as a Text-TV status line */
+.look-svtolk .player__progress { top: 3.6rem; border-radius: 0; background: #000; font-family: var(--tt-font); font-size: 1.7rem; color: var(--tt-cyan); padding: 0.3rem 1rem; }
+.look-svtolk .progress__bar { width: 10rem; height: 1rem; border-radius: 0; background: repeating-linear-gradient(90deg, #333 0 0.9rem, transparent 0.9rem 1rem); }
+.look-svtolk .progress__bar i { background: repeating-linear-gradient(90deg, var(--tt-yellow) 0 0.9rem, transparent 0.9rem 1rem); transition: none; }
+.look-svtolk .progress__percent { color: var(--tt-yellow); }
+
+/* Error dialog as a Text-TV page: red header line, yellow headline, colour-key buttons */
+.look-svtolk .player__dialog { border-radius: 0; background: #000; border: 0.2rem solid #fff; box-shadow: none; font-family: var(--tt-font); }
+.look-svtolk .dialog__head { background: var(--tt-red); color: #fff; font-size: 2rem; padding: 0.4rem 1.4rem; text-transform: uppercase; }
+.look-svtolk .dialog__heading::before { content: "P888 "; }
+.look-svtolk .dialog__title { font-weight: 400; font-size: 2.3rem; color: var(--tt-yellow); }
+.look-svtolk .dialog__body p { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; font-size: 1.15rem; }
+.look-svtolk .dialog__button { border-radius: 0; background: #111; font-size: 1.8rem; display: flex; align-items: center; gap: 0.7rem; }
+.look-svtolk .dialog__button.is-focused { border-color: #fff; background: #111; }
+.look-svtolk .dialog__key { display: inline-block; width: 1rem; height: 1rem; }
+.look-svtolk .dialog__button--retry .dialog__key { background: var(--tt-red); }
+.look-svtolk .dialog__button--swedish .dialog__key { background: var(--tt-green); }
+.look-svtolk .dialog__button--language .dialog__key { background: var(--tt-blue); }
+.look-svtolk .dialog__footer { font-size: 1.5rem; color: var(--tt-cyan); }
+.look-svtolk .dialog__detail { color: var(--muted); }

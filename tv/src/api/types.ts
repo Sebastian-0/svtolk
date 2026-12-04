@@ -63,6 +63,9 @@ export interface Playback {
 
 export type SubtitleState = "idle" | "translating" | "done" | "failed" | "unavailable";
 
+/** Why a translation failed: config (key or model), service, source (SVT) or internal. */
+export type ErrorKind = "config" | "service" | "source" | "internal";
+
 export interface Cue {
   start_ms: number;
   end_ms: number;
@@ -76,5 +79,6 @@ export interface SubtitleStatus {
   total: number;
   translated: number;
   error: string | null;
+  error_kind?: ErrorKind | null;
   cues: Cue[];
 }
