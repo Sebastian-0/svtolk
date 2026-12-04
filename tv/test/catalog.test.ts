@@ -232,3 +232,19 @@ describe("InfoPanel chips", () => {
     expect(chips(panel)).toEqual(["Series · 1 episode"]);
   });
 });
+
+describe("BrowseView on a failed load", () => {
+  it("retries when the message is tapped", async () => {
+    let attempts = 0;
+    const view = new BrowseView(async () => {
+      attempts += 1;
+      if (attempts === 1) throw new Error("offline");
+      return [];
+    });
+    view.onShow();
+    await flush();
+    view.element.querySelector<HTMLElement>(".status")!.click();
+    await flush();
+    expect(attempts).toBe(2);
+  });
+});

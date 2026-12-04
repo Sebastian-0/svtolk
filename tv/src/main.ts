@@ -2,6 +2,7 @@ import { ApiClient } from "./api/client";
 import type { Item, Language } from "./api/types";
 import type { AppContext } from "./app";
 import { actionFor, isTypingTarget, registerTvKeys } from "./input/keys";
+import { backButton, bindBackGesture, detectTouch } from "./input/touch";
 import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
@@ -68,10 +69,13 @@ export function start(root: HTMLElement): void {
   root.replaceChildren(views, toastElement);
   let toastTimer: number | undefined;
 
-  const router = new Router(views, exitApp, (view) => {
+  const touch = detectTouch();
+  const router: Router = new Router(views, exitApp, (view) => {
     const bar = view.page ? look.pageBar(view.page) : null;
     if (bar) view.element.prepend(bar);
+    if (touch && router.depth > 1) view.element.append(backButton(router));
   });
+  if (touch) bindBackGesture(router, () => root.querySelector(".splash") !== null);
   const ctx: AppContext = {
     api: new ApiClient(settings.serverUrl),
     router,

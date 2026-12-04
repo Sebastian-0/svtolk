@@ -39,6 +39,7 @@ export class MessageDialog {
       h("div", { class: "dialog__main" }, this.button, h("span", { class: "dialog__footer" }, this.countdown)),
     );
     this.element.hidden = true;
+    this.button.addEventListener("click", () => this.onAction("enter"));
   }
 
   get isOpen(): boolean {
