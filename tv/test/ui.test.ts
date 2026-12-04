@@ -125,6 +125,17 @@ describe("RowsBrowser", () => {
     expect(selected).toEqual([[0, 1]]);
   });
 
+  it("opens cards with nothing to describe on the first tap", () => {
+    const selected: [number, number][] = [];
+    const browser = new RowsBrowser((r, c) => selected.push([r, c]), null, { opensOnFirstTap: (_r, c) => c === 1 });
+    browser.setRows([{ cards: [{ title: "described" }, { title: "menu" }] }]);
+    const cards = browser.element.querySelectorAll<HTMLElement>(".card");
+
+    cards[0].click();
+    cards[1].click();
+    expect(selected).toEqual([[0, 1]]);
+  });
+
   it("opens on a single tap only after a tap focused the card", () => {
     const selected: [number, number][] = [];
     const browser = new RowsBrowser((r, c) => selected.push([r, c]));

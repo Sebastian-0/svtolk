@@ -24,6 +24,8 @@ export interface RowsOptions {
   svtText?: SvtText;
   /** Told whenever focus lands on a card. */
   onFocus?: (row: number, col: number) => void;
+  /** Cards with nothing to show before opening (menu buttons, categories) open on the first tap. */
+  opensOnFirstTap?: (row: number, col: number) => boolean;
 }
 
 interface RenderedRow {
@@ -63,7 +65,8 @@ export class RowsBrowser {
     const row = indexOfTapped(this.rows.map((r) => r.element), target);
     const col = row < 0 ? -1 : indexOfTapped(this.rows[row].cards, target);
     if (col < 0) return;
-    if (this.tapped?.row === row && this.tapped.col === col) {
+    const again = this.tapped?.row === row && this.tapped.col === col;
+    if (again || this.options.opensOnFirstTap?.(row, col)) {
       this.onSelect(row, col);
       return;
     }

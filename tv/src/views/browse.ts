@@ -79,6 +79,7 @@ export class BrowseView implements View {
       grid: options.grid,
       svtText: catalog ? (element, text) => catalog.bind(element, text) : undefined,
       onFocus: catalog ? (row, col) => this.describe(catalog, row, col) : undefined,
+      opensOnFirstTap: (row, col) => !this.rows[row]?.entries[col]?.item,
     });
     this.element = h(
       "div",
