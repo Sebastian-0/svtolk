@@ -8,8 +8,8 @@ Copy-protected (DRM) titles are greyed out with a red **DRM** badge and can't be
 
 Settings → Look switches the whole app's style:
 
+- **SVTolk (Text-TV)**, the default: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be **Text-TV** mosaics, **Pixel** (chunky but recognisable) or **Original**. The Pi makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
 - **Classic**: a plain streaming-app look.
-- **SVTolk (Text-TV)**: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be **Text-TV** mosaics, **Pixel** (chunky but recognisable) or **Original**. The Pi makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
 
 ## When translation fails
 

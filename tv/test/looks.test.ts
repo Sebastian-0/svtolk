@@ -9,9 +9,9 @@ import { context, fakeApi } from "./helpers";
 const SRC = "https://www.svtstatic.se/image/custom/400/1/2";
 
 describe("looks", () => {
-  it("falls back to Classic for unknown ids", () => {
-    expect(lookById("svtolk")).toBe(svtolk);
-    expect(lookById("gone")).toBe(classic);
+  it("falls back to SVTolk for unknown ids", () => {
+    expect(lookById("classic")).toBe(classic);
+    expect(lookById("gone")).toBe(svtolk);
   });
 
   it("scopes the stylesheet and marks blocky thumbnails", () => {

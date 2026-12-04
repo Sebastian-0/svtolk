@@ -34,7 +34,7 @@ export function start(root: HTMLElement): void {
     serverUrl: defaultServerUrl(window.location),
     language: "en",
     subtitlesOn: true,
-    look: "classic",
+    look: "svtolk",
     thumbnails: "teletext",
   });
   let settings: Settings = store.load();

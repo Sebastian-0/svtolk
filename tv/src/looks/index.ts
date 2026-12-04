@@ -5,7 +5,7 @@ import { svtolk } from "./svtolk";
 export const LOOKS: Look[] = [classic, svtolk];
 
 export function lookById(id: string): Look {
-  return LOOKS.find((look) => look.id === id) ?? classic;
+  return LOOKS.find((look) => look.id === id) ?? svtolk;
 }
 
 /** Sets the look's stylesheet scope, plus `thumbs-blocky` when its pictures are mosaics. */
