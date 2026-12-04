@@ -1,6 +1,11 @@
 from pathlib import Path
 
-from svtsubs.catalog_text import RETRY_AFTER_S, CatalogTextService
+from svtsubs.catalog_text import (
+    BATCH_CHARS,
+    FIRST_BATCH_CHARS,
+    RETRY_AFTER_S,
+    CatalogTextService,
+)
 from svtsubs.languages import get_language
 from svtsubs.translation.base import TranslationConfigError
 from tests.fakes import FakeTranslator
@@ -106,3 +111,29 @@ async def test_keeps_translating_when_the_cache_cannot_be_written(
         "Serier": "[zh-Hans] SERIER",
         "Filmer": "[zh-Hans] FILMER",
     }
+
+
+async def test_batches_start_small_and_are_capped_by_length(tmp_path: Path) -> None:
+    translator = FakeTranslator()
+    service = CatalogTextService(translator, tmp_path, concurrency=1)
+    texts = [f"{i:03} " + "x" * 96 for i in range(30)]
+
+    service.lookup(texts, ZH)
+    await service.wait_idle()
+
+    sizes = [sum(map(len, call[0])) for call in translator.calls]
+    assert sizes[0] <= FIRST_BATCH_CHARS
+    assert all(size <= BATCH_CHARS for size in sizes)
+    assert [t for call in translator.calls for t in call[0]] == texts
+
+
+async def test_a_newly_opened_screen_goes_ahead_of_older_ones(tmp_path: Path) -> None:
+    translator = FakeTranslator(delay=0.01)
+    service = CatalogTextService(translator, tmp_path, batch_size=1, concurrency=1)
+
+    service.lookup(["Start 1", "Start 2", "Start 3"], ZH)
+    service.lookup(["Show 1"], ZH)
+    await service.wait_idle()
+
+    order = [call[0][0] for call in translator.calls]
+    assert order.index("Show 1") < order.index("Start 2")

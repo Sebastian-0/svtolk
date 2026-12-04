@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { itemCard, renderCard } from "../src/ui/card";
+import { itemCard, renderCard, blurb } from "../src/ui/card";
 import { RowsBrowser } from "../src/ui/rows";
 import { Router, type View } from "../src/ui/router";
 import { BrowseView } from "../src/views/browse";
@@ -74,6 +74,14 @@ describe("cards", () => {
   it("treats an air time that has passed as a normal item", () => {
     const card = renderCard(itemCard(item({ available_from: new Date(Date.now() - 60_000).toISOString() })));
     expect(card.classList.contains("card--blocked")).toBe(false);
+  });
+
+  it("keeps a card's description to its opening, which is all a card shows", () => {
+    const long =
+      "Kristdemokraternas partiledare Ebba Busch blir utrikesminister i Ulf Kristerssons nya regering. Det uppger en källa till TT, som också berättar mer.\n\n– Hon kommer att höras mer.";
+    expect(blurb(long)).toBe("Kristdemokraternas partiledare Ebba Busch blir utrikesminister i Ulf Kristerssons nya regering.");
+    expect(blurb("Följ det svenska längdlandslaget\nbakom kulisserna")).toBe("Följ det svenska längdlandslaget");
+    expect(blurb("ord ".repeat(60))).toMatch(/^(ord ){30,}?ord…$/);
   });
 
   it("shows subtitle and duration for normal items", () => {

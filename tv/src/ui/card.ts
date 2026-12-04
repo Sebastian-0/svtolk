@@ -31,13 +31,25 @@ export function airsAt(item: Item, now: Date = new Date()): Date | null {
   return when && when.getTime() > now.getTime() ? when : null;
 }
 
+const BLURB_MAX = 140;
+
+/** The start of a description, short enough for a card's one line and cheap to translate. */
+export function blurb(text: string): string {
+  const first = text.trim().split(/\n/)[0].trim();
+  if (first.length <= BLURB_MAX) return first;
+  const cut = first.slice(0, BLURB_MAX);
+  const sentence = cut.search(/[.!?](?=\s)[^.!?]*$/);
+  if (sentence > 40) return cut.slice(0, sentence + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).trimEnd()}…`;
+}
+
 export function itemCard(item: Item, imageUrl: string | null = item.image_url): CardModel {
   const airs = airsAt(item);
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const parts = [lead, formatDuration(item.duration_s)].filter(Boolean);
   return {
     title: item.title,
-    svtSubtitle: airs ? undefined : item.subtitle || undefined,
+    svtSubtitle: airs ? undefined : blurb(item.subtitle) || undefined,
     subtitle: parts.join(" · "),
     imageUrl,
     blockedReason: item.drm ? DRM_LABEL : airs ? t("upcoming") : undefined,

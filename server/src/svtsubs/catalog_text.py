@@ -22,6 +22,9 @@ log = logging.getLogger(__name__)
 MAX_TEXTS = 1000
 MAX_TEXT_LENGTH = 2000
 RETRY_AFTER_S = 300.0
+BATCH_CHARS = 1500
+# Kept small so the top of a newly opened screen comes back within seconds.
+FIRST_BATCH_CHARS = 400
 
 Clock = Callable[[], float]
 
@@ -38,6 +41,7 @@ class CatalogTranslations:
 class _LanguageState:
     done: dict[str, str]
     queued: list[str] = field(default_factory=list)
+    small_next: bool = False
     in_flight: set[str] = field(default_factory=set)
     failed_at: dict[str, float] = field(default_factory=dict)
     worker: asyncio.Task[None] | None = None
@@ -51,7 +55,7 @@ class CatalogTextService:
         translator: Translator,
         cache_dir: Path,
         batch_size: int = 60,
-        concurrency: int = 2,
+        concurrency: int = 3,
         clock: Clock = time.monotonic,
     ) -> None:
         self._translator = translator
@@ -62,7 +66,8 @@ class CatalogTextService:
         self._languages: dict[str, _LanguageState] = {}
 
     def lookup(self, texts: list[str], target: Language) -> CatalogTranslations:
-        """Returns the ready translations and queues the others, in the given order."""
+        """Returns the ready translations and queues the others, in the given order
+        and ahead of texts queued earlier, so the screen just opened comes first."""
         state = self._state(target)
         if (
             state.config_error
@@ -73,6 +78,7 @@ class CatalogTextService:
         ready = {t: state.done[t] for t in wanted if t in state.done}
         now = self._clock()
         pending = 0
+        new: list[str] = []
         for text in wanted:
             if text in ready or len(text) > MAX_TEXT_LENGTH:
                 continue
@@ -81,7 +87,10 @@ class CatalogTextService:
                 continue
             pending += 1
             if text not in state.in_flight and text not in state.queued:
-                state.queued.append(text)
+                new.append(text)
+        if new:
+            state.queued[0:0] = new
+            state.small_next = True
         if state.queued and (state.worker is None or state.worker.done()):
             state.worker = asyncio.create_task(self._work(state, target))
         return CatalogTranslations(ready, pending, state.config_error)
@@ -98,8 +107,7 @@ class CatalogTextService:
         running: set[asyncio.Task[None]] = set()
         while state.queued or running:
             while state.queued and len(running) < self._concurrency:
-                batch = state.queued[: self._batch_size]
-                del state.queued[: self._batch_size]
+                batch = self._take(state)
                 state.in_flight.update(batch)
                 running.add(asyncio.create_task(self._translate(state, target, batch)))
             finished, running = await asyncio.wait(
@@ -107,6 +115,20 @@ class CatalogTextService:
             )
             for task in finished:
                 task.result()
+
+    def _take(self, state: _LanguageState) -> list[str]:
+        """The next batch: up to batch_size texts, cut short by total length."""
+        limit = FIRST_BATCH_CHARS if state.small_next else BATCH_CHARS
+        state.small_next = False
+        count, chars = 0, 0
+        for text in state.queued[: self._batch_size]:
+            if count and chars + len(text) > limit:
+                break
+            count += 1
+            chars += len(text)
+        batch = state.queued[:count]
+        del state.queued[:count]
+        return batch
 
     async def _translate(
         self, state: _LanguageState, target: Language, batch: list[str]
