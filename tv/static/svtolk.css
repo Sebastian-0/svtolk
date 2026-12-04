@@ -35,7 +35,8 @@
 .pagebar__app { color: var(--tt-cyan); }
 .pagebar__title { overflow: hidden; text-overflow: ellipsis; }
 .pagebar__clock { margin-left: auto; }
-.view--player .pagebar { background: linear-gradient(rgba(0, 0, 0, 0.85), transparent); }
+.view--player .pagebar { background: linear-gradient(rgba(0, 0, 0, 0.85), transparent); transition: opacity 200ms; }
+.view--player:not(.is-osd) .pagebar { opacity: 0; }
 
 .look-svtolk .page-title { font-family: var(--tt-font); font-weight: 400; font-size: 4rem; line-height: 0.9; color: var(--tt-yellow); }
 .look-svtolk .status { font-family: var(--tt-font); font-size: 1.8rem; color: var(--tt-green); }
@@ -87,7 +88,7 @@
 .look-svtolk .osd__key--green { background: var(--tt-green); }
 .look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
 .look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
-.look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }
+.look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; border-radius: 0; background: #000; color: var(--tt-yellow); font-family: var(--tt-font); font-size: 2rem; }
 .look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
 .look-svtolk .menu__title { font-weight: 400; font-size: 2.2rem; color: var(--tt-cyan); }
@@ -143,7 +144,7 @@
 .look-svtolk .info__chip--series { background: var(--tt-green); color: #000; }
 .look-svtolk .info__chip--translating { background: none; color: var(--tt-yellow); animation: teletext-flash 1s steps(1) infinite; }
 @keyframes teletext-flash { 50% { visibility: hidden; } }
-.look-svtolk .info__synopsis { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }
+.look-svtolk .info__synopsis { font-family: var(--tt-font); font-size: 1.6rem; line-height: 1.2; }
 .look-svtolk .details__translation { font-family: var(--tt-font); font-size: 2.2rem; color: var(--tt-cyan); }
 .look-svtolk.touch .touch-back { border-radius: 0; background: var(--tt-yellow); color: #000; font-family: var(--tt-font); }
 .look-svtolk .osd__button { border-radius: 0; background: #000; border: 0.15rem solid var(--tt-cyan); font-family: var(--tt-font); font-size: 1.7rem; }

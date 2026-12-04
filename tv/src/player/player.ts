@@ -97,7 +97,7 @@ export class PlayerView implements View {
     );
     this.element = h(
       "div",
-      { class: "view view--player" },
+      { class: "view view--player is-osd" },
       this.video,
       this.osd,
       this.subtitleBox,
@@ -287,7 +287,7 @@ export class PlayerView implements View {
     this.setNotice("");
     this.menu.close();
     window.clearTimeout(this.osdTimer);
-    this.osd.hidden = true;
+    this.setOsd(false);
     this.message.open(
       {
         title: message,
@@ -334,11 +334,17 @@ export class PlayerView implements View {
     this.osdBar.style.width = duration ? `${(100 * this.video.currentTime) / duration}%` : "0%";
   }
 
+  /** The top bar shows along with the controls, so it doesn't cover the picture while watching. */
+  private setOsd(visible: boolean): void {
+    this.osd.hidden = !visible;
+    this.element.classList.toggle("is-osd", visible);
+  }
+
   private showOsd(): void {
-    this.osd.hidden = false;
+    this.setOsd(true);
     window.clearTimeout(this.osdTimer);
     this.osdTimer = window.setTimeout(() => {
-      if (!this.video.paused) this.osd.hidden = true;
+      if (!this.video.paused) this.setOsd(false);
     }, OSD_MS);
   }
 

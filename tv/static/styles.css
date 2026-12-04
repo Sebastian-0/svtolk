@@ -92,6 +92,7 @@ html, body {
 .search__input.is-focused, .settings__input.is-focused, .search__input:focus, .settings__input:focus { border-color: var(--focus); outline: none; }
 .is-inactive { opacity: 0.6; }
 .is-inactive .card.is-focused { outline-color: transparent; transform: none; }
+.view--settings .is-focused { scroll-margin: 3rem 0; }
 .settings__label { display: block; font-size: 1.2rem; color: var(--muted); margin: 1rem 0 0.5rem; }
 .settings__languages { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 2rem; }
 .chip, .button { padding: 0.6rem 1.4rem; border-radius: 2rem; background: var(--panel); font-size: 1.2rem; border: 0.2rem solid transparent; }
@@ -105,6 +106,7 @@ html, body {
 .player__subtitles {
   position: absolute; left: 10%; right: 10%; bottom: 7%;
   text-align: center; white-space: pre-line;
+  font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif;
   font-size: 2.4rem; line-height: 1.35; font-weight: 600; color: #fff;
   text-shadow: 0 0 0.3rem #000, 0 0 0.3rem #000, 0.1rem 0.1rem 0.2rem #000;
 }

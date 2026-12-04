@@ -75,11 +75,16 @@ export class BrowseView implements View {
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
     if (header && options.title && options.svtTitle && catalog) catalog.bind(header, options.title);
     this.info = catalog ? new InfoPanel(catalog) : null;
+    const info = this.info;
+    if (info && typeof ResizeObserver === "function") {
+      new ResizeObserver(() => this.browser.relayout()).observe(info.element);
+    }
     this.browser = new RowsBrowser((row, col) => this.rows[row]?.entries[col]?.select(), header, {
       grid: options.grid,
       svtText: catalog ? (element, text) => catalog.bind(element, text) : undefined,
       onFocus: catalog ? (row, col) => this.describe(catalog, row, col) : undefined,
       opensOnFirstTap: (row, col) => !this.rows[row]?.entries[col]?.item,
+      coveredBelow: () => this.coveredByInfo(),
     });
     this.element = h(
       "div",
@@ -109,6 +114,13 @@ export class BrowseView implements View {
       this.status.textContent = t(isTouch() ? "loadFailedTap" : "loadFailed", { error });
     }
     this.settleFirstLoad();
+  }
+
+  private coveredByInfo(): number {
+    const panel = this.info?.element;
+    if (!panel || panel.hidden) return 0;
+    const gap = 16;
+    return Math.max(0, this.browser.element.getBoundingClientRect().bottom - panel.getBoundingClientRect().top + gap);
   }
 
   private describe(catalog: CatalogTranslator, row: number, col: number): void {
