@@ -87,5 +87,6 @@ def build_services(
         or translator
         or build_translator(settings, catalogue=True),
         settings.data_dir / "catalog",
+        prompt_version=prompt.CATALOGUE_PROMPT_VERSION,
     )
     return Services(settings, http, svt, subtitles, thumbnails, catalog_text)

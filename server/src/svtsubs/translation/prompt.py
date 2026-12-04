@@ -50,6 +50,10 @@ def system_prompt(target: Language) -> str:
     )
 
 
+CATALOGUE_PROMPT_VERSION = 2
+"""Raise when the catalogue prompt changes what the model leaves untranslated."""
+
+
 def catalogue_prompt(target: Language) -> str:
     return (
         f"You translate short texts from SVT Play, the Swedish public broadcaster's "
@@ -57,9 +61,11 @@ def catalogue_prompt(target: Language) -> str:
         f"{_SCRIPT_NOTES.get(target.code, '')}\n\n"
         "The texts are programme and episode titles, row and category headings, genre "
         "labels and descriptions, shown on a TV menu. Translate them as a streaming "
-        "service would show them: natural and concise. Programme names that are proper "
-        "names (such as Rapport, Agenda or Bolibompa) and names of people and places "
-        "stay as they are. Text that is already in the target language, or in English "
+        "service would show them: natural and concise. Translate programme and episode "
+        "titles too, even when they are the show's name, so a viewer understands them "
+        "(Din hjärna becomes Your Brain). Only names with nothing to translate stay as "
+        "they are: brand names such as Rapport, Agenda or Bolibompa, and names of people "
+        "and places. Text that is already in the target language, or in English "
         "when the target is English, stays exactly as it is. For films and series with "
         "an established title in the target language, use that title. Relative dates "
         "and times such as 'Igår 19:30' or 'Ikväll 18:00' are translated with the time "
