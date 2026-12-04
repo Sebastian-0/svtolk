@@ -18,6 +18,11 @@ export interface Item {
   show_title: string | null;
   /** Set only while the item hasn't aired yet. */
   available_from?: string | null;
+  /** Episodes only: the second the end credits start. */
+  credits_at?: number | null;
+  /** Episodes only, when SVT marks one: the intro's span in seconds. */
+  intro_start?: number | null;
+  intro_end?: number | null;
   /** Shows only: how many episodes can be watched now. */
   episode_count?: number | null;
   /** Shows only: when the next episode arrives, if one is on the way. */

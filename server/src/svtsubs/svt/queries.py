@@ -11,7 +11,10 @@ fragment Listable on Listable {
   restrictions { drmCopyProtection }
   urls { svtplay }
   ... on Playable { duration productionYear }
-  ... on Episode { number positionInSeason validFrom parent { name } }
+  ... on Episode {
+    number positionInSeason validFrom parent { name }
+    endCreditStart intro { startSeconds endSeconds }
+  }
   ... on TvSeries { numberOfActiveEpisodes nextEpisodeAvailable }
   ... on TvShow { numberOfActiveEpisodes nextEpisodeAvailable }
   ... on KidsTvShow { numberOfActiveEpisodes nextEpisodeAvailable }

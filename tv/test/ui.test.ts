@@ -3,7 +3,7 @@ import { itemCard, renderCard, blurb } from "../src/ui/card";
 import { RowsBrowser } from "../src/ui/rows";
 import { Router, type View } from "../src/ui/router";
 import { BrowseView } from "../src/views/browse";
-import { categoriesView, homeView, showView } from "../src/views/screens";
+import { categoriesView, homeView, showView, nextEpisodes } from "../src/views/screens";
 import { SearchView } from "../src/views/search";
 import { SettingsView } from "../src/views/settings";
 import { context, fakeApi, flush, item, rows } from "./helpers";
@@ -239,6 +239,16 @@ describe("RowsBrowser", () => {
       browser.onAction("up");
       expect(browser.position).toEqual({ row: 0, col: 4 });
     });
+  });
+});
+
+describe("nextEpisodes", () => {
+  it("lists the following episodes only for a season in watching order", () => {
+    const eps = [1, 2, 3].map((n) => item({ id: `e${n}`, episode: n }));
+    expect(nextEpisodes(eps, 0).map((e) => e.id)).toEqual(["e2", "e3"]);
+    expect(nextEpisodes(eps, 2)).toEqual([]);
+    expect(nextEpisodes([...eps].reverse(), 0)).toEqual([]);
+    expect(nextEpisodes([item({ episode: null }), item({ episode: null })], 0)).toEqual([]);
   });
 });
 

@@ -95,6 +95,12 @@ export function fillDetailsHeader(
   );
 }
 
+/** The episodes after `index`, when the season is in watching order (numbered, first episode first). */
+export function nextEpisodes(episodes: Item[], index: number): Item[] {
+  const inOrder = episodes.every((e, i) => e.episode !== null && (i === 0 || e.episode > (episodes[i - 1].episode ?? 0)));
+  return inOrder ? episodes.slice(index + 1) : [];
+}
+
 /** A show's page: its description and one row of episodes per season. */
 export function showView(ctx: AppContext, show: Item): BrowseView {
   const header = h("header", { class: "details" }, h("h1", { class: "page-title", text: show.title }));
@@ -104,7 +110,7 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
       fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog);
       return details.seasons.map((season) => ({
         title: season.name,
-        entries: season.episodes.map((episode) => episodeEntry(ctx, episode)),
+        entries: season.episodes.map((episode, i) => episodeEntry(ctx, episode, nextEpisodes(season.episodes, i))),
       }));
     },
     { header, className: "view--details", page: { kind: "show", title: show.title, id: show.id }, catalog: ctx.catalog },

@@ -4,6 +4,7 @@ import type { Action } from "../input/keys";
 import type { Page } from "../looks/look";
 import { CueTrack } from "../subtitles/track";
 import { SubtitleLoader, type Timers } from "../subtitles/loader";
+import { airsAt } from "../ui/card";
 import { formatClock, h } from "../ui/dom";
 import type { View } from "../ui/router";
 import type { AttachStream, StreamHandle } from "./stream";
@@ -16,6 +17,8 @@ import { languageName, t } from "../i18n";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
+/** How long the credits run before the next episode starts by itself. */
+const NEXT_AFTER_S = 10;
 const OSD_MS = 4000;
 const TICK_MS = 200;
 const AUTO_RETRY_AFTER_S = 15;
@@ -30,6 +33,8 @@ export class PlayerView implements View {
   readonly video: HTMLVideoElement;
   readonly subtitleBox: HTMLElement;
   private readonly notice: HTMLElement;
+  private readonly skip: HTMLElement;
+  private skipAction: "intro" | "next" | null = null;
   private readonly osd: HTMLElement;
   private readonly osdTime: HTMLElement;
   private readonly osdBar: HTMLElement;
@@ -59,6 +64,7 @@ export class PlayerView implements View {
     private readonly attach: AttachStream,
     private readonly languages: () => Language[],
     dialogTimers?: Timers,
+    private readonly following: Item[] = [],
   ) {
     this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
@@ -76,6 +82,13 @@ export class PlayerView implements View {
     });
     this.subtitleBox = h("div", { class: "player__subtitles" });
     this.notice = h("div", { class: "player__notice" });
+    this.skip = h("button", { class: "player__skip", attrs: { type: "button" } });
+    this.skip.hidden = true;
+    this.skip.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.useSkip();
+    });
+    this.video.addEventListener("ended", () => this.playNext());
     this.osdTime = h("span", { class: "osd__time" });
     this.osdBar = h("div", { class: "osd__fill" });
     const hint = (icon: KeyIcon, colour: string, label: string) =>
@@ -102,6 +115,7 @@ export class PlayerView implements View {
       this.osd,
       this.subtitleBox,
       this.notice,
+      this.skip,
       this.progress.element,
       this.menu.element,
       this.dialog.element,
@@ -325,6 +339,50 @@ export class PlayerView implements View {
     }
   }
 
+  private next(): Item | null {
+    const next = this.following[0];
+    return next && !next.drm && !airsAt(next) ? next : null;
+  }
+
+  /** Offers Skip intro during a marked intro, and Next episode once the credits start. */
+  private updateSkip(): void {
+    const now = this.video.currentTime;
+    const item = this.item;
+    let label = "";
+    this.skipAction = null;
+    const busy = this.menu.isOpen || this.dialog.isOpen || this.message.isOpen;
+    const playing = this.stream !== null && !this.failed;
+    if (playing && item.intro_end && now >= (item.intro_start ?? 0) && now < item.intro_end - 1) {
+      this.skipAction = "intro";
+      label = t("skipIntro");
+    } else if (playing && item.credits_at && now >= item.credits_at && this.next()) {
+      const left = Math.ceil(item.credits_at + NEXT_AFTER_S - now);
+      if (left <= 0 && !busy) {
+        this.playNext();
+        return;
+      }
+      this.skipAction = "next";
+      label = t("nextEpisodeIn", { n: Math.max(left, 0) });
+    }
+    if (this.skip.textContent !== label) this.skip.textContent = label;
+    this.skip.hidden = this.skipAction === null;
+  }
+
+  private useSkip(): void {
+    if (this.skipAction === "intro" && this.item.intro_end) {
+      this.video.currentTime = this.item.intro_end;
+      this.render();
+    } else if (this.skipAction === "next") {
+      this.playNext();
+    }
+  }
+
+  private playNext(): void {
+    const next = this.next();
+    if (!next || this.destroyed) return;
+    this.ctx.router.replace(new PlayerView(this.ctx, next, this.attach, this.languages, undefined, this.following.slice(1)));
+  }
+
   render(): void {
     const text = this.subtitlesOn ? this.track.textAt(this.video.currentTime * 1000) : "";
     if (this.subtitleBox.textContent !== text) this.subtitleBox.textContent = text;
@@ -332,6 +390,7 @@ export class PlayerView implements View {
     const duration = Number.isFinite(this.video.duration) ? this.video.duration : 0;
     this.osdTime.textContent = `${formatClock(this.video.currentTime)} / ${formatClock(duration)}`;
     this.osdBar.style.width = duration ? `${(100 * this.video.currentTime) / duration}%` : "0%";
+    this.updateSkip();
   }
 
   /** The top bar shows along with the controls, so it doesn't cover the picture while watching. */
@@ -357,6 +416,10 @@ export class PlayerView implements View {
     if (this.message.onAction(action)) return true;
     if (this.dialog.isOpen) return this.dialog.onAction(action);
     if (this.menu.isOpen && this.menu.onAction(action)) return true;
+    if (action === "enter" && this.skipAction && !this.video.paused) {
+      this.useSkip();
+      return true;
+    }
     if (action === "back") return false;
     if (this.failed) return true;
     switch (action) {

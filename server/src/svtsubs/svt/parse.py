@@ -58,6 +58,8 @@ def parse_item(
     upcoming = _not_yet_available(raw, now)
     if upcoming and not include_upcoming:
         return None
+    intro = raw.get("intro") if kind is ItemKind.EPISODE else None
+    intro = intro if isinstance(intro, dict) and intro.get("endSeconds") else None
     path = (raw.get("urls") or {}).get("svtplay") or ""
     if not path:
         return None
@@ -86,6 +88,11 @@ def parse_item(
         episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
         available_from=_valid_from(raw) if upcoming else None,
+        credits_at=(
+            _seconds(raw.get("endCreditStart")) if kind is ItemKind.EPISODE else None
+        ),
+        intro_start=_seconds(intro.get("startSeconds")) if intro else None,
+        intro_end=_seconds(intro.get("endSeconds")) if intro else None,
         episode_count=(
             raw.get("numberOfActiveEpisodes") if kind is ItemKind.SHOW else None
         ),
@@ -95,6 +102,12 @@ def parse_item(
             else None
         ),
     )
+
+
+def _seconds(value: object) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return round(value)
 
 
 def _timestamp(value: object) -> datetime | None:

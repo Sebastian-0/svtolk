@@ -98,7 +98,7 @@ export function start(root: HTMLElement): void {
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
     },
     catalog: catalogFor(() => ctx.api),
-    openItem: (item: Item) => {
+    openItem: (item: Item, following: Item[] = []) => {
       const airs = airsAt(item);
       if (item.drm) {
         ctx.toast(t("drmToast"), "error");
@@ -107,7 +107,7 @@ export function start(root: HTMLElement): void {
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
-        router.push(new PlayerView(ctx, item, attachStream, () => languages));
+        router.push(new PlayerView(ctx, item, attachStream, () => languages, undefined, following));
       }
     },
   };

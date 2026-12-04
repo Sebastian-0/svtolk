@@ -333,3 +333,30 @@ def test_shows_carry_their_episode_count_and_next_episode() -> None:
 
     raw["nextEpisodeAvailable"] = None
     assert (parse.parse_item(raw) or show).next_episode_at is None
+
+
+def test_episodes_carry_their_credits_and_intro() -> None:
+    raw: dict[str, object] = {
+        "__typename": "Episode",
+        "svtId": "e1",
+        "name": "Avsnitt 1",
+        "urls": {"svtplay": "/video/e1/bonusfamiljen/avsnitt-1"},
+        "positionInSeason": "Säsong 1 — Avsnitt 1",
+        "endCreditStart": 2605,
+        "intro": {"startSeconds": 12, "endSeconds": 70},
+    }
+    episode = parse.parse_item(raw)
+    assert episode is not None
+    assert (episode.credits_at, episode.intro_start, episode.intro_end) == (
+        2605,
+        12,
+        70,
+    )
+
+    raw["intro"] = None
+    without = parse.parse_item(raw)
+    assert without is not None and without.intro_start is None
+
+    raw["endCreditStart"] = 2604.6
+    rounded = parse.parse_item(raw)
+    assert rounded is not None and rounded.credits_at == 2605

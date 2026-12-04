@@ -514,3 +514,86 @@ describe("translation failure edge cases", () => {
     player.destroy();
   });
 });
+
+describe("Skip intro and Next episode", () => {
+  it("offers Skip intro during a marked intro and jumps past it on OK", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const player = new PlayerView(context(api), item({ intro_start: 10, intro_end: 70 }), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    player.onAction("enter");
+    const skip = player.element.querySelector<HTMLElement>(".player__skip")!;
+
+    setTime(player.video, 20);
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.render();
+    expect(skip.hidden).toBe(false);
+    expect(skip.textContent).toBe("Skip intro");
+    expect(player.onAction("enter")).toBe(true);
+    expect(player.video.currentTime).toBe(70);
+    expect(skip.hidden).toBe(true);
+    player.onHide();
+  });
+
+  it("counts down to the next episode once the credits start, and plays it on OK", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    const replace = vi.spyOn(ctx.router, "replace").mockImplementation(() => undefined);
+    const next = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2 });
+    const player = new PlayerView(ctx, item({ credits_at: 100 }), fakeAttach().attach, () => LANGS, undefined, [next]);
+    player.onShow();
+    await flush();
+    player.onAction("enter");
+    const skip = player.element.querySelector<HTMLElement>(".player__skip")!;
+
+    setTime(player.video, 90);
+    player.render();
+    expect(skip.hidden).toBe(true);
+    setTime(player.video, 101);
+    player.render();
+    expect(skip.textContent).toBe("Next episode in 9 s");
+    expect(replace).not.toHaveBeenCalled();
+    setTime(player.video, 110);
+    player.render();
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect((replace.mock.calls[0][0] as PlayerView).page.title).toContain("Avsnitt 2");
+    player.onHide();
+  });
+
+  it("lets OK resume a paused video instead of skipping, and waits while a menu is open", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
+    const ctx = context(api);
+    const replace = vi.spyOn(ctx.router, "replace").mockImplementation(() => undefined);
+    const next = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2 });
+    const player = new PlayerView(ctx, item({ credits_at: 100 }), fakeAttach().attach, () => LANGS, undefined, [next]);
+    player.onShow();
+    await flush();
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(async () => undefined);
+
+    setTime(player.video, 101);
+    Object.defineProperty(player.video, "paused", { value: true, configurable: true });
+    player.render();
+    player.onAction("enter");
+    expect(replace).not.toHaveBeenCalled();
+    expect(play).toHaveBeenCalled();
+
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.onAction("down");
+    setTime(player.video, 115);
+    player.render();
+    expect(replace).not.toHaveBeenCalled();
+    player.onHide();
+  });
+
+  it("offers no next episode for a copy-protected one", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const next = item({ id: "e2", drm: true });
+    const player = new PlayerView(context(api), item({ credits_at: 100 }), fakeAttach().attach, () => LANGS, undefined, [next]);
+    player.onShow();
+    await flush();
+    setTime(player.video, 101);
+    player.render();
+    expect(player.element.querySelector<HTMLElement>(".player__skip")!.hidden).toBe(true);
+    player.onHide();
+  });
+});
