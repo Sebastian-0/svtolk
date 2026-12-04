@@ -6,7 +6,7 @@ import openai
 
 from svtsubs.languages import Language
 from svtsubs.translation import prompt
-from svtsubs.translation.base import TranslationError
+from svtsubs.translation.base import TranslationConfigError, TranslationError
 
 
 class OpenAICompatibleTranslator:
@@ -27,7 +27,11 @@ class OpenAICompatibleTranslator:
                 response_format={"type": "json_object"},
             )
         except openai.AuthenticationError as e:
-            raise TranslationError("API key is missing or invalid") from e
+            raise TranslationConfigError("API key is missing or invalid") from e
+        except (openai.PermissionDeniedError, openai.NotFoundError) as e:
+            raise TranslationConfigError(
+                f"the API can't use model {self._model}: {e.message}"
+            ) from e
         except openai.APIStatusError as e:
             raise TranslationError(f"API error {e.status_code}: {e.message}") from e
         except openai.APIConnectionError as e:

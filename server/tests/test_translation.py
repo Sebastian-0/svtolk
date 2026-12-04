@@ -193,6 +193,7 @@ async def test_anthropic_backend_skips_fallbacks_for_haiku() -> None:
     ("response", "message"),
     [
         (anthropic_error(401, "authentication_error"), "key"),
+        (anthropic_error(403, "permission_error"), "can't use"),
         (anthropic_error(529, "overloaded_error"), "529"),
         (anthropic_reply("", stop_reason="refusal"), "declined"),
         (anthropic_reply("{", stop_reason="max_tokens"), "cut off"),

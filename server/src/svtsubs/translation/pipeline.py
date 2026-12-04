@@ -4,7 +4,11 @@ from collections.abc import Awaitable, Callable
 
 from svtsubs.languages import Language
 from svtsubs.subtitles import Cue
-from svtsubs.translation.base import TranslationError, Translator
+from svtsubs.translation.base import (
+    TranslationConfigError,
+    TranslationError,
+    Translator,
+)
 
 log = logging.getLogger(__name__)
 
@@ -48,7 +52,7 @@ async def translate_cues(
                         )
                     break
                 except TranslationError as e:
-                    if attempt == attempts:
+                    if attempt == attempts or isinstance(e, TranslationConfigError):
                         raise
                     log.warning("batch at cue %d failed, retrying: %s", start, e)
         translated = [

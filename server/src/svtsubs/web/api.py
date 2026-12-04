@@ -8,6 +8,7 @@ from svtsubs.services import Services
 from svtsubs.subtitle_service import ORIGINAL, SubtitleState, SubtitleStatus
 from svtsubs.subtitles import Cue, to_webvtt
 from svtsubs.svt import Category, Details, Item, Row, path_from_url
+from svtsubs.thumbnails import ThumbnailStyle
 
 router = APIRouter(prefix="/api")
 
@@ -122,3 +123,13 @@ async def subtitle_status(
     request: Request, video_id: str, language: str
 ) -> SubtitleStatus:
     return await _subtitles(request, video_id, language, start=False)
+
+
+@router.get("/thumbnail")
+async def thumbnail(request: Request, src: str, style: ThumbnailStyle) -> Response:
+    png = await services(request).thumbnails.get(src, style)
+    return Response(
+        content=png,
+        media_type="image/png",
+        headers={"Cache-Control": "public, max-age=604800, immutable"},
+    )

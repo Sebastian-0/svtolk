@@ -6,7 +6,7 @@ from anthropic.types.beta import BetaOutputConfigParam, BetaUserMessageParam
 
 from svtsubs.languages import Language
 from svtsubs.translation import prompt
-from svtsubs.translation.base import TranslationError
+from svtsubs.translation.base import TranslationConfigError, TranslationError
 
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
@@ -49,9 +49,17 @@ class AnthropicTranslator:
                 fallbacks="default" if self._fallbacks else anthropic.omit,
             )
         except anthropic.AuthenticationError as e:
-            raise TranslationError("Anthropic API key is missing or invalid") from e
+            raise TranslationConfigError(
+                "Anthropic API key is missing or invalid"
+            ) from e
         except anthropic.NotFoundError as e:
-            raise TranslationError(f"unknown Anthropic model {self._model}") from e
+            raise TranslationConfigError(
+                f"unknown Anthropic model {self._model}"
+            ) from e
+        except anthropic.PermissionDeniedError as e:
+            raise TranslationConfigError(
+                f"the Anthropic account can't use {self._model}: {e.message}"
+            ) from e
         except anthropic.APIStatusError as e:
             raise TranslationError(
                 f"Anthropic API error {e.status_code}: {e.message}"
