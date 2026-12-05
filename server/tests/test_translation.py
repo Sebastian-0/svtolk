@@ -8,9 +8,10 @@ import httpx2
 import openai
 import pytest
 
-from svtsubs.languages import get_language
+from svtsubs.languages import Language, get_language
 from svtsubs.subtitles import Cue
 from svtsubs.translation import TranslationConfigError, TranslationError, translate_cues
+from svtsubs.translation.pipeline import untranslated
 from svtsubs.translation import prompt
 from svtsubs.translation.anthropic_backend import FALLBACK_BETA, AnthropicTranslator
 from svtsubs.translation.openai_backend import OpenAICompatibleTranslator
@@ -359,3 +360,32 @@ async def test_pipeline_reuses_finished_batches() -> None:
     assert [call[0] for call in translator.calls] == [
         ["rad 4", "rad 5", "rad 6", "rad 7"]
     ]
+
+
+async def test_a_batch_that_comes_back_in_swedish_is_asked_again() -> None:
+    class EchoesFirst(FakeTranslator):
+        async def translate_batch(
+            self,
+            lines: Sequence[str],
+            target: Language,
+            context: Sequence[str],
+            glossary: str = "",
+        ) -> list[str]:
+            translated = await super().translate_batch(lines, target, context, glossary)
+            return list(lines) if len(self.calls) == 1 else translated
+
+    cues = [
+        Cue(i * 1000, i * 1000 + 900, f"Det här är rad nummer {i}") for i in range(8)
+    ]
+    translator = EchoesFirst()
+
+    result = await translate_cues(translator, cues, EN, batch_size=8)
+
+    assert len(translator.calls) == 2
+    assert result[0].text == "[en] DET HÄR ÄR RAD NUMMER 0"
+
+
+def test_short_lines_and_names_may_stay_as_they_are() -> None:
+    lines = ["Per!", "♪", "Ho ho!", "Vad ska tomten säga?"]
+    assert untranslated(lines, ["Per!", "♪", "Ho ho!", "What will Santa say?"]) == 0
+    assert untranslated(lines, lines) == 1

@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 from collections.abc import Awaitable, Callable
 
 from svtsubs.languages import Language
@@ -16,6 +17,15 @@ BatchCallback = Callable[[int, list[Cue]], Awaitable[None]]
 """Called with the index of the batch's first cue and its translated cues."""
 
 CONTEXT_LINES = 3
+
+
+def untranslated(lines: list[str], texts: list[str]) -> int:
+    """How many lines came back as the Swedish, ignoring short ones such as names."""
+    return sum(
+        1
+        for line, text in zip(lines, texts)
+        if text.strip() == line.strip() and len(re.findall(r"\w+", line)) >= 3
+    )
 
 
 async def translate_cues(
@@ -57,6 +67,11 @@ async def translate_cues(
                     if len(texts) != len(lines):
                         raise TranslationError(
                             f"expected {len(lines)} translations, got {len(texts)}"
+                        )
+                    left = untranslated(lines, texts)
+                    if left >= 3 and left * 4 > len(lines):
+                        raise TranslationError(
+                            f"{left} of {len(lines)} lines came back untranslated"
                         )
                     break
                 except TranslationError as e:
