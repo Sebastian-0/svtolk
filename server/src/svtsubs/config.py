@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://openrouter.ai/api/v1"
     openai_api_key: str = ""
     openai_model: str = ""
+    openai_reasoning_effort: Literal["", "none", "low", "medium", "high"] = ""
+    """Sent as OpenRouter's `reasoning.effort`; empty leaves it to the model's default."""
     catalog_model: str = ""
     """Model for translating SVT's titles and descriptions. Empty means
     claude-haiku-5-5 with Anthropic, or openai_model with an OpenAI-compatible API."""

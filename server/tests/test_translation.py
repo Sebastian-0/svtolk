@@ -266,14 +266,18 @@ def openai_reply(content: str, finish_reason: str = "stop") -> httpx2.Response:
     )
 
 
-def openai_translator(recorder: Recorder) -> OpenAICompatibleTranslator:
+def openai_translator(
+    recorder: Recorder, reasoning_effort: str = ""
+) -> OpenAICompatibleTranslator:
     client = openai.AsyncOpenAI(
         api_key="k",
         base_url="https://router.test/v1",
         max_retries=0,
         http_client=recorder.client(),
     )
-    return OpenAICompatibleTranslator(client, "some/model")
+    return OpenAICompatibleTranslator(
+        client, "some/model", reasoning_effort=reasoning_effort
+    )
 
 
 async def test_openai_compatible_backend() -> None:
@@ -289,6 +293,15 @@ async def test_openai_compatible_backend() -> None:
     assert request.headers["authorization"] == "Bearer k"
     assert recorder.body()["model"] == "some/model"
     assert recorder.body()["response_format"] == {"type": "json_object"}
+    assert "reasoning" not in recorder.body()
+
+
+async def test_openai_compatible_backend_can_set_the_reasoning_effort() -> None:
+    recorder = Recorder(openai_reply('{"translations": [{"id": 1, "text": "Hi"}]}'))
+
+    await openai_translator(recorder, "low").translate_batch(["Hej"], EN, [])
+
+    assert recorder.body()["reasoning"] == {"effort": "low"}
 
 
 @pytest.mark.parametrize(

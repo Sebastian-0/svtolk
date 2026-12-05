@@ -59,7 +59,12 @@ def build_translator(settings: Settings, purpose: Purpose = "subtitles") -> Tran
             base_url=settings.openai_base_url, api_key=settings.openai_api_key or "none"
         )
         model = (catalogue and settings.catalog_model) or settings.openai_model
-        return OpenAICompatibleTranslator(client, model, prompt_for=prompt_for)
+        return OpenAICompatibleTranslator(
+            client,
+            model,
+            prompt_for=prompt_for,
+            reasoning_effort=settings.openai_reasoning_effort,
+        )
     if os.environ.get("ANTHROPIC_API_KEY", None) == "":
         raise ConfigError(
             "SVTSUBS_TRANSLATOR is anthropic but ANTHROPIC_API_KEY is empty. "
