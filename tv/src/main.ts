@@ -101,7 +101,7 @@ export function start(root: HTMLElement): void {
     },
     catalog: catalogFor(() => ctx.api),
     history: new WatchHistory(storage()),
-    openItem: (item: Item, following: Item[] = []) => {
+    openItem: (item: Item, following: Item[] = [], fromStart = false) => {
       const airs = airsAt(item);
       if (item.drm) {
         ctx.toast(t("drmToast"), "error");
@@ -110,7 +110,7 @@ export function start(root: HTMLElement): void {
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
-        router.push(new PlayerView(ctx, item, attachStream, () => languages, undefined, following));
+        router.push(new PlayerView(ctx, item, attachStream, () => languages, undefined, following, fromStart));
       }
     },
   };

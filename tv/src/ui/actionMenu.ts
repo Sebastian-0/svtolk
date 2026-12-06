@@ -2,10 +2,12 @@ import type { Action } from "../input/keys";
 import { indexOfTapped } from "../input/touch";
 import { h } from "./dom";
 
-export type MenuIcon = "seen" | "unseen" | "allSeen" | "add" | "remove" | "show" | "dismiss";
+export type MenuIcon = "play" | "fromStart" | "seen" | "unseen" | "allSeen" | "add" | "remove" | "show" | "dismiss";
 
 /** Lines on a 12×12 grid, drawn rather than typed so they look the same whatever font the TV has. */
 const ICONS: Record<MenuIcon, string> = {
+  play: "M3.5 1.5 L10 6 L3.5 10.5 Z",
+  fromStart: "M2.5 2 V10 M10 2 L4.5 6 L10 10 Z",
   seen: "M2 6.5 L5 9.5 L10.5 3",
   unseen: "M11 6 A5 5 0 1 1 1 6 A5 5 0 1 1 11 6",
   allSeen: "M0.5 6.5 L3 9 L7.5 3.5 M5 8.5 L5.5 9 L11.5 3",
@@ -38,6 +40,7 @@ export class ActionMenu {
   readonly element: HTMLElement;
   private readonly title: HTMLElement;
   private readonly list: HTMLElement;
+  private groups: MenuChoice[][] = [];
   private choices: MenuChoice[] = [];
   private focused = 0;
 
@@ -50,7 +53,7 @@ export class ActionMenu {
     this.element.hidden = true;
     this.list.addEventListener("click", (event) => {
       event.stopPropagation();
-      const index = indexOfTapped([...this.list.children], event.target);
+      const index = indexOfTapped([...this.list.querySelectorAll(".menu__item")], event.target);
       if (index < 0) return;
       this.focused = index;
       this.onAction("enter");
@@ -64,9 +67,11 @@ export class ActionMenu {
     return !this.element.hidden;
   }
 
-  open(title: string, choices: MenuChoice[]): void {
-    if (!choices.length) return;
-    this.choices = choices;
+  /** Each group of choices is set apart from the next by a line. */
+  open(title: string, groups: MenuChoice[][]): void {
+    this.groups = groups.filter((group) => group.length);
+    this.choices = this.groups.flat();
+    if (!this.choices.length) return;
     this.focused = 0;
     this.title.textContent = title;
     this.element.hidden = false;
@@ -94,15 +99,22 @@ export class ActionMenu {
   }
 
   private paint(): void {
-    this.list.replaceChildren(
-      ...this.choices.map((choice, i) =>
-        h(
-          "div",
-          { class: i === this.focused ? "menu__item is-focused" : "menu__item" },
-          menuIcon(choice.icon),
-          h("span", { text: choice.label }),
-        ),
-      ),
-    );
+    const rows: HTMLElement[] = [];
+    let i = 0;
+    for (const [g, group] of this.groups.entries()) {
+      if (g > 0) rows.push(h("div", { class: "menu__divider" }));
+      for (const choice of group) {
+        rows.push(
+          h(
+            "div",
+            { class: i === this.focused ? "menu__item is-focused" : "menu__item" },
+            menuIcon(choice.icon),
+            h("span", { text: choice.label }),
+          ),
+        );
+        i += 1;
+      }
+    }
+    this.list.replaceChildren(...rows);
   }
 }

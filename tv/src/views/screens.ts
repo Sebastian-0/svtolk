@@ -26,7 +26,11 @@ function recentRow(ctx: AppContext): EntryRow {
     entries: ctx.history.recent().map((recent) => ({
       ...itemEntry(ctx, recent.item),
       select: () => ctx.openItem(recent.item, recent.following),
-      actions: () => itemActions(ctx, recent.item, { inRecent: true }),
+      actions: () =>
+        itemActions(ctx, recent.item, {
+          inRecent: true,
+          open: (fromStart) => ctx.openItem(recent.item, recent.following, fromStart),
+        }),
     })),
   };
 }

@@ -563,14 +563,32 @@ describe("screens", () => {
       const { ctx, view } = await home([{ name: "Populärt", items: [episode] }]);
       view.onAction("down");
       view.onAction("menu");
-      expect(labels(view)).toEqual(["Mark as seen", "Go to show"]);
+      expect(labels(view)).toEqual(["Play", "Mark as seen", "Go to show"]);
+      expect(view.element.querySelectorAll(".action-menu .menu__divider").length).toBe(2);
       await pick(view, "Mark as seen");
       expect(view.element.querySelector(".card.is-focused .card__seen")).not.toBeNull();
 
       view.onAction("menu");
-      expect(labels(view)[0]).toBe("Mark as not seen");
+      expect(labels(view)[1]).toBe("Mark as not seen");
       await pick(view, "Go to show");
       expect(ctx.opened.map((i) => [i.kind, i.path, i.title])).toEqual([["show", "/bron", "Bron"]]);
+    });
+
+    it("resumes a partly watched video, or plays it from the beginning", async () => {
+      const { api } = fakeApi({ "/api/catalog/start": [{ name: "Populärt", items: [item()] }] });
+      const ctx = context(api);
+      const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+      ctx.history.record(item(), [], 1200, 3000);
+      view.onShow();
+      await flush();
+      view.onAction("down");
+      view.onAction("down");
+      view.onAction("menu");
+      expect(labels(view).slice(0, 2)).toEqual(["Resume from 20:00", "Play from the beginning"]);
+      await pick(view, "Play from the beginning");
+      view.onAction("menu");
+      await pick(view, "Resume from 20:00");
+      expect(ctx.opened.map((i) => i.title)).toEqual(["Avsnitt 1 (from start)", "Avsnitt 1"]);
     });
 
     it("takes something off Recently watched", async () => {
@@ -597,7 +615,7 @@ describe("screens", () => {
       await flush();
 
       view.onAction("menu");
-      expect(labels(view)).toEqual(["Add to Watch later", "Mark all episodes as seen", "Mark all episodes as not seen"]);
+      expect(labels(view)).toEqual(["Mark all episodes as seen", "Mark all episodes as not seen", "Add to Watch later"]);
       await pick(view, "Add to Watch later");
       expect(ctx.history.later().map((i) => i.image_url)).toEqual(["https://img/show"]);
 
@@ -606,7 +624,7 @@ describe("screens", () => {
       expect(view.element.querySelectorAll(".card__seen").length).toBe(2);
       view.onAction("down");
       view.onAction("menu");
-      expect(labels(view)).toEqual(["Mark as not seen"]);
+      expect(labels(view)).toEqual(["Play", "Mark as not seen"]);
     });
 
     it("offers nothing on a show's header until its page has loaded", async () => {

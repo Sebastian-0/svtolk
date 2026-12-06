@@ -172,6 +172,7 @@ html, body {
 .menu__item.is-selected::before { content: "✓ "; color: var(--accent); }
 .menu__item.is-focused { border-color: var(--focus); background: var(--panel); }
 .action-menu .menu__item { display: flex; align-items: center; gap: 0.8rem; }
+.menu__divider { height: 0.1rem; margin: 0.8rem 1.2rem; background: rgba(255, 255, 255, 0.2); }
 .menu__icon { flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pi-made mosaic thumbnails are a few dozen pixels wide; keep their blocks sharp. */

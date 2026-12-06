@@ -3,6 +3,7 @@ import type { Item } from "../api/types";
 import { canWatchLater } from "../history";
 import { t } from "../i18n";
 import { airsAt } from "../ui/card";
+import { formatClock } from "../ui/dom";
 import type { MenuChoice } from "../ui/actionMenu";
 
 export interface ActionPlace {
@@ -10,6 +11,8 @@ export interface ActionPlace {
   inShow?: boolean;
   /** In the Recently watched row, which it can be taken off. */
   inRecent?: boolean;
+  /** What OK on the card does; offered first. Left out on a show's own page. */
+  open?: (fromStart: boolean) => void;
 }
 
 export function showOf(episode: Item): Item | null {
@@ -54,26 +57,43 @@ async function markShow(ctx: AppContext, show: Item, seen: boolean): Promise<voi
   }
 }
 
-/** What the menu offers for a card's item: marking it seen, saving it for later, going to its show. */
-export function itemActions(ctx: AppContext, item: Item, place: ActionPlace = {}): MenuChoice[] {
-  const choices: MenuChoice[] = [];
+/** Opening or playing it, as OK would; a partly watched video can also start over. */
+function openChoices(ctx: AppContext, item: Item, open: (fromStart: boolean) => void): MenuChoice[] {
+  if (item.drm || airsAt(item)) return [];
+  if (item.kind === "show") return [{ label: t("open"), icon: "show", run: () => open(false) }];
+  const resume = ctx.history.resumeAt(item);
+  if (!resume) return [{ label: t("play"), icon: "play", run: () => open(false) }];
+  return [
+    { label: t("resumeFrom", { time: formatClock(resume) }), icon: "play", run: () => open(false) },
+    { label: t("playFromStart"), icon: "fromStart", run: () => open(true) },
+  ];
+}
+
+/**
+ * What the menu offers for a card's item, in groups: opening it, marking it
+ * seen, and the lists it is on or the show it belongs to.
+ */
+export function itemActions(ctx: AppContext, item: Item, place: ActionPlace = {}): MenuChoice[][] {
+  const opening = place.open ? openChoices(ctx, item, place.open) : [];
+  const marking: MenuChoice[] = [];
+  const lists: MenuChoice[] = [];
   if (item.kind === "show") {
-    choices.push(laterChoice(ctx, item));
-    choices.push({ label: t("markAllSeen"), icon: "allSeen", run: () => markShow(ctx, item, true) });
-    choices.push({ label: t("markAllUnseen"), icon: "unseen", run: () => markShow(ctx, item, false) });
+    marking.push({ label: t("markAllSeen"), icon: "allSeen", run: () => markShow(ctx, item, true) });
+    marking.push({ label: t("markAllUnseen"), icon: "unseen", run: () => markShow(ctx, item, false) });
+    lists.push(laterChoice(ctx, item));
   } else if (item.video_id) {
     const seen = ctx.history.progress(item)?.finished ?? false;
-    choices.push({
+    marking.push({
       label: t(seen ? "markUnseen" : "markSeen"),
       icon: seen ? "unseen" : "seen",
       run: () => ctx.history.setSeen([item], !seen),
     });
-    if (canWatchLater(item)) choices.push(laterChoice(ctx, item));
+    if (canWatchLater(item)) lists.push(laterChoice(ctx, item));
     const show = place.inShow ? null : showOf(item);
-    if (item.kind === "episode" && show) choices.push({ label: t("goToShow"), icon: "show", run: () => ctx.openItem(show) });
+    if (item.kind === "episode" && show) lists.push({ label: t("goToShow"), icon: "show", run: () => ctx.openItem(show) });
   }
   if (place.inRecent) {
-    choices.push({ label: t("removeFromRecent"), icon: "dismiss", run: () => ctx.history.forget(item) });
+    lists.push({ label: t("removeFromRecent"), icon: "dismiss", run: () => ctx.history.forget(item) });
   }
-  return choices;
+  return [opening, marking, lists];
 }

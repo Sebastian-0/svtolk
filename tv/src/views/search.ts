@@ -116,7 +116,10 @@ export class SearchView implements View {
 
   private openMenu(): boolean {
     const item = this.focusedItem();
-    if (item) this.menu.open(item.title, itemActions(this.ctx, item));
+    if (item) {
+      const open = (fromStart: boolean) => this.ctx.openItem(item, [], fromStart);
+      this.menu.open(item.title, itemActions(this.ctx, item, { open }));
+    }
     return item !== null;
   }
 

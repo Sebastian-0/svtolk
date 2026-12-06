@@ -20,7 +20,7 @@ export interface Entry {
   /** Described in the info panel while the card is focused. */
   item?: Item;
   /** What holding OK on the card offers. */
-  actions?: () => MenuChoice[];
+  actions?: () => MenuChoice[][];
 }
 
 export interface EntryRow {
@@ -33,7 +33,8 @@ export interface EntryRow {
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
   const card = { ...itemCard(item, ctx.image(item.image_url)), ...ctx.history.marks(item) };
-  return { card, select: () => ctx.openItem(item), item, actions: () => itemActions(ctx, item) };
+  const open = (fromStart: boolean) => ctx.openItem(item, [], fromStart);
+  return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { open }) };
 }
 
 export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []): Entry {
@@ -43,7 +44,8 @@ export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), svtSubtitle: undefined, subtitle, ...ctx.history.marks(item) };
-  return { card, select: () => ctx.openItem(item, following), item, actions: () => itemActions(ctx, item, { inShow: true }) };
+  const open = (fromStart: boolean) => ctx.openItem(item, following, fromStart);
+  return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { inShow: true, open }) };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
@@ -54,7 +56,7 @@ export class BrowseView implements View {
   private readonly status: HTMLElement;
   private readonly info: InfoPanel | null;
   private readonly menu = new ActionMenu(() => this.refresh());
-  private readonly headerActions?: () => { title: string; choices: MenuChoice[] } | null;
+  private readonly headerActions?: () => { title: string; choices: MenuChoice[][] } | null;
   /** As loaded, before `compose`. */
   private loadedRows: EntryRow[] = [];
   private rows: EntryRow[] = [];
@@ -82,7 +84,7 @@ export class BrowseView implements View {
       /** OK on the header; returns true when it was used. */
       onHeaderEnter?: () => boolean;
       /** What holding OK on the header offers. */
-      headerActions?: () => { title: string; choices: MenuChoice[] } | null;
+      headerActions?: () => { title: string; choices: MenuChoice[][] } | null;
       /** Where Down from the header lands. */
       enterAt?: (rows: EntryRow[]) => { row: number; col: number } | null;
       catalog?: CatalogTranslator;
@@ -146,12 +148,12 @@ export class BrowseView implements View {
     return !this.menu.isOpen && this.menuFor() !== null;
   }
 
-  private menuFor(): { title: string; choices: MenuChoice[] } | null {
+  private menuFor(): { title: string; choices: MenuChoice[][] } | null {
     const position = this.browser.position;
     if (!position) return this.loaded ? (this.headerActions?.() ?? null) : null;
     const entry = this.rows[position.row]?.entries[position.col];
     const choices = entry?.actions?.() ?? [];
-    return choices.length ? { title: entry?.item?.title ?? entry?.card.title ?? "", choices } : null;
+    return choices.some((group) => group.length) ? { title: entry?.item?.title ?? entry?.card.title ?? "", choices } : null;
   }
 
   private openMenu(): boolean {
