@@ -158,6 +158,70 @@ describe("RowsBrowser", () => {
     expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
   });
 
+  describe("with the header as a focus stop", () => {
+    const make = () => {
+      const header = document.createElement("header");
+      const selected: Array<[number, number]> = [];
+      const headerFocus = vi.fn();
+      const browser = new RowsBrowser((r, c) => selected.push([r, c]), header, {
+        headerStop: true,
+        onHeaderFocus: headerFocus,
+      });
+      browser.setRows([{ cards: [{ title: "a" }, { title: "b" }] }, { cards: [{ title: "c" }] }]);
+      return { browser, header, selected, headerFocus };
+    };
+
+    it("opens on the header, scrolled to the top", () => {
+      const { browser, header, headerFocus } = make();
+
+      expect(browser.position).toBeNull();
+      expect(header.classList.contains("is-focused")).toBe(true);
+      expect(browser.element.querySelector(".card.is-focused")).toBeNull();
+      expect(headerFocus).toHaveBeenCalled();
+    });
+
+    it("moves to the first row on down or OK without opening anything", () => {
+      for (const action of ["down", "enter"] as const) {
+        const { browser, header, selected } = make();
+        expect(browser.onAction(action)).toBe(true);
+        expect(browser.position).toEqual({ row: 0, col: 0 });
+        expect(header.classList.contains("is-focused")).toBe(false);
+        expect(selected).toEqual([]);
+      }
+    });
+
+    it("comes back to the header from the first row, and returns to the same card", () => {
+      const { browser, header } = make();
+      browser.onAction("down");
+      browser.onAction("right");
+      browser.onAction("down");
+
+      browser.onAction("up");
+      expect(browser.position).toEqual({ row: 0, col: 1 });
+      expect(browser.onAction("up")).toBe(true);
+      expect(browser.position).toBeNull();
+      expect(header.classList.contains("is-focused")).toBe(true);
+      expect((browser.element.querySelector(".rows__body") as HTMLElement).style.transform).toBe("translateY(0px)");
+
+      expect(browser.onAction("up")).toBe(false);
+      expect(browser.onAction("left")).toBe(false);
+      browser.onAction("down");
+      expect(browser.position).toEqual({ row: 0, col: 1 });
+    });
+
+    it("is not a stop on touch screens, which scroll natively", () => {
+      document.documentElement.classList.add("touch");
+      try {
+        const { browser, header } = make();
+        expect(browser.position).toEqual({ row: 0, col: 0 });
+        expect(browser.onAction("up")).toBe(false);
+        expect(header.classList.contains("is-focused")).toBe(false);
+      } finally {
+        document.documentElement.classList.remove("touch");
+      }
+    });
+  });
+
   it("never slides a fixed row sideways", () => {
     const browser = new RowsBrowser(() => undefined);
     browser.setRows([{ cards: [{ title: "a" }, { title: "b" }, { title: "c" }], fixed: true }]);
@@ -318,6 +382,57 @@ describe("screens", () => {
     expect(view.element.querySelector(".card__subtitle")?.textContent).toBe("50 min");
     const subtitles = [...view.element.querySelectorAll(".card__subtitle")].map((e) => e.textContent);
     expect(subtitles).toEqual(["50 min", "Episode 2 · 50 min"]);
+  });
+
+  it("show page opens on the show, with the episodes one step down", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", video_id: null });
+    const episodes = [item({ id: "e1", title: "Avsnitt 1" }), item({ id: "e2", title: "Avsnitt 2" })];
+    const details = { item: show, seasons: [{ name: "Säsong 1", episodes }], kicker: null };
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": details });
+    const view = showView(context(api), show);
+    view.onShow();
+    await flush();
+    const header = view.element.querySelector(".details")!;
+    const panel = view.element.querySelector<HTMLElement>(".info")!;
+
+    expect(header.classList.contains("is-focused")).toBe(true);
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Episodes");
+    expect(panel.hidden).toBe(true);
+
+    view.onAction("down");
+    expect(header.classList.contains("is-focused")).toBe(false);
+    expect(panel.hidden).toBe(false);
+    expect(panel.textContent).toContain("Avsnitt 1");
+
+    view.onAction("up");
+    expect(header.classList.contains("is-focused")).toBe(true);
+    expect(panel.hidden).toBe(true);
+  });
+
+  it("show page has no hint on touch screens, where the show is never focused", async () => {
+    document.documentElement.classList.add("touch");
+    try {
+      const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", video_id: null });
+      const details = { item: show, seasons: [{ name: "Säsong 1", episodes: [item({ id: "e1" })] }], kicker: null };
+      const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": details });
+      const view = showView(context(api), show);
+      view.onShow();
+      await flush();
+
+      expect(view.element.querySelector(".details__hint")).toBeNull();
+    } finally {
+      document.documentElement.classList.remove("touch");
+    }
+  });
+
+  it("show page without episodes has no hint", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", video_id: null });
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": { item: show, seasons: [], kicker: null } });
+    const view = showView(context(api), show);
+    view.onShow();
+    await flush();
+
+    expect(view.element.querySelector(".details__hint")).toBeNull();
   });
 
   it("categories open a category page", async () => {
