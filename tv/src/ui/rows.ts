@@ -24,6 +24,8 @@ export interface RowsOptions {
   svtText?: SvtText;
   /** Told whenever focus lands on a card. */
   onFocus?: (row: number, col: number) => void;
+  /** How much of the bottom of the rows something else covers, such as the info panel. */
+  coveredBelow?: () => number;
   /** Cards with nothing to show before opening (menu buttons, categories) open on the first tap. */
   opensOnFirstTap?: (row: number, col: number) => boolean;
 }
@@ -105,6 +107,14 @@ export class RowsBrowser {
     this.tapped = null;
   }
 
+  /** Scrolls again to the focused card, e.g. after what covers the rows changed size. */
+  relayout(): void {
+    const position = this.grid.position;
+    if (!position || isTouch()) return;
+    const row = this.rows[position.row];
+    this.slideTo(row, row.cards[position.col], position.row);
+  }
+
   get position(): { row: number; col: number } | null {
     return this.grid.position;
   }
@@ -168,7 +178,12 @@ export class RowsBrowser {
     if (!row.model.fixed) {
       row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
     }
-    const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
+    let top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
+    const covered = this.options.coveredBelow?.() ?? 0;
+    if (covered > 0) {
+      const rowBottom = row.element.getBoundingClientRect().bottom - this.body.getBoundingClientRect().top;
+      top = Math.max(top, Math.round(rowBottom - (this.element.clientHeight - covered)));
+    }
     this.body.style.transform = `translateY(${-top}px)`;
   }
 

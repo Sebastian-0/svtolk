@@ -148,6 +148,8 @@ describe("settings", () => {
   it("uses the page origin only when served over http", () => {
     expect(defaultServerUrl({ protocol: "http:", origin: "http://pi:8000" })).toBe("http://pi:8000");
     expect(defaultServerUrl({ protocol: "file:", origin: "null" })).toBe("");
+    expect(defaultServerUrl({ protocol: "file:", origin: "null" }, "192.168.0.156:8765")).toBe("http://192.168.0.156:8765");
+    expect(defaultServerUrl({ protocol: "http:", origin: "http://pi:8000" }, "192.168.0.156:8765")).toBe("http://pi:8000");
   });
 });
 

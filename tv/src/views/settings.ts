@@ -209,6 +209,8 @@ export class SettingsView implements View {
     this.thumbnailList.replaceChildren(
       ...chips(Row.Thumbnails, modes.map((mode) => ({ label: t(mode.label), selected: mode.value === this.thumbnails }))),
     );
+    const focused = this.element.querySelector<HTMLElement>(".is-focused");
+    focused?.scrollIntoView?.({ block: "nearest" });
   }
 }
 

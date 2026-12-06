@@ -90,18 +90,20 @@ In VS Code, open the **Certificate Manager** from the Tizen sidebar and create a
 ```sh
 cd tv
 npm ci
-npm run build
+PI_ADDRESS=192.168.1.20:8765 npm run build     # your Pi's IP and port
 ```
+
+`PI_ADDRESS` builds the Pi's address into the app, so a fresh install connects without asking; it can be left out, and the app then asks on first start. Installing clears the app's saved settings on the TV, so with it set, only the languages and look need choosing again after an update.
 
 Open the `tv/dist` folder in VS Code (the folder holding `config.xml`, not `tv`) and choose **Run Project** in the Tizen sidebar. It packages and signs the app with your certificate profile, installs it and starts **SVTolk**.
 
-Alternatively, the script `./scripts/install-on-tv.sh <tv-ip> <profile-name>` builds, signs and installs from the command line. It uses the `tizen` and `sdb` tools; if they aren't under `~/tizen-studio`, point `TIZEN_CLI` and `SDB` at them (`find ~ -name sdb -type f` finds the latter).
+Alternatively, the script `PI_ADDRESS=<pi-ip>:<port> ./scripts/install-on-tv.sh <tv-ip> <profile-name>` builds, signs and installs from the command line. It uses the `tizen` and `sdb` tools; if they aren't under `~/tizen-studio`, point `TIZEN_CLI` and `SDB` at them (`find ~ -name sdb -type f` finds the latter).
 
 If the install fails with error **1010**, the certificate doesn't match this TV: create the profile again with the TV connected, choosing the existing author key.
 
 ### 6. First start
 
-Open **SVTolk** under Apps. It asks for the Pi's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
+Open **SVTolk** under Apps. Unless it was built with `PI_ADDRESS`, it asks for the Pi's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
 
 Run Project installs the app as well as starting it, so it stays under Apps afterwards: VS Code and the computer can be disconnected, and Developer Mode can stay on. The distributor certificate expires after a while; when installs start failing because of it, create the profile again with the existing author key.
 
@@ -112,7 +114,7 @@ Which changes need what:
 - **Changes under `server/`** (translation, catalogue, subtitles, thumbnails): update the Pi with `docker compose up -d --build` (see the main README). The installed TV app uses them straight away.
 - **Changes under `tv/`** (screens, menus, the info panel): reinstall on the TV. The installed app runs from its own copy of these files. Browsers and phones get the new version from the Pi at `/tv/` without reinstalling.
 
-To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5. Run Project installs over the existing app, and the TV keeps its settings (Pi address, languages, look). It only accepts the update when it is signed with the same author key as before.
+To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5, with `PI_ADDRESS` set. Run Project replaces the existing app and clears its saved settings: with `PI_ADDRESS` the Pi's address comes back by itself, and the languages and look need choosing again. The TV only accepts the update when it is signed with the same author key as before.
 
 ## Development
 

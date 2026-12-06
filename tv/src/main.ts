@@ -18,6 +18,9 @@ import { SettingsView } from "./views/settings";
 
 const SPLASH_MAX_MS = 10_000;
 
+/** Set at build time from the PI_ADDRESS environment variable; see build.mjs. */
+declare const __PI_ADDRESS__: string;
+
 function storage(): Storage | null {
   try {
     return window.localStorage;
@@ -52,7 +55,7 @@ function exitApp(): void {
 
 export function start(root: HTMLElement): void {
   const store = new SettingsStore(storage(), {
-    serverUrl: defaultServerUrl(window.location),
+    serverUrl: defaultServerUrl(window.location, typeof __PI_ADDRESS__ === "string" ? __PI_ADDRESS__ : ""),
     language: "en",
     subtitlesOn: true,
     look: "svtolk",
