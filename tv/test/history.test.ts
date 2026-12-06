@@ -148,6 +148,45 @@ describe("WatchHistory", () => {
     expect(history.version).toBe(version);
   });
 
+  it("merges another copy entry by entry, the newer one winning", () => {
+    let now = 0;
+    const mine = new WatchHistory(null, () => (now += 1));
+    const theirs = new WatchHistory(null, () => (now += 1));
+    mine.record(ep1, [], 1000, 3000);
+    theirs.record(ep1, [], 2000, 3000);
+    theirs.record(movie, [], 600, 6000);
+    mine.record({ ...ep2, show_title: "Other" }, [], 900, 3000);
+
+    mine.merge(theirs.state());
+    expect(mine.resumeAt(ep1)).toBe(2000);
+    expect(mine.resumeAt(movie)).toBe(600);
+    expect(mine.recent().map((r) => r.item.id)).toEqual(["e2", "m1", "e1"]);
+  });
+
+  it("keeps what was removed removed, unless added again later", () => {
+    let now = 0;
+    const mine = new WatchHistory(null, () => (now += 1));
+    const theirs = new WatchHistory(null, () => (now += 1));
+    theirs.record(movie, [], 600, 6000);
+    theirs.setLater(movie, true);
+    mine.merge(theirs.state());
+    mine.forget(movie);
+    mine.setLater(movie, false);
+
+    theirs.merge(mine.state());
+    expect(theirs.recent()).toEqual([]);
+    expect(theirs.later()).toEqual([]);
+    theirs.setLater(movie, true);
+    mine.merge(theirs.state());
+    expect(mine.isLater(movie)).toBe(true);
+  });
+
+  it("reads Watch later saved before entries had a time", () => {
+    const storage = memoryStorage();
+    storage.data.set("svt-tv-history", JSON.stringify({ progress: {}, recent: [], later: [movie] }));
+    expect(new WatchHistory(storage).later().map((i) => i.id)).toEqual(["m1"]);
+  });
+
   it("keeps where a rewatch was left when marked not seen", () => {
     const history = new WatchHistory(null);
     history.record(ep1, [], 2950, 3000);

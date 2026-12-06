@@ -21,6 +21,8 @@ export interface Recent {
   at: number;
   /** When its show's page was last asked for a next episode. */
   checked?: number;
+  /** When it was last changed without being watched, which mustn't move it up the list; merging compares this. */
+  changed?: number;
 }
 
 export interface Marks {
@@ -29,11 +31,22 @@ export interface Marks {
   seen?: boolean;
 }
 
-interface Saved {
+interface Later {
+  item: Item;
+  at: number;
+}
+
+/** The whole history as saved, here and on the Pi. */
+export interface HistoryState {
   progress: Record<string, Progress>;
   recent: Recent[];
   /** Shows and movies saved to watch later, newest first. */
-  later: Item[];
+  later: Later[];
+  /**
+   * When something was removed, by "progress:", "recent:" or "later:" and its id,
+   * so that merging with another copy that still has it doesn't bring it back.
+   */
+  deleted: Record<string, number>;
 }
 
 const KEY = "svt-tv-history";
@@ -45,6 +58,7 @@ const MAX_FOLLOWING = 25;
 const MAX_LATER = 100;
 const END_MARGIN_S = 120;
 const END_MARGIN_SHARE = 0.05;
+const KEEP_DELETED_MS = 180 * 24 * 3600 * 1000;
 
 /** Whether `position` counts as watched to the end: the credits started, or the last few minutes. */
 export function reachedEnd(item: Item, position: number, duration: number): boolean {
@@ -60,11 +74,34 @@ export function canWatchLater(item: Item): boolean {
   return item.kind === "show" || item.kind === "movie";
 }
 
+/** Fills in what older saves lack; Watch later used to hold bare items. */
+function normalize(saved: Partial<HistoryState> | null | undefined): HistoryState {
+  const later = (saved?.later ?? []) as (Later | Item)[];
+  return {
+    progress: saved?.progress ?? {},
+    recent: saved?.recent ?? [],
+    later: later.map((entry) => ("item" in entry ? entry : { item: entry, at: 0 })),
+    deleted: saved?.deleted ?? {},
+  };
+}
+
+/** Per id, the newer of the entries; the first one listed on a tie. */
+function newest<T extends { at: number; changed?: number }>(entries: T[], id: (entry: T) => string): Map<string, T> {
+  const time = (entry: T) => Math.max(entry.at, entry.changed ?? 0);
+  const byId = new Map<string, T>();
+  for (const entry of entries) {
+    const known = byId.get(id(entry));
+    if (!known || time(entry) > time(known)) byId.set(id(entry), entry);
+  }
+  return byId;
+}
+
 /** What was watched and how far, and what is saved for later, kept in the TV's own storage. */
 export class WatchHistory {
-  private saved: Saved;
+  private saved: HistoryState;
   /** Goes up with every change, so screens can tell when to redraw. */
   version = 0;
+  private readonly listeners: (() => void)[] = [];
 
   constructor(
     private readonly storage: Pick<Storage, "getItem" | "setItem"> | null,
@@ -73,17 +110,14 @@ export class WatchHistory {
     this.saved = this.load();
   }
 
-  private load(): Saved {
+  private load(): HistoryState {
     try {
       const raw = this.storage?.getItem(KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as Partial<Saved>;
-        return { progress: saved.progress ?? {}, recent: saved.recent ?? [], later: saved.later ?? [] };
-      }
+      if (raw) return normalize(JSON.parse(raw) as Partial<HistoryState>);
     } catch {
       // Unreadable storage; start over.
     }
-    return { progress: {}, recent: [], later: [] };
+    return normalize(null);
   }
 
   /** `changed` is false when nothing shown is affected, so screens needn't redraw. */
@@ -94,6 +128,48 @@ export class WatchHistory {
     } catch {
       // Storage full or blocked; the history lasts until the app closes.
     }
+    for (const listener of this.listeners) listener();
+  }
+
+  /** Told after every change, e.g. to copy it to the Pi. */
+  onChange(listener: () => void): void {
+    this.listeners.push(listener);
+  }
+
+  /** A copy of everything, to save elsewhere. */
+  state(): HistoryState {
+    return JSON.parse(JSON.stringify(this.saved)) as HistoryState;
+  }
+
+  /**
+   * Takes in another copy of the history, such as the Pi's: per entry the newer
+   * one wins, and whatever either copy removed stays removed.
+   */
+  merge(other: Partial<HistoryState>): void {
+    const theirs = normalize(other);
+    const deleted = { ...this.saved.deleted };
+    for (const [id, at] of Object.entries(theirs.deleted)) deleted[id] = Math.max(at, deleted[id] ?? 0);
+    const alive = (id: string, at: number) => (deleted[id] ?? -Infinity) < at;
+    const progress = new Map(Object.entries(theirs.progress));
+    for (const [id, mine] of Object.entries(this.saved.progress)) {
+      const other = progress.get(id);
+      if (!other || mine.at >= other.at) progress.set(id, mine);
+    }
+    const byTime = <T extends { at: number }>(a: T, b: T) => b.at - a.at;
+    this.saved = {
+      progress: Object.fromEntries([...progress].filter(([id, p]) => alive(`progress:${id}`, p.at))),
+      recent: [...newest([...this.saved.recent, ...theirs.recent], (r) => r.key).values()]
+        .filter((r) => alive(`recent:${r.key}`, r.at))
+        .sort(byTime)
+        .slice(0, MAX_RECENT),
+      later: [...newest([...this.saved.later, ...theirs.later], (l) => l.item.id).values()]
+        .filter((l) => alive(`later:${l.item.id}`, l.at))
+        .sort(byTime)
+        .slice(0, MAX_LATER),
+      deleted,
+    };
+    this.prune();
+    this.save();
   }
 
   progress(item: Item): Progress | null {
@@ -162,6 +238,7 @@ export class WatchHistory {
     const recent = this.saved.recent.find((r) => r.key === key);
     if (!recent) return;
     recent.checked = this.now();
+    recent.changed = recent.checked;
     this.save(false);
   }
 
@@ -178,7 +255,7 @@ export class WatchHistory {
     const ids = (r: { item: Item; following: Item[] }) => [r.item.id, ...r.following.map((e) => e.id)].join();
     next.following = next.following.slice(0, MAX_FOLLOWING);
     if (ids(next) === ids(recent)) return;
-    Object.assign(recent, next);
+    Object.assign(recent, next, { changed: this.now() });
     this.save();
   }
 
@@ -189,9 +266,11 @@ export class WatchHistory {
 
   /** Takes `item` off the recent list, e.g. after SVT removed it. */
   forget(item: Item): void {
-    const before = this.saved.recent.length;
+    const gone = this.saved.recent.filter((r) => r.item.id === item.id);
+    if (!gone.length) return;
+    for (const r of gone) this.saved.deleted[`recent:${r.key}`] = this.now();
     this.saved.recent = this.saved.recent.filter((r) => r.item.id !== item.id);
-    if (this.saved.recent.length !== before) this.save();
+    this.save();
   }
 
   /**
@@ -208,11 +287,12 @@ export class WatchHistory {
         this.saved.progress[id] = { position: 0, duration: previous?.duration ?? item.duration_s ?? 0, finished: true, at };
         this.finished(item);
         const recent = this.saved.recent.find((r) => r.item.id === item.id);
-        if (recent) Object.assign(recent, this.moveOn(item, recent.following));
+        if (recent) Object.assign(recent, this.moveOn(item, recent.following), { changed: at });
       } else if (previous && previous.position > 0) {
         this.saved.progress[id] = { ...previous, finished: false, at };
-      } else {
+      } else if (previous) {
         delete this.saved.progress[id];
+        this.saved.deleted[`progress:${id}`] = at;
       }
     }
     this.prune();
@@ -226,24 +306,35 @@ export class WatchHistory {
   }
 
   private finished(item: Item): void {
-    if (item.kind === "movie") this.saved.later = this.saved.later.filter((i) => i.id !== item.id);
+    if (item.kind === "movie" && this.isLater(item)) this.removeLater(item);
   }
 
   later(): Item[] {
-    return [...this.saved.later];
+    return this.saved.later.map((l) => l.item);
   }
 
   isLater(item: Item): boolean {
-    return this.saved.later.some((i) => i.id === item.id);
+    return this.saved.later.some((l) => l.item.id === item.id);
   }
 
   setLater(item: Item, later: boolean): void {
-    const rest = this.saved.later.filter((i) => i.id !== item.id);
-    this.saved.later = later && canWatchLater(item) ? [item, ...rest].slice(0, MAX_LATER) : rest;
+    if (later && canWatchLater(item)) {
+      const rest = this.saved.later.filter((l) => l.item.id !== item.id);
+      this.saved.later = [{ item, at: this.now() }, ...rest].slice(0, MAX_LATER);
+    } else {
+      this.removeLater(item);
+    }
     this.save();
   }
 
+  private removeLater(item: Item): void {
+    this.saved.later = this.saved.later.filter((l) => l.item.id !== item.id);
+    this.saved.deleted[`later:${item.id}`] = this.now();
+  }
+
   private prune(): void {
+    const oldest = this.now() - KEEP_DELETED_MS;
+    for (const [id, at] of Object.entries(this.saved.deleted)) if (at < oldest) delete this.saved.deleted[id];
     const entries = Object.entries(this.saved.progress);
     if (entries.length <= MAX_PROGRESS) return;
     entries.sort(([, a], [, b]) => b.at - a.at);
