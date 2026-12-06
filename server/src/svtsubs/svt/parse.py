@@ -63,7 +63,8 @@ def parse_item(
     path = (raw.get("urls") or {}).get("svtplay") or ""
     if not path:
         return None
-    show_title = (raw.get("parent") or {}).get("name")
+    parent = raw.get("parent") or {}
+    show_title = parent.get("name")
     position = raw.get("positionInSeason") or ""
     if season is None and (match := _POSITION.search(position)):
         season = int(match.group(1))
@@ -87,6 +88,7 @@ def parse_item(
         # numbers are SVT's internal counters, shared across editions.
         episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
+        show_path=(parent.get("urls") or {}).get("svtplay") or None,
         available_from=_valid_from(raw) if upcoming else None,
         credits_at=(
             _seconds(raw.get("endCreditStart")) if kind is ItemKind.EPISODE else None

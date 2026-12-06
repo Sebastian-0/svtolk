@@ -15,6 +15,7 @@ import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
 import { type KeyIcon, keyIcon } from "./keyIcons";
 import { languageName, t } from "../i18n";
+import { nextEpisodes } from "../views/screens";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -77,7 +78,7 @@ export class PlayerView implements View {
     private readonly attach: AttachStream,
     private readonly languages: () => Language[],
     dialogTimers?: Timers,
-    private readonly following: Item[] = [],
+    private following: Item[] = [],
   ) {
     this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
@@ -203,6 +204,7 @@ export class PlayerView implements View {
     if (this.startAt > 0) this.resumedFrom = this.startAt;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message), this.startAt);
     this.lastSaved = Date.now();
+    if (this.following.length === 0) void this.findFollowing();
     this.setNotice("");
     this.showOsd();
     this.hasSubtitles = playback.has_subtitles;
@@ -355,6 +357,21 @@ export class PlayerView implements View {
     this.notice.hidden = !text;
     if (hideAfterMs) {
       this.noticeTimer = window.setTimeout(() => (this.notice.hidden = true), hideAfterMs);
+    }
+  }
+
+  /** Started where the next episodes weren't known, such as the start page: looks them up on the show's page. */
+  private async findFollowing(): Promise<void> {
+    const showPath = this.item.kind === "episode" ? this.item.show_path : null;
+    if (!showPath) return;
+    try {
+      const details = await this.ctx.api.details(showPath);
+      for (const season of details.seasons) {
+        const index = season.episodes.findIndex((e) => e.id === this.item.id);
+        if (index >= 0 && this.following.length === 0) this.following = nextEpisodes(season.episodes, index);
+      }
+    } catch {
+      // Without them there is just no Next episode.
     }
   }
 

@@ -722,6 +722,25 @@ describe("Watch history", () => {
     player.onHide();
   });
 
+  it("looks up the next episodes on the show's page when started without them, as from the start page", async () => {
+    const ep1 = item({ show_path: "/bron" });
+    const ep2 = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2 });
+    const details = { item: item({ kind: "show", id: "s1", video_id: null }), seasons: [{ name: "S1", episodes: [ep1, ep2] }] };
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false }, "/api/catalog/details?path=%2Fbron": details });
+    const ctx = context(api);
+    const replace = vi.spyOn(ctx.router, "replace").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, ep1, fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    loaded(player.video);
+    setTime(player.video, 3000);
+    player.render();
+    player.video.dispatchEvent(new Event("ended"));
+
+    expect((replace.mock.calls[0][0] as PlayerView).page.title).toContain("Avsnitt 2");
+    expect(ctx.history.forShow("Bron")?.item.id).toBe("e2");
+  });
+
   it("doesn't remember live broadcasts", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, live: true, has_subtitles: false } });
     const ctx = context(api);

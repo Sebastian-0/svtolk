@@ -80,7 +80,10 @@
         "number": 1,
         "positionInSeason": "Säsong 1 — Avsnitt 1",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -105,7 +108,10 @@
         "number": 2,
         "positionInSeason": "Säsong 1 — Avsnitt 2",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -130,7 +136,10 @@
         "number": 3,
         "positionInSeason": "Säsong 1 — Avsnitt 3",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -155,7 +164,10 @@
         "number": 4,
         "positionInSeason": "Säsong 1 — Avsnitt 4",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -180,7 +192,10 @@
         "number": 5,
         "positionInSeason": "Säsong 1 — Avsnitt 5",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -205,7 +220,10 @@
         "number": 6,
         "positionInSeason": "Säsong 1 — Avsnitt 6",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -230,7 +248,10 @@
         "number": 7,
         "positionInSeason": "Säsong 1 — Avsnitt 7",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        },
        {
@@ -255,7 +276,10 @@
         "number": 8,
         "positionInSeason": "Säsong 1 — Avsnitt 8",
         "parent": {
-         "name": "Charles Dickens: Lilla Dorrit"
+         "name": "Charles Dickens: Lilla Dorrit",
+         "urls": {
+          "svtplay": "/charles-dickens-lilla-dorrit"
+         }
         }
        }
       ]
@@ -284,7 +308,10 @@
       "number": 1,
       "positionInSeason": "Säsong 1 — Avsnitt 1",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -309,7 +336,10 @@
       "number": 2,
       "positionInSeason": "Säsong 1 — Avsnitt 2",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -334,7 +364,10 @@
       "number": 3,
       "positionInSeason": "Säsong 1 — Avsnitt 3",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -359,7 +392,10 @@
       "number": 4,
       "positionInSeason": "Säsong 1 — Avsnitt 4",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -384,7 +420,10 @@
       "number": 5,
       "positionInSeason": "Säsong 1 — Avsnitt 5",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -409,7 +448,10 @@
       "number": 6,
       "positionInSeason": "Säsong 1 — Avsnitt 6",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -434,7 +476,10 @@
       "number": 7,
       "positionInSeason": "Säsong 1 — Avsnitt 7",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      },
      {
@@ -459,7 +504,10 @@
       "number": 8,
       "positionInSeason": "Säsong 1 — Avsnitt 8",
       "parent": {
-       "name": "Charles Dickens: Lilla Dorrit"
+       "name": "Charles Dickens: Lilla Dorrit",
+       "urls": {
+        "svtplay": "/charles-dickens-lilla-dorrit"
+       }
       }
      }
     ]

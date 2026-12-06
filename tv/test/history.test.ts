@@ -64,13 +64,6 @@ describe("WatchHistory", () => {
     expect(history.resumeAt(ep2)).toBe(1200);
   });
 
-  it("knows the next episodes from the show's entry when started without them, as from the start page", () => {
-    const history = new WatchHistory(null);
-    history.record(ep1, [ep2, ep3], 1000, 3000);
-    history.record(ep2, [], 2990, 3000);
-    expect(history.forShow("Bron")?.item.id).toBe("e3");
-  });
-
   it("doesn't offer a copy-protected next episode", () => {
     const history = new WatchHistory(null);
     history.record(ep1, [{ ...ep2, drm: true }], 2950, 3000);

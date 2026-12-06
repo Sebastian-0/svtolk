@@ -31,6 +31,8 @@ class Item(_Frozen):
     season: int | None = None
     episode: int | None = None
     show_title: str | None = None
+    show_path: str | None = None
+    """Episodes only: the svtplay.se path of the episode's show."""
     available_from: datetime | None = None
     """Only set while the item hasn't aired yet; it can't be played before then."""
     credits_at: int | None = None

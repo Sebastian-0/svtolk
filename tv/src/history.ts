@@ -121,7 +121,6 @@ export class WatchHistory {
       at,
     };
     const key = recentKey(item);
-    if (following.length === 0) following = this.followingFromRecent(key, item);
     const next = done && !following[0]?.drm ? following[0] : undefined;
     const entry: Recent = {
       key,
@@ -132,15 +131,6 @@ export class WatchHistory {
     this.saved.recent = [entry, ...this.saved.recent.filter((r) => r.key !== entry.key)].slice(0, MAX_RECENT);
     this.prune();
     this.save();
-  }
-
-  /** Started somewhere that doesn't know the next episodes, such as the start page: what the show's entry knew. */
-  private followingFromRecent(key: string, item: Item): Item[] {
-    const recent = this.saved.recent.find((r) => r.key === key);
-    if (!recent) return [];
-    if (recent.item.id === item.id) return recent.following;
-    const at = recent.following.findIndex((e) => e.id === item.id);
-    return at >= 0 ? recent.following.slice(at + 1) : [];
   }
 
   /** Newest first. */
