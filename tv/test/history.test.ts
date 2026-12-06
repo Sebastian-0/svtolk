@@ -108,6 +108,46 @@ describe("WatchHistory", () => {
     expect(history.later()).toEqual([]);
   });
 
+  it("moves on when the show's page lists an episode that wasn't out when the last one was finished", () => {
+    const history = new WatchHistory(null);
+    history.record({ ...ep2, show_path: "/bron" }, [], 2990, 3000);
+    expect(history.waiting().map((r) => r.item.id)).toEqual(["e2"]);
+
+    history.updateShow("Bron", [{ name: "Säsong 1", episodes: [ep1, ep2] }]);
+    expect(history.forShow("Bron")?.item.id).toBe("e2");
+    history.updateShow("Bron", [{ name: "Säsong 1", episodes: [ep1, ep2, ep3] }]);
+    expect(history.forShow("Bron")?.item.id).toBe("e3");
+    expect(history.waiting()).toEqual([]);
+  });
+
+  it("lists the shows waiting for an episode least recently asked first", () => {
+    let now = 0;
+    const history = new WatchHistory(null, () => (now += 1));
+    const finish = (title: string) =>
+      history.record(item({ id: title, video_id: title, show_title: title, show_path: `/${title}` }), [], 2990, 3000);
+    finish("a");
+    finish("b");
+    history.record(item({ id: "x", video_id: "x", show_title: "x", show_path: null }), [], 2990, 3000);
+    expect(history.waiting().map((r) => r.key)).toEqual(["show:b", "show:a"]);
+    const version = history.version;
+    history.checked("show:b");
+    expect(history.waiting().map((r) => r.key)).toEqual(["show:a", "show:b"]);
+    expect(history.version).toBe(version);
+  });
+
+  it("learns the episodes after one being watched, and leaves a show alone when the episode is gone", () => {
+    const history = new WatchHistory(null);
+    history.record(ep1, [], 1000, 3000);
+    history.updateShow("Bron", [{ name: "Säsong 1", episodes: [ep1, ep2] }]);
+    expect(history.forShow("Bron")?.following.map((e) => e.id)).toEqual(["e2"]);
+    expect(history.forShow("Bron")?.item.id).toBe("e1");
+
+    const version = history.version;
+    history.updateShow("Bron", [{ name: "Säsong 1", episodes: [ep2, ep3] }]);
+    history.updateShow("Bron", [{ name: "Säsong 1", episodes: [ep1, ep2] }]);
+    expect(history.version).toBe(version);
+  });
+
   it("keeps where a rewatch was left when marked not seen", () => {
     const history = new WatchHistory(null);
     history.record(ep1, [], 2950, 3000);

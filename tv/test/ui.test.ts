@@ -3,7 +3,8 @@ import { itemCard, renderCard, blurb } from "../src/ui/card";
 import { RowsBrowser } from "../src/ui/rows";
 import { Router, type View } from "../src/ui/router";
 import { BrowseView } from "../src/views/browse";
-import { categoriesView, homeView, showView, nextEpisodes } from "../src/views/screens";
+import { categoriesView, homeView, showView } from "../src/views/screens";
+import { nextEpisodes } from "../src/episodes";
 import { SearchView } from "../src/views/search";
 import { SettingsView } from "../src/views/settings";
 import { context, fakeApi, flush, item, rows } from "./helpers";
@@ -318,12 +319,41 @@ describe("RowsBrowser", () => {
 });
 
 describe("nextEpisodes", () => {
-  it("lists the following episodes only for a season in watching order", () => {
-    const eps = [1, 2, 3].map((n) => item({ id: `e${n}`, episode: n }));
-    expect(nextEpisodes(eps, 0).map((e) => e.id)).toEqual(["e2", "e3"]);
-    expect(nextEpisodes(eps, 2)).toEqual([]);
-    expect(nextEpisodes([...eps].reverse(), 0)).toEqual([]);
-    expect(nextEpisodes([item({ episode: null }), item({ episode: null })], 0)).toEqual([]);
+  const season = (name: string, n: number, count = 3) => ({
+    name,
+    episodes: Array.from({ length: count }, (_, i) => item({ id: `s${n}e${i + 1}`, episode: i + 1 })),
+  });
+
+  it("lists the rest of the season, then the numbered seasons after it in order", () => {
+    const seasons = [season("Säsong 2", 2, 2), season("Säsong 1", 1), season("Säsong 3", 3, 1)];
+    const ids = (from: string) => nextEpisodes(seasons, item({ id: from })).map((e) => e.id);
+    expect(ids("s1e2")).toEqual(["s1e3", "s2e1", "s2e2", "s3e1"]);
+    expect(ids("s3e1")).toEqual([]);
+  });
+
+  it("doesn't run from a season into specials, or out of one", () => {
+    const seasons = [season("Säsong 6", 6, 2), season("Julspecial säsong 6", 7, 1)];
+    expect(nextEpisodes(seasons, item({ id: "s6e2" }))).toEqual([]);
+    expect(nextEpisodes(seasons, item({ id: "s7e1" }))).toEqual([]);
+  });
+
+  it("stops at a season that can't be followed instead of skipping it", () => {
+    const outOfOrder = { name: "Säsong 2", episodes: season("Säsong 2", 2).episodes.reverse() };
+    expect(nextEpisodes([season("Säsong 1", 1, 1), outOfOrder, season("Säsong 3", 3)], item({ id: "s1e1" }))).toEqual([]);
+    expect(nextEpisodes([season("Säsong 1", 1, 1), season("Säsong 3", 3)], item({ id: "s1e1" }))).toEqual([]);
+  });
+
+  it("follows the section an episode can be followed in when it is listed twice", () => {
+    const latest = { name: "Senaste", episodes: season("Säsong 1", 1).episodes.reverse() };
+    expect(nextEpisodes([latest, season("Säsong 1", 1)], item({ id: "s1e2" })).map((e) => e.id)).toEqual(["s1e3"]);
+  });
+
+  it("offers nothing for seasons out of watching order, or episodes not listed", () => {
+    const reversed = { name: "Säsong 1", episodes: season("Säsong 1", 1).episodes.reverse() };
+    expect(nextEpisodes([reversed], item({ id: "s1e3" }))).toEqual([]);
+    const unnumbered = { name: "Nyheter", episodes: [item({ id: "a", episode: null }), item({ id: "b", episode: null })] };
+    expect(nextEpisodes([unnumbered], item({ id: "a" }))).toEqual([]);
+    expect(nextEpisodes([season("Säsong 1", 1)], item({ id: "x" }))).toEqual([]);
   });
 });
 
@@ -504,6 +534,39 @@ describe("screens", () => {
 
     view.onAction("down");
     expect(view.element.querySelector(".card.is-focused .card__title")?.textContent).toBe("Avsnitt 2");
+  });
+
+  it("home asks the pages of shows waiting for an episode whether one has come out", async () => {
+    const ep2 = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2, show_path: "/bron" });
+    const ep3 = item({ id: "e3", video_id: "v3", title: "Avsnitt 3", episode: 3, show_path: "/bron" });
+    const details = { item: item({ kind: "show", id: "s1", video_id: null }), seasons: [{ name: "Säsong 1", episodes: [ep2, ep3] }] };
+    const { api, calls } = fakeApi({ "/api/catalog/start": rows(), "/api/catalog/details?path=%2Fbron": details });
+    const ctx = context(api);
+    ctx.history.record(ep2, [], 2990, 3000);
+    const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+    view.onShow();
+    await flush();
+
+    expect(calls).toContain("GET /api/catalog/details?path=%2Fbron");
+    const recent = view.element.querySelectorAll(".row")[1];
+    expect(recent.querySelector(".card__title")?.textContent).toBe("Avsnitt 3");
+  });
+
+  it("show page continues into the next season", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+    const s1 = [1, 2].map((n) => item({ id: `a${n}`, video_id: `va${n}`, title: `S1 Avsnitt ${n}`, episode: n }));
+    const s2 = [1, 2].map((n) => item({ id: `b${n}`, video_id: `vb${n}`, title: `S2 Avsnitt ${n}`, episode: n }));
+    const details = { item: show, seasons: [{ name: "Säsong 1", episodes: s1 }, { name: "Säsong 2", episodes: s2 }] };
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Fbron": details });
+    const ctx = context(api);
+    ctx.history.record(s1[1], [], 2990, 3000);
+    const view = showView(ctx, show);
+    view.onShow();
+    await flush();
+
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Next: S2 Avsnitt 1EpisodesHold OK: more");
+    view.onAction("down");
+    expect(view.element.querySelector(".card.is-focused .card__title")?.textContent).toBe("S2 Avsnitt 1");
   });
 
   it("show page offers the next episode once one is finished", async () => {

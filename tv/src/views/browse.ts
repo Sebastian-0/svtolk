@@ -21,6 +21,8 @@ export interface Entry {
   item?: Item;
   /** What holding OK on the card offers. */
   actions?: () => MenuChoice[][];
+  /** Keeps focus on the card when redrawn with another item, as a show's Recently watched card is. */
+  key?: string;
 }
 
 export interface EntryRow {
@@ -37,15 +39,20 @@ export function itemEntry(ctx: AppContext, item: Item): Entry {
   return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { open }) };
 }
 
-export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []): Entry {
+/** `following` is worked out when the episode is opened, as for a long show it is most of the show. */
+export function episodeEntry(ctx: AppContext, item: Item, following: () => Item[] = () => []): Entry {
   const number =
     item.episode !== null && !item.title.includes(`Avsnitt ${item.episode}`) ? t("episode", { n: item.episode }) : "";
   const airs = airsAt(item);
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), svtSubtitle: undefined, subtitle, ...ctx.history.marks(item) };
-  const open = (fromStart: boolean) => ctx.openItem(item, following, fromStart);
+  const open = (fromStart: boolean) => ctx.openItem(item, following(), fromStart);
   return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { inShow: true, open }) };
+}
+
+function entryKey(entry: Entry): string | undefined {
+  return entry.key ?? entry.item?.id;
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
@@ -140,7 +147,7 @@ export class BrowseView implements View {
   }
 
   /** Redraws the cards if what was watched changed. */
-  private refresh(): void {
+  refresh(): void {
     if (this.history && this.history.version !== this.historyVersion) this.show();
   }
 
@@ -198,20 +205,21 @@ export class BrowseView implements View {
     if (focused) this.refocus(focused);
   }
 
-  private focusedItem(): { row: number; title?: string; item: Item } | null {
+  private focusedItem(): { row: number; title?: string; key: string } | null {
     const position = this.browser.position;
-    const item = position && this.rows[position.row]?.entries[position.col]?.item;
-    return position && item ? { row: position.row, title: this.rows[position.row].title, item } : null;
+    const entry = position && this.rows[position.row]?.entries[position.col];
+    const key = entry ? entryKey(entry) : undefined;
+    return position && key ? { row: position.row, title: this.rows[position.row].title, key } : null;
   }
 
   /**
    * Back in the same row, found by its title if rows were added above it: on the
    * same card, or at the row's start when that is gone, as in the recent row.
    */
-  private refocus(focused: { row: number; title?: string; item: Item }): void {
+  private refocus(focused: { row: number; title?: string; key: string }): void {
     const titled = focused.title === undefined ? -1 : this.rows.findIndex((r) => r.title === focused.title);
     const row = titled >= 0 ? titled : focused.row;
-    const col = this.rows[row]?.entries.findIndex((e) => e.item?.id === focused.item.id) ?? -1;
+    const col = this.rows[row]?.entries.findIndex((e) => entryKey(e) === focused.key) ?? -1;
     this.browser.focus(row, Math.max(col, 0));
   }
 
