@@ -20,6 +20,6 @@ export interface AppContext {
   image(src: string | null): string | null;
   /** Translates SVT's own text into the menu language. */
   catalog: CatalogTranslator;
-  /** Opens a show's page, or plays an episode, movie or clip. */
-  openItem(item: Item): void;
+  /** Opens a show's page, or plays an episode, movie or clip; `following` are the episodes after it, for Next episode. */
+  openItem(item: Item, following?: Item[]): void;
 }

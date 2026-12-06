@@ -28,14 +28,14 @@ export function itemEntry(ctx: AppContext, item: Item): Entry {
   return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item), item };
 }
 
-export function episodeEntry(ctx: AppContext, item: Item): Entry {
+export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []): Entry {
   const number =
     item.episode !== null && !item.title.includes(`Avsnitt ${item.episode}`) ? t("episode", { n: item.episode }) : "";
   const airs = airsAt(item);
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), svtSubtitle: undefined, subtitle };
-  return { card, select: () => ctx.openItem(item), item };
+  return { card, select: () => ctx.openItem(item, following), item };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */

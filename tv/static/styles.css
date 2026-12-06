@@ -261,3 +261,9 @@ html, body {
 @media (pointer: coarse) and (max-height: 600px) and (orientation: landscape) {
   :root { font-size: calc(100vh / 30); }
 }
+
+.player__skip {
+  position: absolute; right: 4rem; bottom: 24%; padding: 0.9rem 1.8rem; border: 0; border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.94); color: #000; font: inherit; font-size: 1.5rem; font-weight: 700;
+  outline: 0.25rem solid var(--focus); outline-offset: 0.25rem; box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.5);
+}
