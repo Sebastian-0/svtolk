@@ -1,0 +1,71 @@
+# tv-app
+
+Watch SVT Play with subtitles in a language you can read. SVT publishes Swedish subtitles as text; this project translates them with an LLM and shows them with the video.
+
+This is an independent hobby project, not affiliated with or endorsed by SVT.
+
+It has two parts:
+
+1. **Backend** – runs on a Raspberry Pi; reads SVT Play's catalogue, translates subtitles and caches them.
+2. **TV app** – a Samsung (Tizen) app for browsing SVT Play that streams straight from SVT and overlays translated subtitles fetched from the Pi. *(See `tv/`.)*
+
+Copy-protected (DRM) titles can't be played; they are marked as such. In practice these are mostly bought-in foreign films, which are usually in English anyway.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `server/` | Python backend (`svtsubs`): SVT client, subtitle translation and the HTTP API |
+| `deploy/` | Docker Compose for the Pi |
+| `tv/` | The Samsung TV app |
+
+### Backend components
+
+| Module | Responsibility |
+|---|---|
+| `svt/` | Reads SVT Play's catalogue (GraphQL) and video API into plain models; knows nothing about translation |
+| `subtitles/` | WebVTT parsing and output |
+| `translation/` | `Translator` interface, the batch pipeline, and two backends: Anthropic and any OpenAI-compatible API (OpenRouter, Ollama, …) |
+| `subtitle_service.py` | Fetches, translates and caches subtitles per video and language; reports progress while running |
+| `web/` | FastAPI app: the API under `/api` |
+
+## Running on the Raspberry Pi
+
+Needs a 64-bit Raspberry Pi OS with Docker.
+
+```sh
+git clone https://github.com/Sebastian-0/tv-app.git
+cd tv-app/deploy
+cp .env.example .env        # fill in an API key
+mkdir -p data
+docker compose up -d --build
+```
+
+Check it's up at `http://<pi-address>:8000/`.
+
+### Translation backends and cost
+
+Set in `deploy/.env`:
+
+- **Anthropic** (default): `ANTHROPIC_API_KEY` from console.anthropic.com. The default model is `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper and usually good enough for subtitles (`SVTSUBS_ANTHROPIC_MODEL`).
+- **OpenRouter or another OpenAI-compatible API:** `SVTSUBS_TRANSLATOR=openai`, plus `SVTSUBS_OPENAI_API_KEY` and `SVTSUBS_OPENAI_MODEL`. `SVTSUBS_OPENAI_BASE_URL` points elsewhere, e.g. a local Ollama at `http://host:11434/v1`.
+
+An hour of TV is roughly 600–900 subtitle lines. Each video and language is translated once and cached in `deploy/data/subtitles`, so rewatching costs nothing.
+
+When SVT offers both, the subtitles that cover all speech ("Svenska (allt tal)") are used rather than the ones that only translate foreign speech, since a non-Swedish speaker needs all of it.
+
+## Development
+
+```sh
+cd server
+python3 -m venv venv && . venv/bin/activate
+pip install -e '.[dev]'
+pytest                 # offline tests against recorded SVT responses
+pytest -m live         # also checks the real SVT API still looks the same
+mypy && black --check src tests
+SVTSUBS_TRANSLATOR=anthropic svtsubs --port 8000
+```
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). Bundled third-party files, such as the TV app's fonts, keep their own licenses, which are noted next to them.
