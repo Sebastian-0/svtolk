@@ -1,5 +1,6 @@
 import type { Category, Item } from "../api/types";
-import { formatAirTime, formatDuration, h } from "./dom";
+import { formatAirTime, formatDuration, t } from "../i18n";
+import { h } from "./dom";
 
 export interface CardModel {
   title: string;
@@ -12,7 +13,6 @@ export interface CardModel {
 }
 
 export const DRM_LABEL = "DRM";
-export const UPCOMING_LABEL = "Upcoming";
 
 export function airsAt(item: Item, now: Date = new Date()): Date | null {
   const when = item.available_from ? new Date(item.available_from) : null;
@@ -21,13 +21,13 @@ export function airsAt(item: Item, now: Date = new Date()): Date | null {
 
 export function itemCard(item: Item, imageUrl: string | null = item.image_url): CardModel {
   const airs = airsAt(item);
-  const lead = airs ? `Airs ${formatAirTime(airs)}` : item.subtitle;
+  const lead = airs ? t("airs", { when: formatAirTime(airs) }) : item.subtitle;
   const parts = [lead, formatDuration(item.duration_s)].filter(Boolean);
   return {
     title: item.title,
     subtitle: parts.join(" · "),
     imageUrl,
-    blockedReason: item.drm ? DRM_LABEL : airs ? UPCOMING_LABEL : undefined,
+    blockedReason: item.drm ? DRM_LABEL : airs ? t("upcoming") : undefined,
     upcoming: airs !== null && !item.drm,
   };
 }

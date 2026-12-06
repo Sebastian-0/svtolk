@@ -3,6 +3,7 @@ import type { Category, Details, Item, Row } from "../api/types";
 import { categoryCard, menuCard } from "../ui/card";
 import { h } from "../ui/dom";
 import { BrowseView, type EntryRow, episodeEntry, itemEntry } from "./browse";
+import { t } from "../i18n";
 
 export interface Screens {
   search(): void;
@@ -18,15 +19,15 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
   const menu: EntryRow = {
     fixed: true,
     entries: [
-      { card: menuCard("Search"), select: screens.search },
-      { card: menuCard("Categories"), select: screens.categories },
-      { card: menuCard("Settings"), select: screens.settings },
+      { card: menuCard(t("search")), select: screens.search },
+      { card: menuCard(t("categories")), select: screens.categories },
+      { card: menuCard(t("settings")), select: screens.settings },
     ],
   };
   return new BrowseView(async () => [menu, ...itemRows(ctx, await ctx.api.start())], {
     header: ctx.look.brand(),
     className: "view--home",
-    page: { kind: "home", title: "Start" },
+    page: { kind: "home", title: t("start") },
   });
 }
 
@@ -46,7 +47,7 @@ export function categoriesView(ctx: AppContext): BrowseView {
           select: open(category),
         })),
       })),
-    { title: "Categories", page: { kind: "categories", title: "Categories" }, grid: true },
+    { title: t("categories"), page: { kind: "categories", title: t("categories") }, grid: true },
   );
 }
 
@@ -66,7 +67,7 @@ export function fillDetailsHeader(header: HTMLElement, details: Details, image: 
       { class: "details__text" },
       details.kicker ? h("p", { class: "details__kicker", text: details.kicker }) : null,
       h("h1", { class: "page-title", text: item.title }),
-      item.drm ? h("p", { class: "details__drm", text: "Copy-protected (DRM): can't be played in this app" }) : null,
+      item.drm ? h("p", { class: "details__drm", text: t("drmDetails") }) : null,
       h("p", { class: "details__description", text: item.description }),
     ),
   );

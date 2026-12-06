@@ -1,4 +1,5 @@
 import Hls from "hls.js";
+import { t } from "../i18n";
 
 const MAX_NETWORK_RETRIES = 3;
 
@@ -34,7 +35,7 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
       } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
         hls.recoverMediaError();
       } else {
-        onFatal(`Playback failed (${data.details})`);
+        onFatal(t("playbackFailedWith", { details: data.details }));
       }
     });
     hls.loadSource(url);
@@ -42,7 +43,7 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
     return { destroy: () => hls.destroy() };
   }
   video.src = url;
-  const onError = () => onFatal("Playback failed");
+  const onError = () => onFatal(t("playbackFailed"));
   video.addEventListener("error", onError);
   hideNativeSubtitles(video);
   return {

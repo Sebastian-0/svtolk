@@ -1,9 +1,10 @@
+import { t } from "../i18n";
 import { h } from "../ui/dom";
 import type { Look } from "./look";
 
 export const classic: Look = {
   id: "classic",
-  name: "Classic",
+  name: "lookClassic",
   className: "look-classic",
   thumbnailModes: [],
   image: (src) => src,
@@ -15,6 +16,6 @@ export const classic: Look = {
       "div",
       { class: "splash" },
       h("div", { class: "splash__name", text: "SVT Play" }),
-      h("div", { class: "splash__spinner", attrs: { "aria-label": "Loading" } }),
+      h("div", { class: "splash__spinner", attrs: { "aria-label": t("loading") } }),
     ),
 };

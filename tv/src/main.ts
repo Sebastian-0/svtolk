@@ -6,7 +6,8 @@ import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { airsAt } from "./ui/card";
-import { formatAirTime, h } from "./ui/dom";
+import { formatAirTime, menuLocale, setLocale, t } from "./i18n";
+import { h } from "./ui/dom";
 import { Router } from "./ui/router";
 import { applyLook, lookById } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
@@ -14,7 +15,6 @@ import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
 
 const SPLASH_MAX_MS = 10_000;
-const DRM_MESSAGE = "Copy-protected (DRM): SVT only allows this in its own app.";
 
 function storage(): Storage | null {
   try {
@@ -22,6 +22,12 @@ function storage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+function applyLocale(settings: Settings): void {
+  const locale = menuLocale(settings.menuLanguage);
+  setLocale(locale);
+  document.documentElement.lang = locale;
 }
 
 function exitApp(): void {
@@ -39,6 +45,7 @@ export function start(root: HTMLElement): void {
     thumbnails: "pixel",
   });
   let settings: Settings = store.load();
+  applyLocale(settings);
   const look = lookById(settings.look);
   applyLook(look, settings.thumbnails);
   let languages: Language[] = [];
@@ -71,9 +78,9 @@ export function start(root: HTMLElement): void {
     openItem: (item: Item) => {
       const airs = airsAt(item);
       if (item.drm) {
-        ctx.toast(DRM_MESSAGE);
+        ctx.toast(t("drmToast"));
       } else if (airs) {
-        ctx.toast(`Not out yet: SVT makes it available ${formatAirTime(airs)}.`);
+        ctx.toast(t("notOutYet", { when: formatAirTime(airs) }));
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
@@ -116,6 +123,7 @@ export function start(root: HTMLElement): void {
           return;
         }
         ctx.api = client;
+        applyLocale(settings);
         void loadLanguages();
         router.replace(homeView(ctx, screens));
       }),

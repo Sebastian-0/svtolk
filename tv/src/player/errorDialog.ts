@@ -2,6 +2,7 @@ import type { ErrorKind } from "../api/types";
 import type { Action } from "../input/keys";
 import type { Timers } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
+import { type MessageKey, t } from "../i18n";
 
 /** Server-reported kinds, plus "connection" for when the Pi itself can't be reached. */
 export type FailureKind = ErrorKind | "connection";
@@ -20,32 +21,12 @@ export interface Failure {
   offerSwedish: boolean;
 }
 
-const COPY: Record<FailureKind, { code: string; title: string; hint: string }> = {
-  config: {
-    code: "E-KEY",
-    title: "The translation service refused the request",
-    hint: "The API key, model or account credit set up on the Pi isn't accepted. Fix it there, then retry.",
-  },
-  service: {
-    code: "E-SVC",
-    title: "The translation service didn't respond",
-    hint: "This is usually temporary.",
-  },
-  source: {
-    code: "E-SVT",
-    title: "SVT's subtitles couldn't be loaded",
-    hint: "SVT didn't answer. This is usually temporary.",
-  },
-  internal: {
-    code: "E-PI",
-    title: "Translation stopped unexpectedly",
-    hint: "Something went wrong on the Pi; its logs have the details.",
-  },
-  connection: {
-    code: "E-NET",
-    title: "Can't reach the Pi",
-    hint: "Check that the Pi is on and on the same network.",
-  },
+const COPY: Record<FailureKind, { code: string; title: MessageKey; hint: MessageKey }> = {
+  config: { code: "E-KEY", title: "errKeyTitle", hint: "errKeyHint" },
+  service: { code: "E-SVC", title: "errServiceTitle", hint: "errServiceHint" },
+  source: { code: "E-SVT", title: "errSourceTitle", hint: "errSourceHint" },
+  internal: { code: "E-PI", title: "errInternalTitle", hint: "errInternalHint" },
+  connection: { code: "E-NET", title: "errConnectionTitle", hint: "errConnectionHint" },
 };
 
 export function autoRetryable(kind: FailureKind): boolean {
@@ -53,8 +34,8 @@ export function autoRetryable(kind: FailureKind): boolean {
 }
 
 export function readyText(failure: Failure): string {
-  if (failure.readyUntilMs <= 0) return `No ${failure.languageName} subtitles are ready yet.`;
-  return `${failure.languageName} subtitles are ready up to ${formatClock(failure.readyUntilMs / 1000)} and still show there.`;
+  if (failure.readyUntilMs <= 0) return t("readyNone", { language: failure.languageName });
+  return t("readyUntil", { language: failure.languageName, time: formatClock(failure.readyUntilMs / 1000) });
 }
 
 const browserTimers: Timers = {
@@ -86,7 +67,7 @@ export class SubtitleErrorDialog {
     this.element = h(
       "div",
       { class: "player__dialog", attrs: { role: "alertdialog" } },
-      h("div", { class: "dialog__head" }, h("span", { class: "dialog__heading", text: "Translation stopped" }), this.code),
+      h("div", { class: "dialog__head" }, h("span", { class: "dialog__heading", text: t("translationStopped") }), this.code),
       h("div", { class: "dialog__main" }, this.title, this.body, this.buttons, this.footer),
     );
     this.element.hidden = true;
@@ -99,15 +80,15 @@ export class SubtitleErrorDialog {
   open(failure: Failure): void {
     const copy = COPY[failure.kind];
     this.code.textContent = copy.code;
-    this.title.textContent = copy.title;
+    this.title.textContent = t(copy.title);
     this.body.replaceChildren(
       h("p", { text: readyText(failure) }),
-      h("p", { class: "dialog__hint", text: copy.hint }),
+      h("p", { class: "dialog__hint", text: t(copy.hint) }),
     );
     this.choices = [
-      { choice: "retry", label: "Try again" },
-      ...(failure.offerSwedish ? [{ choice: "swedish" as const, label: "Show Swedish" }] : []),
-      { choice: "language", label: "Change language" },
+      { choice: "retry", label: t("tryAgain") },
+      ...(failure.offerSwedish ? [{ choice: "swedish" as const, label: t("showSwedish") }] : []),
+      { choice: "language", label: t("changeLanguage") },
     ];
     this.focused = 0;
     this.stopCountdown();
@@ -173,7 +154,7 @@ export class SubtitleErrorDialog {
     );
     const countdown = this.footer.querySelector(".dialog__countdown");
     if (countdown) {
-      countdown.textContent = this.countdown === null ? "" : `Trying again automatically in ${this.countdown} s · `;
+      countdown.textContent = this.countdown === null ? "" : t("retryingIn", { n: this.countdown });
     }
   }
 }

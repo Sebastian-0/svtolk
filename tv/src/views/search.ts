@@ -5,6 +5,7 @@ import { itemCard } from "../ui/card";
 import { h } from "../ui/dom";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
+import { t } from "../i18n";
 
 const COLUMNS = 5;
 const DEBOUNCE_MS = 600;
@@ -12,7 +13,7 @@ const DEBOUNCE_MS = 600;
 /** A text field (the TV shows its own keyboard) above a grid of results. */
 export class SearchView implements View {
   readonly element: HTMLElement;
-  readonly page = { kind: "search", title: "Search" } as const;
+  readonly page = { kind: "search", title: t("search") } as const;
   readonly input: HTMLInputElement;
   private readonly results: RowsBrowser;
   private readonly status: HTMLElement;
@@ -25,8 +26,8 @@ export class SearchView implements View {
     private readonly ctx: AppContext,
     private readonly debounceMs = DEBOUNCE_MS,
   ) {
-    this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: "Search SVT Play" } });
-    this.status = h("p", { class: "status", text: "Type to search." });
+    this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: t("searchPlaceholder") } });
+    this.status = h("p", { class: "status", text: t("typeToSearch") });
     this.results = new RowsBrowser((row, col) => {
       const item = this.items[row * COLUMNS + col];
       if (item) this.ctx.openItem(item);
@@ -34,7 +35,7 @@ export class SearchView implements View {
     this.element = h(
       "div",
       { class: "view view--search" },
-      h("h1", { class: "page-title", text: "Search" }),
+      h("h1", { class: "page-title", text: t("search") }),
       this.input,
       this.status,
       this.results.element,
@@ -84,18 +85,18 @@ export class SearchView implements View {
     const query = this.input.value.trim();
     const generation = ++this.generation;
     if (!query) {
-      this.show([], "Type to search.");
+      this.show([], t("typeToSearch"));
       return;
     }
-    this.status.textContent = "Searching…";
+    this.status.textContent = t("searching");
     this.status.hidden = false;
     try {
       const items = await this.ctx.api.search(query);
       if (generation !== this.generation) return;
-      this.show(items, items.length ? "" : `Nothing found for “${query}”.`);
+      this.show(items, items.length ? "" : t("nothingFound", { query }));
     } catch (e) {
       if (generation !== this.generation) return;
-      this.show([], `Search failed: ${e instanceof Error ? e.message : String(e)}`);
+      this.show([], t("searchFailed", { error: e instanceof Error ? e.message : String(e) }));
     }
   }
 

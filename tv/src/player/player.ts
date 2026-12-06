@@ -12,6 +12,7 @@ import { autoRetryable, type DialogChoice, type FailureKind, SubtitleErrorDialog
 import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
 import { type KeyIcon, keyIcon } from "./keyIcons";
+import { languageName, t } from "../i18n";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -81,10 +82,10 @@ export class PlayerView implements View {
       h(
         "div",
         { class: "osd__hints" },
-        hint("upDown", "cyan", "Subtitles"),
-        hint("leftRight", "green", "10 s"),
-        hint("rewindForward", "blue", "30 s"),
-        hint("none", "yellow", "Subtitles on/off"),
+        hint("upDown", "cyan", t("hintSubtitles")),
+        hint("leftRight", "green", t("seconds", { n: SEEK_SMALL_S })),
+        hint("rewindForward", "blue", t("seconds", { n: SEEK_LARGE_S })),
+        hint("none", "yellow", t("hintSubtitlesOnOff")),
       ),
     );
     this.element = h(
@@ -128,17 +129,17 @@ export class PlayerView implements View {
 
   private async begin(): Promise<void> {
     const videoId = this.item.video_id;
-    if (!videoId) return this.fail("Nothing to play here.");
-    this.setNotice("Loading…");
+    if (!videoId) return this.fail(t("nothingToPlay"));
+    this.setNotice(t("loading"));
     let playback;
     try {
       playback = await this.ctx.api.playback(videoId);
     } catch (e) {
       if (this.destroyed) return;
-      return this.fail(`Could not load the video: ${e instanceof Error ? e.message : String(e)}`);
+      return this.fail(t("videoLoadFailed", { error: e instanceof Error ? e.message : String(e) }));
     }
-    if (playback.drm) return this.fail("This video is copy-protected (DRM) and can't be played here.");
-    if (!playback.stream_url) return this.fail("SVT has no stream for this video right now.");
+    if (playback.drm) return this.fail(t("videoDrm"));
+    if (!playback.stream_url) return this.fail(t("noStream"));
     if (this.destroyed) return;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
     this.setNotice("");
@@ -152,8 +153,9 @@ export class PlayerView implements View {
   }
 
   private languageName(code: string): string {
-    if (code === ORIGINAL) return "Swedish";
-    return this.languages().find((language) => language.code === code)?.name ?? code;
+    if (code === ORIGINAL) return languageName("sv", t("swedish"));
+    const language = this.languages().find((l) => l.code === code);
+    return languageName(code, language?.name ?? code);
   }
 
   /** Replaces the subtitles on screen with `code`'s; `keep` leaves the current lines up until new ones arrive. */
@@ -192,7 +194,7 @@ export class PlayerView implements View {
   private setSubtitlesOn(on: boolean): void {
     this.subtitlesOn = on;
     this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: on });
-    this.setNotice(on ? "Subtitles on" : "Subtitles off", 2000);
+    this.setNotice(t(on ? "subtitlesOn" : "subtitlesOff"), 2000);
     if (!on) {
       this.loader?.stop();
       this.loader = null;
@@ -261,9 +263,9 @@ export class PlayerView implements View {
     this.message.open(
       {
         title: message,
-        button: "Back",
+        button: t("back"),
         closeInS: FAILURE_CLOSE_S,
-        closingText: "Going back",
+        countdown: "goingBackIn",
         modal: true,
       },
       () => this.ctx.router.back(),
@@ -273,15 +275,15 @@ export class PlayerView implements View {
   private tellNoSubtitles(): void {
     if (this.failed) return;
     if (this.toldNoSubtitles || !this.subtitlesOn) {
-      this.setNotice("SVT has no subtitles for this video", 6000);
+      this.setNotice(t("noSubtitles"), 6000);
       return;
     }
     this.toldNoSubtitles = true;
     this.message.open({
-      title: "SVT has no subtitles for this video",
-      button: "OK",
+      title: t("noSubtitles"),
+      button: t("ok"),
       closeInS: NO_SUBTITLES_CLOSE_S,
-      closingText: "Closing",
+      countdown: "closingIn",
       modal: false,
     });
   }

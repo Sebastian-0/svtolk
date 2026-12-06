@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import type { ThumbnailMode } from "./looks/look";
 
 export interface Settings {
@@ -6,6 +7,8 @@ export interface Settings {
   subtitlesOn: boolean;
   look: string;
   thumbnails: ThumbnailMode;
+  /** Set on its own, separately from the subtitle language; English when unset. */
+  menuLanguage?: Locale;
 }
 
 const KEY = "svt-tv-settings";
