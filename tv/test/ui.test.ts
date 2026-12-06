@@ -550,6 +550,7 @@ describe("screens", () => {
       expect(view.wantsHold()).toBe(true);
       view.onAction("menu");
       expect(labels(view)).toEqual(["Mark as seen", "Add to Watch later"]);
+      expect(view.element.querySelectorAll(".action-menu .menu__item .menu__icon").length).toBe(2);
       await pick(view, "Add to Watch later");
 
       expect(view.element.querySelector(".action-menu")?.hasAttribute("hidden")).toBe(true);

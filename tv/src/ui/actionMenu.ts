@@ -2,8 +2,34 @@ import type { Action } from "../input/keys";
 import { indexOfTapped } from "../input/touch";
 import { h } from "./dom";
 
+export type MenuIcon = "seen" | "unseen" | "allSeen" | "add" | "remove" | "show" | "dismiss";
+
+/** Lines on a 12×12 grid, drawn rather than typed so they look the same whatever font the TV has. */
+const ICONS: Record<MenuIcon, string> = {
+  seen: "M2 6.5 L5 9.5 L10.5 3",
+  unseen: "M11 6 A5 5 0 1 1 1 6 A5 5 0 1 1 11 6",
+  allSeen: "M0.5 6.5 L3 9 L7.5 3.5 M5 8.5 L5.5 9 L11.5 3",
+  add: "M6 1.5 V10.5 M1.5 6 H10.5",
+  remove: "M1.5 6 H10.5",
+  show: "M1.5 6 H10 M6.5 2.5 L10 6 L6.5 9.5",
+  dismiss: "M2.5 2.5 L9.5 9.5 M9.5 2.5 L2.5 9.5",
+};
+
+export function menuIcon(kind: MenuIcon): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 12 12");
+  svg.setAttribute("class", "menu__icon");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", ICONS[kind]);
+  svg.append(path);
+  return svg;
+}
+
 export interface MenuChoice {
   label: string;
+  icon: MenuIcon;
   run(): void | Promise<void>;
 }
 
@@ -70,7 +96,12 @@ export class ActionMenu {
   private paint(): void {
     this.list.replaceChildren(
       ...this.choices.map((choice, i) =>
-        h("div", { class: i === this.focused ? "menu__item is-focused" : "menu__item", text: choice.label }),
+        h(
+          "div",
+          { class: i === this.focused ? "menu__item is-focused" : "menu__item" },
+          menuIcon(choice.icon),
+          h("span", { text: choice.label }),
+        ),
       ),
     );
   }

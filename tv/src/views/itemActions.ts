@@ -35,6 +35,7 @@ function laterChoice(ctx: AppContext, item: Item): MenuChoice {
   const later = ctx.history.isLater(item);
   return {
     label: t(later ? "removeFromLater" : "addToLater"),
+    icon: later ? "remove" : "add",
     run: () => {
       ctx.history.setLater(item, !later);
       ctx.toast(t(later ? "removedFromLater" : "addedToLater"));
@@ -58,20 +59,21 @@ export function itemActions(ctx: AppContext, item: Item, place: ActionPlace = {}
   const choices: MenuChoice[] = [];
   if (item.kind === "show") {
     choices.push(laterChoice(ctx, item));
-    choices.push({ label: t("markAllSeen"), run: () => markShow(ctx, item, true) });
-    choices.push({ label: t("markAllUnseen"), run: () => markShow(ctx, item, false) });
+    choices.push({ label: t("markAllSeen"), icon: "allSeen", run: () => markShow(ctx, item, true) });
+    choices.push({ label: t("markAllUnseen"), icon: "unseen", run: () => markShow(ctx, item, false) });
   } else if (item.video_id) {
     const seen = ctx.history.progress(item)?.finished ?? false;
     choices.push({
       label: t(seen ? "markUnseen" : "markSeen"),
+      icon: seen ? "unseen" : "seen",
       run: () => ctx.history.setSeen([item], !seen),
     });
     if (canWatchLater(item)) choices.push(laterChoice(ctx, item));
     const show = place.inShow ? null : showOf(item);
-    if (item.kind === "episode" && show) choices.push({ label: t("goToShow"), run: () => ctx.openItem(show) });
+    if (item.kind === "episode" && show) choices.push({ label: t("goToShow"), icon: "show", run: () => ctx.openItem(show) });
   }
   if (place.inRecent) {
-    choices.push({ label: t("removeFromRecent"), run: () => ctx.history.forget(item) });
+    choices.push({ label: t("removeFromRecent"), icon: "dismiss", run: () => ctx.history.forget(item) });
   }
   return choices;
 }
