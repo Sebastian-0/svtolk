@@ -13,6 +13,7 @@ DETAILS = {
     "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1": "details_episode.json",
     "/video/8qbz1Ax/bron-over-floden-kwai": "details_movie.json",
 }
+UPCOMING = "/video/KUpcom1/charles-dickens-lilla-dorrit/avsnitt-9"
 
 
 def video_json(video_id: str) -> dict[str, object]:
@@ -30,6 +31,12 @@ def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         name = body["query"].split("(")[0].split()[1]
         variables = body["variables"]
+        if name == "Details" and variables["path"] == UPCOMING:
+            data = load_json("details_episode.json")
+            data["data"]["detailsPageByPath"]["item"][
+                "validFrom"
+            ] = "2099-01-01T20:00:00+01:00"
+            return httpx.Response(200, json=data)
         if name == "Details":
             fixture = DETAILS.get(variables["path"], "details_missing.json")
         else:

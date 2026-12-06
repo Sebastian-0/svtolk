@@ -5,7 +5,8 @@ import { actionFor, isTypingTarget, registerTvKeys } from "./input/keys";
 import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
-import { h } from "./ui/dom";
+import { airsAt } from "./ui/card";
+import { formatAirTime, h } from "./ui/dom";
 import { Router } from "./ui/router";
 import { applyLook, lookById } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
@@ -68,8 +69,11 @@ export function start(root: HTMLElement): void {
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
     },
     openItem: (item: Item) => {
+      const airs = airsAt(item);
       if (item.drm) {
         ctx.toast(DRM_MESSAGE);
+      } else if (airs) {
+        ctx.toast(`Not out yet: SVT makes it available ${formatAirTime(airs)}.`);
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {

@@ -60,6 +60,22 @@ describe("cards", () => {
     expect(card.querySelector(".card__badge")?.textContent).toBe("DRM");
   });
 
+  it("marks items that haven't aired with an Upcoming badge and the air time", () => {
+    const soon = new Date(Date.now() + 3 * 86_400_000);
+    soon.setHours(19, 30, 0, 0);
+    const card = renderCard(itemCard(item({ available_from: soon.toISOString() })));
+
+    expect(card.classList.contains("card--blocked")).toBe(true);
+    expect(card.classList.contains("card--upcoming")).toBe(true);
+    expect(card.querySelector(".card__badge")?.textContent).toBe("Upcoming");
+    expect(card.querySelector(".card__subtitle")?.textContent).toMatch(/^Airs \w{3} \d+ \w{3} 19:30 · 50 min$/);
+  });
+
+  it("treats an air time that has passed as a normal item", () => {
+    const card = renderCard(itemCard(item({ available_from: new Date(Date.now() - 60_000).toISOString() })));
+    expect(card.classList.contains("card--blocked")).toBe(false);
+  });
+
   it("shows subtitle and duration for normal items", () => {
     const card = renderCard(itemCard(item()));
     expect(card.classList.contains("card--blocked")).toBe(false);

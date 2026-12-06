@@ -16,6 +16,8 @@ export interface Item {
   season: number | null;
   episode: number | null;
   show_title: string | null;
+  /** Set only while the item hasn't aired yet. */
+  available_from?: string | null;
 }
 
 export interface Row {

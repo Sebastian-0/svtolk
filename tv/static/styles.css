@@ -54,6 +54,7 @@ html, body {
 
 .card--blocked .card__image img { filter: grayscale(1) brightness(0.45); }
 .card--blocked .card__title, .card--blocked .card__subtitle { color: var(--muted); }
+.card--upcoming .card__badge { background: #3d7bd9; }
 .card__badge {
   position: absolute; top: 0.5rem; right: 0.5rem;
   padding: 0.15rem 0.5rem; border-radius: 0.3rem;

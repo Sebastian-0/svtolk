@@ -5,7 +5,7 @@ import { FocusGrid } from "../src/nav/focus";
 import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
 import { SubtitleLoader, type Timers } from "../src/subtitles/loader";
 import { CueTrack } from "../src/subtitles/track";
-import { formatClock, formatDuration } from "../src/ui/dom";
+import { formatAirTime, formatClock, formatDuration } from "../src/ui/dom";
 import { fakeApi, status } from "./helpers";
 
 describe("ApiClient", () => {
@@ -152,6 +152,10 @@ describe("formatting", () => {
   it("formats durations and clocks", () => {
     expect(formatDuration(3000)).toBe("50 min");
     expect(formatDuration(4500)).toBe("1 h 15 min");
+    const now = new Date(2026, 11, 4, 12, 0);
+    expect(formatAirTime(new Date(2026, 11, 4, 19, 30), now)).toBe("today 19:30");
+    expect(formatAirTime(new Date(2026, 11, 5, 9, 5), now)).toBe("tomorrow 09:05");
+    expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("Sun 10 Jan 19:30");
     expect(formatDuration(null)).toBe("");
     expect(formatClock(65)).toBe("1:05");
     expect(formatClock(3725)).toBe("1:02:05");

@@ -49,6 +49,7 @@
 .look-svtolk .card__subtitle { font-family: var(--tt-font); font-size: 1.25rem; }
 .look-svtolk .card.is-focused .card__title { background: var(--tt-yellow); color: #000; padding: 0 0.4rem; margin-left: -0.4rem; width: fit-content; max-width: calc(100% + 0.4rem); }
 .look-svtolk .card__badge { border-radius: 0; background: var(--tt-red); color: #000; font-family: var(--tt-font); font-weight: 400; font-size: 1.3rem; }
+.look-svtolk .card--upcoming .card__badge { background: var(--tt-cyan); }
 
 .look-svtolk .card--menu { border-radius: 0; padding: 0.4rem 1.4rem; color: #000; outline-offset: 0.3rem; }
 .look-svtolk .card--menu .card__title { font-size: 1.8rem; }
