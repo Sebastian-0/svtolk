@@ -119,3 +119,20 @@ def test_thumbnail_endpoint(client: TestClient) -> None:
 def test_pages_are_served(client: TestClient) -> None:
     assert client.get("/", follow_redirects=False).headers["location"] == "/tv/"
     assert "tv app" in client.get("/tv/").text
+
+
+def test_catalog_translate_returns_ready_texts_and_counts_the_rest(
+    client: TestClient,
+) -> None:
+    body = {"language": "zh-Hans", "texts": ["Vi rekommenderar", "Serier"]}
+    first = client.post("/api/catalog/translate", json=body).json()
+    assert first == {"translations": {}, "pending": 2, "error": None}
+
+    deadline = time.monotonic() + 5
+    while (later := client.post("/api/catalog/translate", json=body).json())["pending"]:
+        assert time.monotonic() < deadline
+        time.sleep(0.02)
+    assert later["translations"]["Serier"] == "[zh-Hans] SERIER"
+
+    unknown = {"language": "xx", "texts": ["Serier"]}
+    assert client.post("/api/catalog/translate", json=unknown).status_code == 400

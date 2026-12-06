@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import type {
+  CatalogTranslations,
   Category,
   Details,
   Item,
@@ -86,6 +87,15 @@ export class ApiClient {
 
   details(path: string): Promise<Details> {
     return this.request(`/api/catalog/details?path=${encodeURIComponent(path)}`);
+  }
+
+  /** Ready translations of SVT's texts; the Pi queues the rest. */
+  translateCatalog(language: string, texts: string[]): Promise<CatalogTranslations> {
+    return this.request("/api/catalog/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ language, texts }),
+    });
   }
 
   playback(videoId: string): Promise<Playback> {

@@ -10,9 +10,15 @@ from svtsubs.translation.base import TranslationConfigError, TranslationError
 
 
 class OpenAICompatibleTranslator:
-    def __init__(self, client: openai.AsyncOpenAI, model: str) -> None:
+    def __init__(
+        self,
+        client: openai.AsyncOpenAI,
+        model: str,
+        prompt_for: prompt.PromptFor = prompt.system_prompt,
+    ) -> None:
         self._client = client
         self._model = model
+        self._prompt_for = prompt_for
 
     async def translate_batch(
         self, lines: Sequence[str], target: Language, context: Sequence[str]
@@ -21,7 +27,7 @@ class OpenAICompatibleTranslator:
             response = await self._client.chat.completions.create(
                 model=self._model,
                 messages=[
-                    {"role": "system", "content": prompt.system_prompt(target)},
+                    {"role": "system", "content": self._prompt_for(target)},
                     {"role": "user", "content": prompt.user_message(lines, context)},
                 ],
                 response_format={"type": "json_object"},

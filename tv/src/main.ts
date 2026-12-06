@@ -6,7 +6,8 @@ import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { airsAt } from "./ui/card";
-import { formatAirTime, menuLocale, setLocale, t } from "./i18n";
+import { CatalogTranslator } from "./catalog/translator";
+import { formatAirTime, locale, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
 import { applyLook, lookById } from "./looks";
@@ -28,6 +29,11 @@ function applyLocale(settings: Settings): void {
   const locale = menuLocale(settings.menuLanguage);
   setLocale(locale);
   document.documentElement.lang = locale;
+}
+
+/** SVT's text is already Swedish, so Swedish menus need no translation. */
+function catalogFor(api: () => ApiClient): CatalogTranslator {
+  return new CatalogTranslator(api, locale() === "sv" ? null : locale());
 }
 
 function exitApp(): void {
@@ -75,6 +81,7 @@ export function start(root: HTMLElement): void {
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
     },
+    catalog: catalogFor(() => ctx.api),
     openItem: (item: Item) => {
       const airs = airsAt(item);
       if (item.drm) {
@@ -124,6 +131,7 @@ export function start(root: HTMLElement): void {
         }
         ctx.api = client;
         applyLocale(settings);
+        ctx.catalog = catalogFor(() => ctx.api);
         void loadLanguages();
         router.replace(homeView(ctx, screens));
       }),

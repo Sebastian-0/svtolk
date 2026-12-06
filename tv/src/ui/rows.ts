@@ -1,6 +1,6 @@
 import type { Action } from "../input/keys";
 import { FocusGrid } from "../nav/focus";
-import { type CardModel, renderCard } from "./card";
+import { type CardModel, plainText, renderCard, type SvtText } from "./card";
 import { h } from "./dom";
 
 export interface RowModel {
@@ -19,6 +19,10 @@ export interface RowsOptions {
    * column, and the page only scrolls if it is taller than the screen.
    */
   grid?: boolean;
+  /** Puts SVT's headings and descriptions on screen, e.g. translated. */
+  svtText?: SvtText;
+  /** Told whenever focus lands on a card. */
+  onFocus?: (row: number, col: number) => void;
 }
 
 interface RenderedRow {
@@ -55,12 +59,12 @@ export class RowsBrowser {
     this.content.replaceChildren();
     this.rows = models.map((model) => {
       const track = h("div", { class: "row__track" });
-      const element = h(
-        "section",
-        { class: "row" },
-        model.title ? h("h2", { class: "row__title", text: model.title }) : null,
-        h("div", { class: "row__viewport" }, track),
-      );
+      let title: HTMLElement | null = null;
+      if (model.title) {
+        title = h("h2", { class: "row__title" });
+        (this.options.svtText ?? plainText)(title, model.title);
+      }
+      const element = h("section", { class: "row" }, title, h("div", { class: "row__viewport" }, track));
       this.content.append(element);
       const row: RenderedRow = { element, track, cards: [], model };
       this.renderUpTo(row, INITIAL_CARDS);
@@ -103,7 +107,7 @@ export class RowsBrowser {
   private renderUpTo(row: RenderedRow, count: number): void {
     const target = Math.min(count, row.model.cards.length);
     for (let i = row.cards.length; i < target; i++) {
-      const card = renderCard(row.model.cards[i]);
+      const card = renderCard(row.model.cards[i], this.options.svtText);
       row.cards.push(card);
       row.track.append(card);
     }
@@ -117,6 +121,7 @@ export class RowsBrowser {
     this.renderUpTo(row, position.col + RENDER_AHEAD);
     const card = row.cards[position.col];
     card.classList.add("is-focused");
+    this.options.onFocus?.(position.row, position.col);
     if (this.options.grid) {
       this.body.style.transform = `translateY(${-this.scrollToShow(position.row)}px)`;
     } else {

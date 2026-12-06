@@ -1,7 +1,7 @@
 """The prompt and response format shared by every translation backend."""
 
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from svtsubs.languages import Language
@@ -29,6 +29,10 @@ _SCRIPT_NOTES = {
 }
 
 
+PromptFor = Callable[[Language], str]
+"""Builds the system prompt for a target language."""
+
+
 def system_prompt(target: Language) -> str:
     return (
         f"You translate Swedish TV subtitles into {target.name}."
@@ -41,6 +45,28 @@ def system_prompt(target: Language) -> str:
         "the subtitles just before them. Translate every entry in `lines` on its own: "
         "never merge, split, drop or reorder entries. `context` is for reference only; "
         "do not translate it.\n\n"
+        'Reply with JSON only: {"translations": [{"id": <same id>, "text": "..."}]}, '
+        "one entry per input id."
+    )
+
+
+def catalogue_prompt(target: Language) -> str:
+    return (
+        f"You translate short texts from SVT Play, the Swedish public broadcaster's "
+        f"streaming service, into {target.name}."
+        f"{_SCRIPT_NOTES.get(target.code, '')}\n\n"
+        "The texts are programme and episode titles, row and category headings, genre "
+        "labels and descriptions, shown on a TV menu. Translate them as a streaming "
+        "service would show them: natural and concise. Programme names that are proper "
+        "names (such as Rapport, Agenda or Bolibompa) and names of people and places "
+        "stay as they are. Text that is already in the target language, or in English "
+        "when the target is English, stays exactly as it is. For films and series with "
+        "an established title in the target language, use that title. Relative dates "
+        "and times such as 'Igår 19:30' or 'Ikväll 18:00' are translated with the time "
+        "kept.\n\n"
+        "The input is a JSON object with `lines`, a list of {id, text}. `context` is "
+        "always empty. Translate every entry on its own: never merge, split, drop or "
+        "reorder entries.\n\n"
         'Reply with JSON only: {"translations": [{"id": <same id>, "text": "..."}]}, '
         "one entry per input id."
     )
