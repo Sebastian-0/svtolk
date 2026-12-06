@@ -1,0 +1,2265 @@
+WEBVTT
+
+STYLE
+::cue {
+    color: #DFDFDF;
+}
+::cue(.huvudpratare) {
+    color: #00FFFF;
+}
+::cue(.ljud) {
+    color: #FF00FF;
+}
+::cue(.sang) {
+    color: #00FF00;
+}
+
+c97b3756-ea62-57bd-bfdb-0c821403e0b1
+00:00:25.640 --> 00:00:29.280 align:center position:50%
+<c.teletext>Min granne pratar om sjön i dalen varje morgon.</c>
+
+977726f9-9028-5a54-8e98-a6347e554278
+00:00:29.680 --> 00:00:33.520 align:left position:22%
+<c.teletext>Skolans kör väntar vid skogen bakom huset varje morgon.–
+–Det lilla tåget går förbi skogen bakom huset varje morgon.</c>
+
+0be315a1-bf19-5f77-a5be-1fbea1002d14
+00:00:35.080 --> 00:00:39.240 align:left position:22%
+Trädgården går förbi skogen bakom huset trots kylan.
+
+1fef2c54-8c5e-577f-92e5-51bd8f364f6a
+00:00:39.520 --> 00:00:44.440 align:left position:22%
+<i>Skolans kör pratar om sjön i dalen när det regnar.
+Min granne tittar på kyrkan på kullen när det regnar.</i>
+
+2e955a29-8cd6-5cac-b74a-fb2b731ee73a
+00:00:45.960 --> 00:00:48.560 align:left position:22%
+Skolans kör tittar på den röda stugan varje morgon.
+
+11c2a230-8446-5cd3-9f7a-5c36dd21c1aa
+00:00:49.200 --> 00:00:53.080 align:left position:22%
+<c.teletext>Den gamla båten går förbi sjön i dalen innan solen går ner.–
+–Hennes cykel pratar om fönstret mot gatan på söndagar.</c>
+
+100a01e3-ac6d-5159-b99c-61ae7652c177
+00:00:54.400 --> 00:00:58.240 align:left position:22%
+<c.teletext>Vår hund ligger nära den röda stugan trots kylan.</c>
+
+b35a06f3-5fb1-5ea6-bbc5-e8d31a1c8948
+00:00:58.600 --> 00:01:03.520 align:left position:22%
+<c.urfjarran.urfjarran>Vår hund längtar till fönstret mot gatan trots kylan.
+Skolans kör går förbi torget i staden innan solen går ner.</c>
+
+3934970c-3533-5690-a9e2-ff420d474cfc
+00:01:04.720 --> 00:01:07.560 align:left position:22%
+Biblioteket lyser upp ängen med blommor på söndagar.
+Den gamla båten drömmer om fönstret mot gatan trots kylan.
+
+321753f0-46f5-5e19-803c-b6ad26076456
+00:01:08.600 --> 00:01:13.640 align:left position:22%
+Fiskaren längtar till torget i staden varje morgon.
+
+8fce0cbf-8f8d-54a7-ab86-5deafaef085c
+00:01:15.000 --> 00:01:20.560 align:left position:22%
+<c.teletext>Den gamla båten väntar vid bryggan vid vattnet trots kylan.</c>
+
+4246e535-080e-56e4-b01a-1832e4b416e9
+00:01:21.840 --> 00:01:25.280 align:left position:22%
+<c.teletext>Det lilla tåget drömmer om sjön i dalen på söndagar.–
+–Skolans kör går förbi ängen med blommor varje morgon.</c>
+
+d4600b93-59d9-55e4-8b98-0cefcec9263f
+00:01:25.960 --> 00:01:29.400 align:left position:22%
+Min granne ligger nära kyrkan på kullen på söndagar.
+
+8138a689-e80a-5225-b256-6d80af84a772
+00:01:30.800 --> 00:01:33.200 align:left position:22%
+Min granne längtar till kyrkan på kullen innan solen går ner.
+Min granne pratar om bryggan vid vattnet trots kylan.
+
+fb64a93b-6713-5404-a052-fecdfeafb80c
+00:01:34.400 --> 00:01:38.200 align:left position:22%
+Det lilla tåget ligger nära den röda stugan varje morgon.
+Bageriet på hörnet ligger nära sjön i dalen på söndagar.
+
+62712285-2c43-5933-a361-e4d0f2a0cc63
+00:01:38.800 --> 00:01:42.120 align:left position:22%
+<c.teletext>Vår hund väntar vid den röda stugan på söndagar.</c>
+
+7ec63b24-9161-5e11-b431-977ccc7147af
+00:01:43.080 --> 00:01:45.720 align:left position:22%
+<c.teletext>Hennes cykel väntar vid ängen med blommor trots kylan.</c>
+
+df804b32-0cba-5349-9783-b2201a0d3482
+00:01:46.880 --> 00:01:50.880 align:left position:22%
+Det lilla tåget pratar om torget i staden på söndagar.
+
+02328757-d20e-5b67-97c6-5c4d22b950da
+00:01:51.160 --> 00:01:54.120 align:left position:22%
+Den gamla båten ligger nära ängen med blommor när det regnar.
+Skolans kör väntar vid torget i staden varje morgon.
+
+f0bac12b-5341-5dbc-bf0b-c7c2e8e10389
+00:01:54.640 --> 00:01:59.360 align:left position:22%
+Den gamla båten drömmer om sjön i dalen varje morgon.
+
+185e1f44-c989-536e-9a49-2f0084dd2e4d
+00:02:00.480 --> 00:02:03.240 align:left position:22%
+<c.teletext>Vår hund drömmer om fönstret mot gatan på söndagar.–
+–Fiskaren längtar till ängen med blommor på söndagar.</c>
+
+0924310d-a527-5711-8c3f-4d7c1527b733
+00:02:04.160 --> 00:02:06.560 align:left position:22%
+<c.teletext>Min granne går förbi fönstret mot gatan trots kylan.–
+–Min granne väntar vid skogen bakom huset innan solen går ner.</c>
+
+3adedba7-fa49-5c7f-b350-47c3a2fa75a1
+00:02:07.640 --> 00:02:10.360 align:left position:22%
+Hennes cykel väntar vid bryggan vid vattnet trots kylan.
+
+2eff18bd-44cb-5f04-8964-a74799961ee4
+00:02:11.160 --> 00:02:15.800 align:left position:22%
+Biblioteket lyser upp fönstret mot gatan när det regnar.
+
+650001f7-3139-5508-afd7-40a626eefe79
+00:02:17.240 --> 00:02:20.920 align:left position:22%
+Bageriet på hörnet ligger nära skogen bakom huset på söndagar.
+
+e0713b77-6abd-5580-8d11-c228211f1b62
+00:02:21.640 --> 00:02:24.640 align:left position:22%
+<c.teletext>Hennes cykel längtar till fönstret mot gatan trots kylan.–
+–Trädgården tittar på ängen med blommor hela sommaren.</c>
+
+a55646c1-a0d3-5f68-ba0c-8512b6d7099e
+00:02:25.280 --> 00:02:30.800 align:left position:22%
+<c.teletext>Skolans kör drömmer om ängen med blommor trots kylan.</c>
+
+a0c03fbb-dc0e-596f-a4b9-a46baee7f97c
+00:02:31.880 --> 00:02:34.280 align:left position:22%
+Bageriet på hörnet går förbi skogen bakom huset på söndagar.
+Bageriet på hörnet längtar till sjön i dalen på söndagar.
+
+288b3b2e-1602-57e8-a833-41908b485ffe
+00:02:35.320 --> 00:02:40.600 align:left position:22%
+<i>Den gamla båten går förbi kyrkan på kullen trots kylan.</i>
+
+102f49c3-ec6f-528e-a888-ce329036eabf
+00:02:41.960 --> 00:02:44.840 align:left position:22%
+Det lilla tåget drömmer om torget i staden trots kylan.
+Det lilla tåget går förbi den röda stugan när det regnar.
+
+8a96b11b-2bac-5fe6-bbf9-4633ace5e59f
+00:02:45.320 --> 00:02:47.440 align:left position:22%
+<c.teletext>Min granne längtar till den röda stugan innan solen går ner.</c>
+
+dcb53e49-e9f5-5c22-a9eb-4d93324e4663
+00:02:48.800 --> 00:02:54.160 align:left position:22%
+<c.teletext>Biblioteket lyser upp den röda stugan varje morgon.–
+–Den gamla båten lyser upp kyrkan på kullen när det regnar.</c>
+
+0dcf4cfb-c7d0-5226-8ede-fa9b75778e5e
+00:02:54.840 --> 00:02:56.960 align:left position:22%
+Vår hund ligger nära bryggan vid vattnet innan solen går ner.
+Skolans kör drömmer om bryggan vid vattnet innan solen går ner.
+
+142c55ca-8932-5be9-8819-6a531c4add70
+00:02:58.160 --> 00:03:00.800 align:left position:22%
+Trädgården drömmer om ängen med blommor trots kylan.
+
+3ea5f51d-18da-5b4e-85dd-9767673c8e0f
+00:03:02.280 --> 00:03:06.400 align:left position:22%
+Hennes cykel lyser upp den röda stugan innan solen går ner.
+
+861a816b-0ed3-5349-8622-01ce0ead71e6
+00:03:07.680 --> 00:03:10.600 align:left position:22%
+<c.teletext>Skolans kör väntar vid den röda stugan när det regnar.–
+–Skolans kör går förbi sjön i dalen hela sommaren.</c>
+
+e6dd25fe-8e55-5a9c-b5bf-72510a129821
+00:03:12.080 --> 00:03:16.760 align:left position:22%
+<c.teletext>Hennes cykel längtar till torget i staden innan solen går ner.–
+–Bageriet på hörnet tittar på sjön i dalen varje morgon.</c>
+
+e979d143-5917-5489-a3a5-98c205a75905
+00:03:18.200 --> 00:03:22.480 align:left position:22%
+Hennes cykel väntar vid torget i staden på söndagar.
+Hennes cykel ligger nära bryggan vid vattnet på söndagar.
+
+e3b848e3-8ee7-580c-9e0a-c48bae569192
+00:03:23.920 --> 00:03:28.640 align:left position:22%
+Fiskaren ligger nära bryggan vid vattnet innan solen går ner.
+
+e376a1ce-5f6d-5519-9043-1f6221fd1ac0
+00:03:29.280 --> 00:03:33.560 align:left position:22%
+Min granne pratar om torget i staden på söndagar.
+Den gamla båten ligger nära kyrkan på kullen varje morgon.
+
+fcfedd4d-2cbc-5824-9e5d-b6ef6dd01049
+00:03:34.240 --> 00:03:39.640 align:left position:22%
+<c.teletext>Vår hund går förbi den röda stugan trots kylan.</c>
+
+2e6bcc46-70cb-5c82-987f-4b4d9011c1e2
+00:03:40.720 --> 00:03:43.440 align:left position:22%
+<c.teletext>Vår hund lyser upp ängen med blommor när det regnar.</c>
+
+decc1f8d-ae61-58a4-82b2-f8b3753c03b4
+00:03:43.840 --> 00:03:47.840 align:left position:22%
+Fiskaren lyser upp skogen bakom huset när det regnar.
+
+72fd6b8e-8f4e-545c-8d43-4f51d1d3566c
+00:03:49.280 --> 00:03:53.320 align:left position:22%
+Biblioteket pratar om skogen bakom huset hela sommaren.
+Biblioteket väntar vid fönstret mot gatan innan solen går ner.
+
+e37f6c9a-d2b2-5128-b358-5ee6db8bf64e
+00:03:54.640 --> 00:03:58.880 align:left position:22%
+Trädgården pratar om fönstret mot gatan innan solen går ner.
+
+3358ecb0-33e5-5c91-b936-cd5861b48377
+00:04:00.320 --> 00:04:02.640 align:left position:22%
+<c.teletext>Den gamla båten ligger nära torget i staden varje morgon.–
+–Trädgården lyser upp bryggan vid vattnet när det regnar.</c>
+
+233e1949-1b94-5a7c-bc75-70475a681de7
+00:04:03.880 --> 00:04:09.320 align:left position:22%
+<c.teletext>Vår hund pratar om den röda stugan innan solen går ner.</c>
+
+bc17cfa8-ec87-52d4-8f2c-79d0de8a8a66
+00:04:10.720 --> 00:04:16.280 align:left position:22%
+<c.urfjarran.urfjarran>Biblioteket går förbi bryggan vid vattnet varje morgon.</c>
+
+52010b4f-55eb-5215-a08c-25d422c65a6f
+00:04:16.880 --> 00:04:21.040 align:left position:22%
+Den gamla båten tittar på sjön i dalen trots kylan.
+Vår hund går förbi skogen bakom huset varje morgon.
+
+4cedef24-3702-53da-8276-83cc125890fd
+00:04:21.840 --> 00:04:24.440 align:left position:22%
+Fiskaren väntar vid fönstret mot gatan innan solen går ner.
+Vår hund lyser upp sjön i dalen innan solen går ner.
+
+d6e53db3-9ca2-5f60-8ddf-efde183679e9
+00:04:25.200 --> 00:04:27.760 align:left position:22%
+<c.teletext>Min granne tittar på sjön i dalen när det regnar.–
+–Vår hund tittar på skogen bakom huset hela sommaren.</c>
+
+2dec0201-3ada-5010-9ec4-0eb20a1823d0
+00:04:29.040 --> 00:04:33.600 align:left position:22%
+<c.teletext>Min granne tittar på fönstret mot gatan varje morgon.</c>
+
+932db651-e2c4-508b-b018-ac6033972207
+00:04:33.840 --> 00:04:35.880 align:left position:22%
+Trädgården ligger nära ängen med blommor när det regnar.
+
+54425cd1-7c35-5ca9-a87a-dca123ee7dcd
+00:04:36.280 --> 00:04:41.640 align:left position:22%
+<i>Det lilla tåget längtar till kyrkan på kullen innan solen går ner.
+Bageriet på hörnet ligger nära fönstret mot gatan när det regnar.</i>
+
+c658df13-b71b-5539-85da-2e1be2fb963e
+00:04:42.120 --> 00:04:46.160 align:left position:22%
+Biblioteket väntar vid den röda stugan varje morgon.
+Vår hund pratar om den röda stugan varje morgon.
+
+e94919f1-a67f-5905-9d16-9582d12dd4eb
+00:04:46.520 --> 00:04:51.920 align:left position:22%
+<c.teletext>Det lilla tåget tittar på skogen bakom huset trots kylan.–
+–Fiskaren lyser upp den röda stugan hela sommaren.</c>
+
+908ac3da-3ac0-5b72-bd51-20cd010755fe
+00:04:53.200 --> 00:04:55.200 align:left position:22%
+<c.teletext>Vår hund drömmer om fönstret mot gatan innan solen går ner.–
+–Trädgården tittar på skogen bakom huset hela sommaren.</c>
+
+fac040d2-6489-5f01-a80a-3e09474f579c
+00:04:55.800 --> 00:04:57.800 align:left position:22%
+Biblioteket pratar om torget i staden på söndagar.
+Bageriet på hörnet ligger nära sjön i dalen varje morgon.
+
+8981b779-ce34-5b91-b1fc-1e77c35fdedc
+00:04:58.600 --> 00:05:01.040 align:left position:22%
+Min granne pratar om sjön i dalen på söndagar.
+Vår hund ligger nära torget i staden innan solen går ner.
+
+54c5fff8-0443-5d96-9d0f-126c5c0c09ba
+00:05:02.520 --> 00:05:05.280 align:left position:22%
+Skolans kör pratar om fönstret mot gatan trots kylan.
+
+eadf30bb-0ac2-5c62-b1ae-8ca39be1fcd6
+00:05:05.800 --> 00:05:09.240 align:left position:22%
+<c.teletext>Skolans kör lyser upp sjön i dalen trots kylan.</c>
+
+09b4d0ea-d4f1-5483-9e6f-2d3d5dfc0fdd
+00:05:10.480 --> 00:05:16.040 align:left position:22%
+<c.teletext>Hennes cykel lyser upp sjön i dalen trots kylan.</c>
+
+d91d77e7-73ce-5cf3-8e71-7f37068777df
+00:05:16.760 --> 00:05:19.160 align:left position:22%
+Trädgården väntar vid den röda stugan trots kylan.
+Den gamla båten pratar om ängen med blommor innan solen går ner.
+
+0b2191e1-61af-5b05-a123-4adf2ec83788
+00:05:19.440 --> 00:05:24.640 align:left position:22%
+Trädgården ligger nära ängen med blommor hela sommaren.
+Den gamla båten går förbi torget i staden trots kylan.
+
+ee63aaa0-4512-566f-9883-b66fbdeb6a40
+00:05:26.000 --> 00:05:29.280 align:left position:22%
+Den gamla båten tittar på skogen bakom huset trots kylan.
+
+ee7db55c-0753-52f4-8362-441b9c140469
+00:05:30.000 --> 00:05:35.320 align:left position:22%
+<c.teletext>Fiskaren längtar till kyrkan på kullen varje morgon.–
+–Vår hund väntar vid skogen bakom huset varje morgon.</c>
+
+ee0a35c3-8141-55e7-86a8-3b652cbf15f5
+00:05:35.840 --> 00:05:39.520 align:left position:22%
+<c.teletext>Vår hund tittar på den röda stugan varje morgon.–
+–Fiskaren tittar på torget i staden trots kylan.</c>
+
+f17c3c80-9f49-56d6-b218-010bf3cf78c5
+00:05:40.200 --> 00:05:45.640 align:left position:22%
+Fiskaren tittar på bryggan vid vattnet på söndagar.
+Den gamla båten ligger nära bryggan vid vattnet varje morgon.
+
+ff0585e2-682f-5439-a4d1-549943906c5f
+00:05:47.000 --> 00:05:49.080 align:left position:22%
+Vår hund längtar till torget i staden innan solen går ner.
+
+46a70195-5966-50eb-a63e-b3caf9c6b3e3
+00:05:50.360 --> 00:05:53.720 align:left position:22%
+Det lilla tåget ligger nära skogen bakom huset varje morgon.
+
+6c9f40d5-77db-527d-b6e1-d4f2e0f4f85d
+00:05:54.240 --> 00:05:58.920 align:left position:22%
+<c.teletext>Vår hund drömmer om den röda stugan innan solen går ner.</c>
+
+7b27f5e5-1179-54a9-9463-210f548e8c62
+00:06:00.360 --> 00:06:03.760 align:left position:22%
+<c.teletext>Den gamla båten drömmer om skogen bakom huset på söndagar.</c>
+
+0c733642-066e-50ae-b94b-2d0e6f22a8be
+00:06:05.160 --> 00:06:09.160 align:left position:22%
+Trädgården lyser upp sjön i dalen på söndagar.
+
+50d01bf6-ad59-53a5-a8e3-0a939fae7389
+00:06:10.320 --> 00:06:13.840 align:left position:22%
+Min granne pratar om fönstret mot gatan på söndagar.
+Biblioteket väntar vid fönstret mot gatan hela sommaren.
+
+8b733a93-7343-5318-8e2a-82c3f13377e9
+00:06:15.000 --> 00:06:17.600 align:left position:22%
+Bageriet på hörnet väntar vid bryggan vid vattnet hela sommaren.
+Det lilla tåget pratar om torget i staden hela sommaren.
+
+80c11144-673f-55b6-9c01-f30a1bc94d3a
+00:06:18.840 --> 00:06:22.240 align:left position:22%
+<c.teletext>Trädgården tittar på torget i staden varje morgon.</c>
+
+046a8d8c-bd79-5364-8db9-ce14a1022d8b
+00:06:23.120 --> 00:06:28.360 align:left position:22%
+<c.teletext>Min granne ligger nära bryggan vid vattnet på söndagar.</c>
+
+6599c45f-9788-5235-abe2-84aecae69c3a
+00:06:29.000 --> 00:06:32.880 align:left position:22%
+Det lilla tåget väntar vid kyrkan på kullen innan solen går ner.
+
+6d6e6345-15d7-583b-89cd-2384c1e367d0
+00:06:33.240 --> 00:06:35.480 align:left position:22%
+<i>Det lilla tåget längtar till den röda stugan trots kylan.</i>
+
+fe0ac22e-0c61-54ad-979b-fe4976e295a5
+00:06:36.880 --> 00:06:39.120 align:left position:22%
+Hennes cykel lyser upp den röda stugan på söndagar.
+Vår hund tittar på bryggan vid vattnet trots kylan.
+
+b37a9b7f-b57c-5468-8221-f0914b5fe9a2
+00:06:39.920 --> 00:06:43.960 align:left position:22%
+<c.teletext>Bageriet på hörnet tittar på ängen med blommor innan solen går ner.</c>
+
+c985d137-4b2f-5cf7-b2c7-e3bc8a676370
+00:06:44.400 --> 00:06:47.240 align:left position:22%
+<c.teletext>Min granne går förbi skogen bakom huset innan solen går ner.</c>
+
+89dee658-0f0e-505e-9375-c6ab1e0568ce
+00:06:48.640 --> 00:06:53.440 align:left position:22%
+Bageriet på hörnet längtar till fönstret mot gatan på söndagar.
+Hennes cykel ligger nära skogen bakom huset varje morgon.
+
+7269a740-1e7d-560c-84af-4e6d5052d6cd
+00:06:54.040 --> 00:06:57.760 align:left position:22%
+Hennes cykel går förbi fönstret mot gatan när det regnar.
+Skolans kör ligger nära sjön i dalen trots kylan.
+
+4eb6c905-2042-5ceb-97e9-6303d4cd4ba9
+00:06:58.960 --> 00:07:02.920 align:left position:22%
+Det lilla tåget ligger nära kyrkan på kullen hela sommaren.
+Trädgården längtar till bryggan vid vattnet innan solen går ner.
+
+587ddb2d-9364-5ba1-b497-4bd27c07029e
+00:07:04.000 --> 00:07:06.640 align:left position:22%
+<c.teletext>Hennes cykel ligger nära torget i staden hela sommaren.</c>
+
+381c24ab-ff4e-5ed7-b637-68b6b2038914
+00:07:07.760 --> 00:07:11.800 align:left position:22%
+<c.teletext>Fiskaren pratar om bryggan vid vattnet varje morgon.–
+–Det lilla tåget längtar till ängen med blommor varje morgon.</c>
+
+873477c0-61b9-54e3-9ad6-a68661689ead
+00:07:12.120 --> 00:07:16.120 align:left position:22%
+<c.urfjarran.urfjarran>Hennes cykel längtar till ängen med blommor när det regnar.</c>
+
+64f5631e-5d7b-561c-860d-4375790d48ea
+00:07:16.840 --> 00:07:19.600 align:left position:22%
+Min granne går förbi ängen med blommor varje morgon.
+
+c34ddbf9-a8c8-5411-b94a-e00f97292801
+00:07:19.840 --> 00:07:21.840 align:left position:22%
+Min granne ligger nära sjön i dalen trots kylan.
+
+0356c8fd-02cb-59dd-9d86-06c3927f9468
+00:07:22.320 --> 00:07:27.520 align:left position:22%
+<c.teletext>Vår hund pratar om torget i staden varje morgon.–
+–Hennes cykel ligger nära kyrkan på kullen hela sommaren.</c>
+
+deeb3a53-b0c2-5a9c-81fd-7ef0e9af8f9c
+00:07:28.240 --> 00:07:33.280 align:left position:22%
+<c.teletext>Trädgården väntar vid bryggan vid vattnet på söndagar.–
+–Biblioteket ligger nära ängen med blommor innan solen går ner.</c>
+
+ebf5fb36-f57f-52b2-9c42-803f89f19cb3
+00:07:34.040 --> 00:07:38.840 align:left position:22%
+Bageriet på hörnet väntar vid kyrkan på kullen trots kylan.
+
+d73d8b99-d5d7-5382-9a8a-9ab6c4fa186f
+00:07:39.120 --> 00:07:41.200 align:left position:22%
+Bageriet på hörnet längtar till kyrkan på kullen varje morgon.
+Det lilla tåget drömmer om skogen bakom huset på söndagar.
+
+5b0f9f6a-2d31-5bb1-9258-28ae7d8349ee
+00:07:41.440 --> 00:07:47.000 align:left position:22%
+Biblioteket pratar om fönstret mot gatan trots kylan.
+Trädgården tittar på torget i staden när det regnar.
+
+e14502be-1ae9-57a1-a1d4-78216978ca57
+00:07:48.400 --> 00:07:51.400 align:left position:22%
+<c.teletext>Vår hund ligger nära skogen bakom huset på söndagar.–
+–Vår hund går förbi ängen med blommor innan solen går ner.</c>
+
+4ebe78bb-c1ba-560f-9510-d1951efafaae
+00:07:52.000 --> 00:07:55.120 align:left position:22%
+<c.teletext>Fiskaren pratar om sjön i dalen innan solen går ner.–
+–Det lilla tåget väntar vid skogen bakom huset varje morgon.</c>
+
+18ee8451-e6f6-5b6d-a2b5-c15e38643d8b
+00:07:55.640 --> 00:07:59.760 align:left position:22%
+Trädgården väntar vid den röda stugan på söndagar.
+Biblioteket går förbi torget i staden när det regnar.
+
+76aae6f2-27eb-537b-8092-bf6701427d07
+00:08:00.760 --> 00:08:03.720 align:left position:22%
+Min granne längtar till sjön i dalen hela sommaren.
+
+8364199a-9ed3-57dc-8f04-b1a7a423cb92
+00:08:04.840 --> 00:08:08.720 align:left position:22%
+Biblioteket längtar till den röda stugan varje morgon.
+Vår hund går förbi fönstret mot gatan på söndagar.
+
+af8c85ac-208e-5564-a717-b56e0746f0d4
+00:08:09.160 --> 00:08:14.000 align:left position:22%
+<c.teletext>Bageriet på hörnet pratar om fönstret mot gatan hela sommaren.</c>
+
+7e8da517-2364-5fed-9160-ef6138b28dc1
+00:08:15.240 --> 00:08:17.680 align:left position:22%
+Trädgården längtar till skogen bakom huset hela sommaren.
+
+3aa12a49-96a6-525a-98f3-47f34bf365e2
+00:08:18.960 --> 00:08:21.920 align:left position:22%
+Biblioteket drömmer om ängen med blommor varje morgon.
+
+5f8c8474-dbcc-5978-9119-f7fe62a48e72
+00:08:22.680 --> 00:08:27.880 align:left position:22%
+<i>Det lilla tåget väntar vid kyrkan på kullen varje morgon.
+Trädgården tittar på skogen bakom huset trots kylan.</i>
+
+7380bb09-fab7-5f97-9179-c328ada7e343
+00:08:28.200 --> 00:08:33.280 align:left position:22%
+Biblioteket drömmer om bryggan vid vattnet hela sommaren.
+
+cbda11a7-c47d-5dff-996d-17b0bb5c01db
+00:08:33.520 --> 00:08:36.840 align:left position:22%
+<c.teletext>Biblioteket tittar på bryggan vid vattnet varje morgon.</c>
+
+4284e22e-3843-57c5-b289-e4ba99d42d14
+00:08:37.160 --> 00:08:39.280 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi ängen med blommor trots kylan.</c>
+
+cfdac176-37fb-5975-8a85-f1efc7020141
+00:08:40.400 --> 00:08:43.680 align:left position:22%
+Det lilla tåget längtar till den röda stugan på söndagar.
+Vår hund lyser upp skogen bakom huset hela sommaren.
+
+c871e19b-9505-5a2b-989a-dc0304dba886
+00:08:44.640 --> 00:08:48.960 align:left position:22%
+Biblioteket går förbi skogen bakom huset på söndagar.
+
+98f49bf1-1093-5dcf-92a3-73baf63bc634
+00:08:49.720 --> 00:08:53.800 align:left position:22%
+Den gamla båten väntar vid ängen med blommor innan solen går ner.
+
+aa6dc0a0-78d8-5f47-89fb-71acc5d9c40a
+00:08:54.360 --> 00:08:58.520 align:left position:22%
+<c.teletext>Den gamla båten går förbi bryggan vid vattnet innan solen går ner.–
+–Den gamla båten pratar om ängen med blommor trots kylan.</c>
+
+3c5da07d-bb92-5959-b0b4-7061013ddbc0
+00:08:59.800 --> 00:09:02.680 align:left position:22%
+<c.teletext>Bageriet på hörnet lyser upp kyrkan på kullen på söndagar.</c>
+
+6f78d77c-e2c0-5cef-a748-8a7308dcc0e1
+00:09:03.440 --> 00:09:08.160 align:left position:22%
+Den gamla båten tittar på bryggan vid vattnet hela sommaren.
+
+6de41130-9107-57a0-99db-15db51922c11
+00:09:09.240 --> 00:09:12.520 align:left position:22%
+Vår hund ligger nära ängen med blommor när det regnar.
+Bageriet på hörnet lyser upp bryggan vid vattnet innan solen går ner.
+
+6cb64f46-8672-51cc-85e7-8776d01f49e3
+00:09:13.160 --> 00:09:16.800 align:left position:22%
+Den gamla båten pratar om bryggan vid vattnet när det regnar.
+
+e0494d41-8570-5b6e-ab1e-2cec7c02e00e
+00:09:17.520 --> 00:09:22.840 align:left position:22%
+<c.teletext>Den gamla båten längtar till sjön i dalen varje morgon.–
+–Bageriet på hörnet längtar till fönstret mot gatan varje morgon.</c>
+
+6b399f55-52b3-509a-b085-f1ea29ef4f38
+00:09:23.720 --> 00:09:26.880 align:left position:22%
+<c.teletext>Den gamla båten väntar vid skogen bakom huset innan solen går ner.</c>
+
+42516fba-0641-5ad1-87f2-cc823ee57385
+00:09:27.520 --> 00:09:29.880 align:left position:22%
+Biblioteket lyser upp ängen med blommor innan solen går ner.
+Trädgården går förbi fönstret mot gatan när det regnar.
+
+2a209bd6-edef-5131-bcae-0d33e4a8ae40
+00:09:30.120 --> 00:09:34.000 align:left position:22%
+Biblioteket lyser upp sjön i dalen när det regnar.
+
+449e499a-de37-5464-8234-55162338fb61
+00:09:34.240 --> 00:09:39.280 align:left position:22%
+Bageriet på hörnet väntar vid fönstret mot gatan på söndagar.
+
+2142be3c-dd57-555f-b165-e62b989481d4
+00:09:39.880 --> 00:09:45.040 align:left position:22%
+<c.teletext>Vår hund går förbi skogen bakom huset varje morgon.</c>
+
+8eae3de7-f57b-567d-a1f8-2a8c759e79ad
+00:09:46.600 --> 00:09:51.040 align:left position:22%
+<c.teletext>Den gamla båten pratar om torget i staden på söndagar.</c>
+
+77ef3b1c-0503-5334-a083-6ba0153a597e
+00:09:51.560 --> 00:09:56.800 align:left position:22%
+Hennes cykel går förbi den röda stugan på söndagar.
+
+ddab6709-3977-5c3a-ab23-f031fdaa49f4
+00:09:58.000 --> 00:10:01.440 align:left position:22%
+Vår hund pratar om sjön i dalen hela sommaren.
+
+ca21959b-00f7-5956-aab3-6799e4dece68
+00:10:02.480 --> 00:10:06.600 align:left position:22%
+Det lilla tåget väntar vid fönstret mot gatan trots kylan.
+Det lilla tåget ligger nära sjön i dalen på söndagar.
+
+44b947d5-0433-525f-9415-76dff57652b1
+00:10:07.160 --> 00:10:11.320 align:left position:22%
+<c.teletext>Den gamla båten går förbi kyrkan på kullen innan solen går ner.</c>
+
+37946896-0323-5489-8b6c-c60e8e1ef9b6
+00:10:12.640 --> 00:10:15.440 align:left position:22%
+<c.teletext>Min granne väntar vid sjön i dalen innan solen går ner.–
+–Det lilla tåget går förbi fönstret mot gatan trots kylan.</c>
+
+375e7d26-a271-547e-a1d7-907557ea9343
+00:10:16.880 --> 00:10:19.720 align:left position:22%
+<c.urfjarran.urfjarran>Min granne drömmer om bryggan vid vattnet när det regnar.</c>
+
+b6243ee1-bdc6-58c2-803f-38e3f217bdf1
+00:10:20.040 --> 00:10:22.560 align:left position:22%
+<i>Det lilla tåget längtar till skogen bakom huset hela sommaren.
+Trädgården längtar till fönstret mot gatan varje morgon.</i>
+
+722a1625-bf73-59f5-8e91-898faf7ebb49
+00:10:23.680 --> 00:10:26.120 align:left position:22%
+Skolans kör lyser upp skogen bakom huset innan solen går ner.
+Bageriet på hörnet längtar till den röda stugan innan solen går ner.
+
+222a1d48-ceef-51eb-a046-9a6788dd3f40
+00:10:26.800 --> 00:10:29.000 align:left position:22%
+<c.teletext>Det lilla tåget lyser upp kyrkan på kullen hela sommaren.–
+–Bageriet på hörnet ligger nära sjön i dalen innan solen går ner.</c>
+
+af3005ca-49b5-5a58-91fc-799835ebfd97
+00:10:29.240 --> 00:10:34.640 align:left position:22%
+<c.teletext>Biblioteket går förbi kyrkan på kullen innan solen går ner.–
+–Vår hund pratar om bryggan vid vattnet innan solen går ner.</c>
+
+68076d34-f9fe-5988-b6ee-f0d1c03ad11f
+00:10:35.400 --> 00:10:39.560 align:left position:22%
+Det lilla tåget drömmer om ängen med blommor innan solen går ner.
+Trädgården väntar vid ängen med blommor på söndagar.
+
+20a8439a-72ec-56b7-9758-1fc073f07637
+00:10:40.320 --> 00:10:44.600 align:left position:22%
+Skolans kör längtar till den röda stugan på söndagar.
+Den gamla båten lyser upp fönstret mot gatan på söndagar.
+
+b5c4a264-3d31-50ef-88a7-4f53579dd206
+00:10:45.680 --> 00:10:48.120 align:left position:22%
+Fiskaren väntar vid sjön i dalen trots kylan.
+Biblioteket går förbi sjön i dalen innan solen går ner.
+
+426ed90d-c2cb-51b5-9ef9-d07755c235f4
+00:10:49.240 --> 00:10:54.560 align:left position:22%
+<c.teletext>Min granne väntar vid torget i staden innan solen går ner.</c>
+
+54f8319a-f638-5365-9ed4-31996c81ee5e
+00:10:55.000 --> 00:10:57.960 align:left position:22%
+<c.teletext>Min granne längtar till bryggan vid vattnet när det regnar.</c>
+
+c0c0c5e4-e870-5017-8e98-3d58ab24edbb
+00:10:58.680 --> 00:11:01.000 align:left position:22%
+Biblioteket tittar på den röda stugan hela sommaren.
+
+1e3faea3-ffc5-516e-93f9-2c460a7c9bb6
+00:11:01.840 --> 00:11:06.160 align:left position:22%
+Min granne tittar på ängen med blommor när det regnar.
+
+cb19b7ee-10d5-54fe-91d3-fe8a07d4bc74
+00:11:07.600 --> 00:11:10.800 align:left position:22%
+Biblioteket drömmer om sjön i dalen när det regnar.
+Min granne tittar på fönstret mot gatan på söndagar.
+
+0709f5bb-401b-58d2-af10-f64a14183dff
+00:11:11.360 --> 00:11:14.680 align:left position:22%
+<c.teletext>Den gamla båten väntar vid fönstret mot gatan på söndagar.</c>
+
+a70a570e-395c-50c1-80b0-aada0076f972
+00:11:15.080 --> 00:11:18.360 align:left position:22%
+<c.teletext>Hennes cykel pratar om fönstret mot gatan hela sommaren.–
+–Biblioteket lyser upp fönstret mot gatan hela sommaren.</c>
+
+2e6a0a16-a317-5e25-8f4a-3e7f61281041
+00:11:18.720 --> 00:11:22.960 align:left position:22%
+Bageriet på hörnet lyser upp sjön i dalen hela sommaren.
+
+143b24fc-e7e7-58f6-854a-8c07489b0355
+00:11:23.760 --> 00:11:27.320 align:left position:22%
+Skolans kör drömmer om sjön i dalen trots kylan.
+Min granne tittar på kyrkan på kullen på söndagar.
+
+42a8654c-9fd0-51b7-bf86-b205ff9170f2
+00:11:28.760 --> 00:11:32.600 align:left position:22%
+Trädgården lyser upp ängen med blommor när det regnar.
+
+497d1376-7c55-5a74-858a-8533ca66c4d9
+00:11:32.840 --> 00:11:34.920 align:left position:22%
+<c.teletext>Trädgården väntar vid fönstret mot gatan hela sommaren.–
+–Biblioteket ligger nära kyrkan på kullen innan solen går ner.</c>
+
+85a79a23-c5a1-524c-9dc8-21f9aa1c20a2
+00:11:35.840 --> 00:11:40.840 align:left position:22%
+<c.teletext>Min granne ligger nära fönstret mot gatan innan solen går ner.</c>
+
+c18dfe4b-d1bc-50ba-84c2-d77be64add04
+00:11:41.400 --> 00:11:44.080 align:left position:22%
+Trädgården ligger nära den röda stugan på söndagar.
+Min granne tittar på kyrkan på kullen hela sommaren.
+
+9df536c7-c278-5795-8700-ccb9969f228f
+00:11:44.240 --> 00:11:46.520 align:left position:22%
+Hennes cykel drömmer om ängen med blommor innan solen går ner.
+
+ef126a92-3ed9-516d-a3d5-5ac305b1c0cf
+00:11:47.920 --> 00:11:51.160 align:left position:22%
+Min granne väntar vid sjön i dalen varje morgon.
+
+a3a0de0c-98f8-5756-b151-ad2879bd7454
+00:11:52.320 --> 00:11:55.240 align:left position:22%
+<c.teletext>Bageriet på hörnet lyser upp sjön i dalen varje morgon.–
+–Hennes cykel ligger nära den röda stugan på söndagar.</c>
+
+40e5ea56-2024-5ca4-8771-49debb25689d
+00:11:55.880 --> 00:12:00.520 align:left position:22%
+<c.teletext>Skolans kör pratar om den röda stugan innan solen går ner.–
+–Vår hund väntar vid ängen med blommor trots kylan.</c>
+
+37f4bf50-f96a-5ce2-9fb7-6c564e52bad0
+00:12:02.040 --> 00:12:04.040 align:left position:22%
+Det lilla tåget pratar om ängen med blommor varje morgon.
+
+f6fd9f8a-1619-51cc-8dd5-d4a9a685d23f
+00:12:05.320 --> 00:12:08.200 align:left position:22%
+<i>Bageriet på hörnet går förbi bryggan vid vattnet när det regnar.</i>
+
+fc60e2ba-3ea6-5019-a50a-306e5ce1b29d
+00:12:08.640 --> 00:12:12.320 align:left position:22%
+Vår hund väntar vid bryggan vid vattnet trots kylan.
+
+3bd14ac8-8705-5ffe-aefe-ccdde0f2eb8f
+00:12:13.560 --> 00:12:19.040 align:left position:22%
+<c.teletext>Hennes cykel tittar på bryggan vid vattnet trots kylan.</c>
+
+d299471e-fdb8-5504-9369-bcb874f97730
+00:12:19.720 --> 00:12:22.120 align:left position:22%
+<c.teletext>Hennes cykel väntar vid den röda stugan hela sommaren.</c>
+
+797d9291-e2b1-5245-a614-67606ddf3e4e
+00:12:22.760 --> 00:12:25.560 align:left position:22%
+Biblioteket ligger nära kyrkan på kullen hela sommaren.
+
+b68e63e8-1b62-5236-952b-2d2d0f775c8f
+00:12:26.680 --> 00:12:31.880 align:left position:22%
+Hennes cykel längtar till ängen med blommor innan solen går ner.
+
+547fb06d-2fad-535e-ba4d-87eb6a7280fe
+00:12:32.080 --> 00:12:36.280 align:left position:22%
+Bageriet på hörnet tittar på skogen bakom huset på söndagar.
+
+ce8b115f-3367-57f9-b191-4ad6933c170b
+00:12:36.600 --> 00:12:41.480 align:left position:22%
+<c.teletext>Min granne lyser upp sjön i dalen varje morgon.–
+–Skolans kör lyser upp fönstret mot gatan när det regnar.</c>
+
+5e76b9f4-b2a6-5118-abb3-78072f37dabb
+00:12:41.680 --> 00:12:43.800 align:left position:22%
+<c.teletext>Trädgården lyser upp sjön i dalen trots kylan.–
+–Trädgården går förbi fönstret mot gatan när det regnar.</c>
+
+77885593-d8c3-52c5-9066-afabc4d02891
+00:12:45.320 --> 00:12:50.720 align:left position:22%
+Den gamla båten pratar om torget i staden när det regnar.
+Den gamla båten väntar vid sjön i dalen trots kylan.
+
+3abf554b-c693-5b03-8a2a-bd49af4d7e7f
+00:12:51.080 --> 00:12:56.280 align:left position:22%
+Vår hund längtar till torget i staden när det regnar.
+Bageriet på hörnet tittar på fönstret mot gatan hela sommaren.
+
+e940eeaf-5dc6-5fc0-8848-ac51c7673efb
+00:12:57.520 --> 00:13:00.840 align:left position:22%
+Trädgården drömmer om bryggan vid vattnet hela sommaren.
+Biblioteket drömmer om ängen med blommor hela sommaren.
+
+f76ca475-1ca6-5dc6-a0db-a31cda4aa79f
+00:13:01.040 --> 00:13:05.120 align:left position:22%
+<c.teletext>Trädgården pratar om torget i staden hela sommaren.–
+–Trädgården ligger nära torget i staden innan solen går ner.</c>
+
+a33b17a5-7706-5c7c-aca2-c035c552e325
+00:13:06.000 --> 00:13:08.840 align:left position:22%
+<c.teletext>Det lilla tåget väntar vid skogen bakom huset hela sommaren.</c>
+
+6a011782-d2f3-5311-af50-a7d971e84ce5
+00:13:09.120 --> 00:13:11.120 align:left position:22%
+<c.urfjarran.urfjarran>Biblioteket längtar till torget i staden på söndagar.</c>
+
+debc8448-6453-5095-87f4-c710b46ac712
+00:13:11.720 --> 00:13:16.240 align:left position:22%
+Skolans kör drömmer om bryggan vid vattnet innan solen går ner.
+
+9afa9c39-755f-54fb-8447-43e12065e27e
+00:13:17.120 --> 00:13:20.200 align:left position:22%
+Bageriet på hörnet längtar till den röda stugan varje morgon.
+
+63ae6c7c-1660-5b92-bf05-b5c6d3705a98
+00:13:20.560 --> 00:13:25.040 align:left position:22%
+<c.teletext>Hennes cykel går förbi fönstret mot gatan hela sommaren.–
+–Det lilla tåget går förbi kyrkan på kullen trots kylan.</c>
+
+fe791e47-007e-5891-bba1-c7c54968657d
+00:13:25.240 --> 00:13:29.120 align:left position:22%
+<c.teletext>Bageriet på hörnet tittar på bryggan vid vattnet på söndagar.</c>
+
+f31f4f4e-ae9d-5ede-bc92-efa2b05cab59
+00:13:30.560 --> 00:13:33.400 align:left position:22%
+Det lilla tåget ligger nära ängen med blommor när det regnar.
+
+171f893b-c926-5b94-8eb8-e7c699461c08
+00:13:33.640 --> 00:13:37.400 align:left position:22%
+Skolans kör drömmer om den röda stugan på söndagar.
+
+75a26971-59aa-5276-bc9b-1ba2e942a637
+00:13:38.360 --> 00:13:41.200 align:left position:22%
+Fiskaren längtar till bryggan vid vattnet innan solen går ner.
+Biblioteket längtar till skogen bakom huset innan solen går ner.
+
+f9a22cda-1161-5311-8cac-a50080bf546f
+00:13:41.840 --> 00:13:45.200 align:left position:22%
+<c.teletext>Vår hund lyser upp den röda stugan när det regnar.</c>
+
+89b231ae-ea50-5eba-9889-902d78467f89
+00:13:46.680 --> 00:13:50.440 align:left position:22%
+<c.teletext>Min granne ligger nära fönstret mot gatan när det regnar.–
+–Den gamla båten lyser upp torget i staden när det regnar.</c>
+
+06edadd9-6970-50e9-ac9b-85d785602816
+00:13:51.560 --> 00:13:54.320 align:left position:22%
+Min granne tittar på bryggan vid vattnet på söndagar.
+Den gamla båten går förbi bryggan vid vattnet när det regnar.
+
+412fadcc-af85-575e-8d4a-7610ceffc54e
+00:13:55.440 --> 00:13:59.800 align:left position:22%
+<i>Trädgården väntar vid kyrkan på kullen på söndagar.</i>
+
+d97a20fb-14a9-54be-95fb-9a5264502a24
+00:14:01.240 --> 00:14:06.440 align:left position:22%
+Vår hund längtar till sjön i dalen när det regnar.
+Det lilla tåget väntar vid skogen bakom huset på söndagar.
+
+38ea1e57-97f7-59b9-8e84-8f6ae8c3dddf
+00:14:07.640 --> 00:14:10.800 align:left position:22%
+<c.teletext>Skolans kör ligger nära den röda stugan trots kylan.–
+–Det lilla tåget drömmer om bryggan vid vattnet trots kylan.</c>
+
+b1b4ddca-d5db-50fd-ad11-6f33446c74a1
+00:14:11.200 --> 00:14:15.320 align:left position:22%
+<c.teletext>Bageriet på hörnet pratar om den röda stugan hela sommaren.</c>
+
+ce71244f-c4d3-5bc0-8415-5c3ff95c2d3c
+00:14:16.680 --> 00:14:21.000 align:left position:22%
+Trädgården pratar om den röda stugan trots kylan.
+Trädgården pratar om ängen med blommor varje morgon.
+
+06358dd4-3c0d-588f-932e-1c3a71312594
+00:14:21.240 --> 00:14:24.520 align:left position:22%
+Hennes cykel ligger nära den röda stugan trots kylan.
+
+9be2bdaa-cb3e-5605-8cb6-f6bd9d534dd6
+00:14:25.160 --> 00:14:29.800 align:left position:22%
+Biblioteket går förbi ängen med blommor innan solen går ner.
+Fiskaren väntar vid fönstret mot gatan innan solen går ner.
+
+0676c18f-d5b0-51f8-93a6-2514e28c9d94
+00:14:30.800 --> 00:14:34.880 align:left position:22%
+<c.teletext>Fiskaren ligger nära den röda stugan på söndagar.</c>
+
+0d75c8fb-99b5-518a-a356-5882b8f9aeb1
+00:14:35.320 --> 00:14:40.440 align:left position:22%
+<c.teletext>Biblioteket väntar vid bryggan vid vattnet hela sommaren.–
+–Trädgården väntar vid torget i staden på söndagar.</c>
+
+713530d2-f1f9-58c0-9b53-927e4357cc70
+00:14:41.640 --> 00:14:46.840 align:left position:22%
+Biblioteket tittar på torget i staden när det regnar.
+Det lilla tåget ligger nära kyrkan på kullen på söndagar.
+
+4521c1fb-4ba3-5163-bf07-8eb4056433e1
+00:14:47.520 --> 00:14:50.360 align:left position:22%
+Min granne går förbi skogen bakom huset på söndagar.
+
+4e0944d4-56ad-5bcf-84bd-8021f19782ad
+00:14:51.080 --> 00:14:53.800 align:left position:22%
+Biblioteket pratar om ängen med blommor hela sommaren.
+
+01d4d195-3e24-5fb4-8968-0f0d5dcbb225
+00:14:54.280 --> 00:14:58.680 align:left position:22%
+<c.teletext>Biblioteket ligger nära bryggan vid vattnet trots kylan.–
+–Vår hund pratar om den röda stugan på söndagar.</c>
+
+499f3c78-3b09-5144-b6db-6f40776a9184
+00:14:58.840 --> 00:15:02.240 align:left position:22%
+<c.teletext>Biblioteket ligger nära bryggan vid vattnet hela sommaren.–
+–Det lilla tåget går förbi fönstret mot gatan när det regnar.</c>
+
+33091d3f-25f7-590d-8e69-88eed7a4eab6
+00:15:03.160 --> 00:15:07.120 align:left position:22%
+Trädgården går förbi fönstret mot gatan när det regnar.
+
+a9497c86-2c68-5afd-8abb-970eb5e0acc1
+00:15:08.160 --> 00:15:13.400 align:left position:22%
+Skolans kör väntar vid sjön i dalen när det regnar.
+
+ce8a849a-f880-5664-8190-ab6308d38c3c
+00:15:14.280 --> 00:15:17.560 align:left position:22%
+Skolans kör går förbi den röda stugan när det regnar.
+Fiskaren drömmer om den röda stugan när det regnar.
+
+b34246b1-75ae-5c2d-9a90-367d4ae2d50a
+00:15:18.720 --> 00:15:23.440 align:left position:22%
+<c.teletext>Min granne går förbi bryggan vid vattnet när det regnar.–
+–Bageriet på hörnet går förbi ängen med blommor trots kylan.</c>
+
+c46a2fd1-69e4-587f-bfb8-b7e5123aea44
+00:15:23.880 --> 00:15:28.720 align:left position:22%
+<c.teletext>Den gamla båten tittar på kyrkan på kullen när det regnar.</c>
+
+3243aeae-5b6d-5418-a905-7e8c30204c10
+00:15:30.080 --> 00:15:34.600 align:left position:22%
+Hennes cykel väntar vid ängen med blommor på söndagar.
+
+198c9e1d-9261-52d1-99d3-1bae8931ff79
+00:15:36.000 --> 00:15:39.240 align:left position:22%
+Fiskaren lyser upp sjön i dalen när det regnar.
+
+2b99a88a-3fb8-562c-b212-833a56368057
+00:15:40.560 --> 00:15:46.120 align:left position:22%
+Skolans kör längtar till bryggan vid vattnet på söndagar.
+Det lilla tåget går förbi den röda stugan trots kylan.
+
+245746f9-40f8-5191-b244-cd3e80a38158
+00:15:47.200 --> 00:15:52.440 align:left position:22%
+<c.teletext>Trädgården väntar vid sjön i dalen trots kylan.</c>
+
+2e64acdd-8c43-5a53-b8f2-b27a9ada236a
+00:15:53.440 --> 00:15:55.920 align:left position:22%
+<c.teletext>Hennes cykel längtar till ängen med blommor när det regnar.–
+–Det lilla tåget lyser upp fönstret mot gatan varje morgon.</c>
+
+ec46e41c-cf7b-58b0-a192-f86b8dbb001c
+00:15:57.000 --> 00:16:00.720 align:left position:22%
+Fiskaren ligger nära bryggan vid vattnet på söndagar.
+Vår hund väntar vid bryggan vid vattnet hela sommaren.
+
+6005506d-1164-5078-a38f-ba6ffd28701f
+00:16:01.760 --> 00:16:06.280 align:left position:22%
+<i>Det lilla tåget drömmer om bryggan vid vattnet innan solen går ner.
+Bageriet på hörnet längtar till torget i staden hela sommaren.</i>
+
+ed07125e-dad0-5231-85f4-6b3d1c552d3e
+00:16:06.920 --> 00:16:10.520 align:left position:22%
+Vår hund lyser upp torget i staden varje morgon.
+Hennes cykel pratar om sjön i dalen på söndagar.
+
+a8845732-c76c-5558-a005-500d3db98232
+00:16:11.440 --> 00:16:13.960 align:left position:22%
+<c.teletext>Trädgården väntar vid skogen bakom huset på söndagar.</c>
+
+fc41f0f2-7652-5b72-90b2-f1c9a8235bd4
+00:16:14.240 --> 00:16:18.800 align:left position:22%
+<c.teletext>Hennes cykel pratar om den röda stugan trots kylan.</c>
+
+4121abbc-9815-55e2-8175-6cb130239497
+00:16:19.160 --> 00:16:22.240 align:left position:22%
+<c.urfjarran.urfjarran>Trädgården längtar till den röda stugan varje morgon.</c>
+
+a1a8878e-f806-5233-97ef-21ff1ef8b0e4
+00:16:22.480 --> 00:16:26.600 align:left position:22%
+Den gamla båten väntar vid fönstret mot gatan när det regnar.
+
+c1fd3eed-619f-526d-9f98-3cc6a82cc5b1
+00:16:28.160 --> 00:16:31.480 align:left position:22%
+Vår hund lyser upp kyrkan på kullen varje morgon.
+Det lilla tåget väntar vid ängen med blommor innan solen går ner.
+
+f1194f16-57a4-542f-989b-296cac50dc3f
+00:16:32.960 --> 00:16:35.160 align:left position:22%
+<c.teletext>Den gamla båten pratar om kyrkan på kullen på söndagar.–
+–Det lilla tåget lyser upp ängen med blommor på söndagar.</c>
+
+ad43a29c-d586-5ea0-b91a-1f9040441974
+00:16:36.720 --> 00:16:39.240 align:left position:22%
+<c.teletext>Den gamla båten längtar till skogen bakom huset när det regnar.</c>
+
+6bfcef09-8165-53c4-9df4-13b66b31381f
+00:16:40.480 --> 00:16:42.480 align:left position:22%
+Trädgården går förbi torget i staden när det regnar.
+
+56619926-817a-5e7f-b660-2f6df3325a0a
+00:16:42.960 --> 00:16:47.360 align:left position:22%
+Trädgården tittar på skogen bakom huset på söndagar.
+
+053ce070-38bb-5f1a-9596-cdce6b1191f4
+00:16:47.960 --> 00:16:50.200 align:left position:22%
+Biblioteket lyser upp torget i staden hela sommaren.
+
+8404722e-8cd8-5124-ab97-6623c92b39bd
+00:16:51.600 --> 00:16:55.920 align:left position:22%
+<c.teletext>Vår hund väntar vid sjön i dalen varje morgon.–
+–Skolans kör går förbi kyrkan på kullen hela sommaren.</c>
+
+ff856815-dfb0-5378-98c6-19493dd21898
+00:16:56.840 --> 00:17:01.880 align:left position:22%
+<c.teletext>Min granne längtar till sjön i dalen hela sommaren.–
+–Skolans kör längtar till ängen med blommor trots kylan.</c>
+
+571e782a-62bf-583f-9296-d448b30878d4
+00:17:02.440 --> 00:17:05.160 align:left position:22%
+Den gamla båten drömmer om den röda stugan trots kylan.
+
+9a9573de-5c85-54c3-bf4e-191084fc14dc
+00:17:06.520 --> 00:17:10.480 align:left position:22%
+Fiskaren tittar på fönstret mot gatan hela sommaren.
+Skolans kör drömmer om sjön i dalen när det regnar.
+
+72a5a0e1-27d4-5279-a429-9ea82a50d6be
+00:17:11.400 --> 00:17:16.360 align:left position:22%
+Det lilla tåget ligger nära kyrkan på kullen på söndagar.
+
+582aafcc-b6a5-527a-b954-86e15723e71c
+00:17:17.080 --> 00:17:21.360 align:left position:22%
+<c.teletext>Vår hund väntar vid fönstret mot gatan hela sommaren.–
+–Min granne väntar vid bryggan vid vattnet när det regnar.</c>
+
+aaa34e6d-80ae-5225-acc7-994f2624e57d
+00:17:21.880 --> 00:17:25.280 align:left position:22%
+<c.teletext>Hennes cykel längtar till fönstret mot gatan innan solen går ner.–
+–Hennes cykel längtar till kyrkan på kullen när det regnar.</c>
+
+25c1cbae-5da7-5138-888b-c257f65f3543
+00:17:26.000 --> 00:17:29.560 align:left position:22%
+Skolans kör väntar vid kyrkan på kullen på söndagar.
+
+ddf6085c-086f-54f1-a521-348f56467ee3
+00:17:30.360 --> 00:17:35.360 align:left position:22%
+Trädgården pratar om ängen med blommor innan solen går ner.
+Biblioteket går förbi skogen bakom huset på söndagar.
+
+7efecd47-77a2-5d63-8c20-dc90d6e5c43c
+00:17:36.840 --> 00:17:40.160 align:left position:22%
+Hennes cykel drömmer om ängen med blommor innan solen går ner.
+
+1aace0ec-7c5c-51f3-a745-3f18d81854a6
+00:17:40.800 --> 00:17:43.880 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi den röda stugan trots kylan.–
+–Skolans kör drömmer om kyrkan på kullen innan solen går ner.</c>
+
+d471b94a-6b62-5e50-815e-c4176e2ecb04
+00:17:44.400 --> 00:17:47.640 align:left position:22%
+<c.teletext>Trädgården längtar till fönstret mot gatan varje morgon.–
+–Fiskaren går förbi den röda stugan hela sommaren.</c>
+
+ae9db04b-4a42-51d7-ab2f-5592ca062367
+00:17:47.840 --> 00:17:51.600 align:left position:22%
+Vår hund väntar vid torget i staden varje morgon.
+Skolans kör längtar till skogen bakom huset hela sommaren.
+
+a3a7a6dd-d49f-5bf0-af1d-4880dd632506
+00:17:52.440 --> 00:17:56.600 align:left position:22%
+<i>Den gamla båten längtar till den röda stugan hela sommaren.</i>
+
+9c99e61d-9de5-5b04-884b-1d1429139309
+00:17:57.600 --> 00:18:00.600 align:left position:22%
+Min granne pratar om torget i staden varje morgon.
+Hennes cykel drömmer om ängen med blommor på söndagar.
+
+10183659-bc63-5918-a371-75a6ccf80ec1
+00:18:00.920 --> 00:18:05.960 align:left position:22%
+<c.teletext>Det lilla tåget går förbi torget i staden hela sommaren.–
+–Bageriet på hörnet går förbi kyrkan på kullen när det regnar.</c>
+
+b94ff651-f863-513a-98ae-6d6e705ec907
+00:18:07.240 --> 00:18:10.040 align:left position:22%
+<c.teletext>Biblioteket ligger nära skogen bakom huset när det regnar.–
+–Vår hund drömmer om sjön i dalen innan solen går ner.</c>
+
+3dd3c34c-90a2-5192-8c94-17fdc53e29e1
+00:18:10.240 --> 00:18:12.480 align:left position:22%
+Vår hund längtar till sjön i dalen varje morgon.
+Trädgården ligger nära bryggan vid vattnet innan solen går ner.
+
+9ff40c11-14cc-558b-8e92-4a38a87833ae
+00:18:13.760 --> 00:18:19.080 align:left position:22%
+Den gamla båten längtar till fönstret mot gatan hela sommaren.
+Den gamla båten drömmer om ängen med blommor på söndagar.
+
+3a9f0577-3726-55e1-ba1d-3699e2f188b4
+00:18:19.640 --> 00:18:23.880 align:left position:22%
+Bageriet på hörnet lyser upp sjön i dalen på söndagar.
+
+83f13500-77be-5546-8add-24e656fdb344
+00:18:24.520 --> 00:18:26.680 align:left position:22%
+<c.teletext>Min granne ligger nära torget i staden innan solen går ner.</c>
+
+16a13abd-f805-5e49-a428-c538560adae6
+00:18:27.160 --> 00:18:31.440 align:left position:22%
+<c.teletext>Den gamla båten pratar om sjön i dalen trots kylan.–
+–Biblioteket drömmer om skogen bakom huset på söndagar.</c>
+
+0763d26a-0c54-50f0-a5b7-b377e68211a8
+00:18:31.880 --> 00:18:37.080 align:left position:22%
+Biblioteket lyser upp fönstret mot gatan när det regnar.
+
+0e553a53-6e44-5dc4-a00f-4f3a6b4240da
+00:18:37.680 --> 00:18:41.960 align:left position:22%
+Hennes cykel lyser upp ängen med blommor när det regnar.
+Det lilla tåget ligger nära den röda stugan varje morgon.
+
+80ba3b4e-cd81-5993-a213-58c3fce53b17
+00:18:42.800 --> 00:18:47.720 align:left position:22%
+Vår hund drömmer om den röda stugan hela sommaren.
+Biblioteket längtar till ängen med blommor varje morgon.
+
+88bd8e5b-f6ff-55f4-9adc-77cd717118ca
+00:18:48.240 --> 00:18:52.840 align:left position:22%
+<c.teletext>Trädgården ligger nära ängen med blommor hela sommaren.–
+–Bageriet på hörnet drömmer om kyrkan på kullen hela sommaren.</c>
+
+9feea5c6-67f7-514e-9c54-d807babd0aef
+00:18:53.600 --> 00:18:56.800 align:left position:22%
+<c.teletext>Den gamla båten pratar om bryggan vid vattnet på söndagar.</c>
+
+48f7366b-59c3-5fb3-a8b5-c732a91b1aaf
+00:18:57.080 --> 00:19:00.560 align:left position:22%
+Min granne väntar vid ängen med blommor innan solen går ner.
+Min granne längtar till sjön i dalen innan solen går ner.
+
+e9810581-a206-532b-a573-58170a57874f
+00:19:01.440 --> 00:19:04.360 align:left position:22%
+Biblioteket pratar om sjön i dalen på söndagar.
+Skolans kör lyser upp den röda stugan när det regnar.
+
+b6481bdc-0333-5bfb-bbcf-0b4abeb50ef0
+00:19:05.840 --> 00:19:09.000 align:left position:22%
+Min granne ligger nära torget i staden varje morgon.
+
+ac9984ac-9163-5ff7-b888-caf61916cbd5
+00:19:10.400 --> 00:19:13.800 align:left position:22%
+<c.teletext>Min granne ligger nära den röda stugan innan solen går ner.</c>
+
+236cd283-93c3-5964-adca-481fc4a08b80
+00:19:14.440 --> 00:19:19.400 align:left position:22%
+<c.teletext>Vår hund ligger nära sjön i dalen varje morgon.</c>
+
+f91c7a5b-728c-50cf-8f86-e8a847a4726b
+00:19:20.880 --> 00:19:24.960 align:left position:22%
+<c.urfjarran.urfjarran>Trädgården drömmer om fönstret mot gatan hela sommaren.</c>
+
+e714cf10-548e-53bb-9674-e940258a7965
+00:19:26.360 --> 00:19:28.800 align:left position:22%
+Trädgården pratar om ängen med blommor när det regnar.
+
+deb36fb2-09fb-52a6-ada6-6e294e2918b7
+00:19:29.640 --> 00:19:32.880 align:left position:22%
+Min granne drömmer om sjön i dalen när det regnar.
+
+f9d5bdff-8a3b-5072-b9f5-30b23971698e
+00:19:33.040 --> 00:19:36.840 align:left position:22%
+<c.teletext>Hennes cykel längtar till torget i staden varje morgon.–
+–Bageriet på hörnet drömmer om kyrkan på kullen innan solen går ner.</c>
+
+6f9a2815-b1e7-595e-8ab5-86ec96f30db5
+00:19:37.120 --> 00:19:40.600 align:left position:22%
+<c.teletext>Den gamla båten längtar till ängen med blommor innan solen går ner.–
+–Hennes cykel lyser upp sjön i dalen när det regnar.</c>
+
+a98b7166-9d16-5996-aff6-018e42cfcb84
+00:19:40.960 --> 00:19:44.080 align:left position:22%
+Skolans kör lyser upp den röda stugan varje morgon.
+Hennes cykel väntar vid sjön i dalen varje morgon.
+
+093e3e0b-53dd-5c60-8eac-1668738e54eb
+00:19:44.720 --> 00:19:48.040 align:left position:22%
+<i>Trädgården längtar till skogen bakom huset trots kylan.
+Biblioteket går förbi den röda stugan varje morgon.</i>
+
+1a0d8036-5a40-5871-9e9f-79f8231d72c9
+00:19:48.880 --> 00:19:51.480 align:left position:22%
+Fiskaren längtar till bryggan vid vattnet varje morgon.
+Det lilla tåget lyser upp skogen bakom huset när det regnar.
+
+4f62859b-11e0-5699-a285-11bacf77d307
+00:19:52.000 --> 00:19:57.400 align:left position:22%
+<c.teletext>Skolans kör längtar till kyrkan på kullen när det regnar.</c>
+
+9ef0a5f1-c6eb-5423-ba5b-048fbe643af8
+00:19:57.600 --> 00:20:02.840 align:left position:22%
+<c.teletext>Det lilla tåget pratar om sjön i dalen på söndagar.</c>
+
+5de4e76f-3104-5142-a6cf-abea6c8d7011
+00:20:03.120 --> 00:20:06.960 align:left position:22%
+Biblioteket pratar om skogen bakom huset hela sommaren.
+
+fdad23f6-fa9c-544f-96b0-610de2a360a7
+00:20:07.920 --> 00:20:11.960 align:left position:22%
+Hennes cykel väntar vid fönstret mot gatan innan solen går ner.
+Biblioteket ligger nära kyrkan på kullen trots kylan.
+
+0771880e-55c4-5d5b-ade9-b3226bbb047c
+00:20:12.120 --> 00:20:15.960 align:left position:22%
+Den gamla båten lyser upp torget i staden hela sommaren.
+Hennes cykel väntar vid skogen bakom huset när det regnar.
+
+24b9c6b8-d75d-56e8-9097-49ca3e15ed74
+00:20:17.160 --> 00:20:21.160 align:left position:22%
+<c.teletext>Fiskaren väntar vid sjön i dalen varje morgon.</c>
+
+fa550cda-ed04-5fd1-8a35-2e215b16e41b
+00:20:22.000 --> 00:20:27.440 align:left position:22%
+<c.teletext>Skolans kör tittar på sjön i dalen innan solen går ner.–
+–Den gamla båten väntar vid kyrkan på kullen när det regnar.</c>
+
+a6a35d48-713a-5f96-a3ff-b7caede058b0
+00:20:27.680 --> 00:20:31.120 align:left position:22%
+Den gamla båten tittar på fönstret mot gatan trots kylan.
+Trädgården tittar på torget i staden på söndagar.
+
+3ec300e8-6ace-5528-9922-853dbad05bab
+00:20:32.640 --> 00:20:35.360 align:left position:22%
+Fiskaren går förbi den röda stugan hela sommaren.
+
+6e74bf6a-bcc4-5d17-a59a-8eaf81842d2a
+00:20:36.240 --> 00:20:39.640 align:left position:22%
+Bageriet på hörnet går förbi bryggan vid vattnet på söndagar.
+
+9957e1ec-ec99-55db-8583-833c831fe913
+00:20:40.360 --> 00:20:45.680 align:left position:22%
+<c.teletext>Det lilla tåget ligger nära fönstret mot gatan på söndagar.</c>
+
+00508fd5-2239-5901-8aab-13238ac226fd
+00:20:46.600 --> 00:20:51.720 align:left position:22%
+<c.teletext>Fiskaren längtar till bryggan vid vattnet varje morgon.–
+–Bageriet på hörnet ligger nära kyrkan på kullen innan solen går ner.</c>
+
+4663de5b-884d-53ec-b5e5-9897d402dbb4
+00:20:52.880 --> 00:20:54.920 align:left position:22%
+Biblioteket lyser upp skogen bakom huset hela sommaren.
+
+75ce1a8e-a014-5bc8-876d-56824d893502
+00:20:56.320 --> 00:20:59.680 align:left position:22%
+Vår hund ligger nära bryggan vid vattnet varje morgon.
+
+0fb56f7a-a5e5-5e97-a96a-31d4ee8b2a74
+00:21:00.240 --> 00:21:05.040 align:left position:22%
+Den gamla båten drömmer om ängen med blommor trots kylan.
+Det lilla tåget längtar till fönstret mot gatan trots kylan.
+
+4b986b47-965a-503e-80c9-af95cb24c41c
+00:21:05.440 --> 00:21:10.080 align:left position:22%
+<c.teletext>Bageriet på hörnet lyser upp kyrkan på kullen hela sommaren.</c>
+
+ab98685d-4fdf-5e42-a5a2-3919bc970cda
+00:21:10.560 --> 00:21:16.000 align:left position:22%
+<c.teletext>Bageriet på hörnet tittar på torget i staden trots kylan.</c>
+
+6cfb43b5-9254-51ab-8964-54ae1f3d9925
+00:21:17.360 --> 00:21:20.720 align:left position:22%
+Min granne pratar om torget i staden varje morgon.
+Hennes cykel går förbi ängen med blommor på söndagar.
+
+2556c9ba-7b4d-5566-8e09-dd5db4f413e4
+00:21:21.240 --> 00:21:25.360 align:left position:22%
+Vår hund går förbi kyrkan på kullen på söndagar.
+
+6f5c85df-3869-549a-86d7-da106e0395e8
+00:21:26.240 --> 00:21:30.040 align:left position:22%
+Vår hund drömmer om kyrkan på kullen innan solen går ner.
+
+688df9bc-f590-5f18-b0e0-1818803e5007
+00:21:31.160 --> 00:21:36.440 align:left position:22%
+<c.teletext>Biblioteket väntar vid ängen med blommor på söndagar.–
+–Min granne tittar på den röda stugan på söndagar.</c>
+
+a9aa5acd-7555-5a26-adc7-a4703ff5199f
+00:21:37.560 --> 00:21:42.520 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi fönstret mot gatan hela sommaren.</c>
+
+6e397bbf-6138-5aba-8e59-e4f3c9d49e81
+00:21:43.280 --> 00:21:46.920 align:left position:22%
+Bageriet på hörnet pratar om sjön i dalen varje morgon.
+Skolans kör längtar till bryggan vid vattnet innan solen går ner.
+
+fb8006a0-1195-5569-85ce-8f68cdf21191
+00:21:47.840 --> 00:21:52.560 align:left position:22%
+<i>Skolans kör pratar om kyrkan på kullen på söndagar.
+Trädgården drömmer om ängen med blommor varje morgon.</i>
+
+10f90951-ecf3-5787-bfca-458121a802f6
+00:21:52.880 --> 00:21:57.560 align:left position:22%
+Bageriet på hörnet går förbi kyrkan på kullen hela sommaren.
+
+3c43b633-eb61-53c8-bca2-398b0fdf4e55
+00:21:59.120 --> 00:22:04.040 align:left position:22%
+<c.teletext>Min granne ligger nära kyrkan på kullen på söndagar.–
+–Skolans kör drömmer om torget i staden när det regnar.</c>
+
+73c6c164-34d4-5882-9667-129e50e3182f
+00:22:05.120 --> 00:22:08.720 align:left position:22%
+<c.teletext>Biblioteket går förbi bryggan vid vattnet innan solen går ner.–
+–Vår hund drömmer om kyrkan på kullen trots kylan.</c>
+
+dbf388fe-d8bc-53e4-bd0b-d7d5f8527bf1
+00:22:09.280 --> 00:22:13.960 align:left position:22%
+Vår hund ligger nära skogen bakom huset på söndagar.
+Skolans kör går förbi fönstret mot gatan innan solen går ner.
+
+ce7de299-9827-5534-a660-6790ad144988
+00:22:14.200 --> 00:22:19.720 align:left position:22%
+Det lilla tåget väntar vid sjön i dalen hela sommaren.
+
+31c1beef-f24a-5d84-88e4-c9c8f936bee6
+00:22:21.280 --> 00:22:23.280 align:left position:22%
+Vår hund pratar om torget i staden innan solen går ner.
+Trädgården ligger nära den röda stugan på söndagar.
+
+4da04fa8-acf5-5348-8c37-36b855741123
+00:22:24.840 --> 00:22:29.720 align:left position:22%
+<c.teletext>Vår hund lyser upp skogen bakom huset på söndagar.</c>
+
+bcdbcdf8-73b3-505e-b15c-dc092683c433
+00:22:30.240 --> 00:22:33.040 align:left position:22%
+<c.teletext>Hennes cykel går förbi sjön i dalen varje morgon.–
+–Hennes cykel längtar till ängen med blommor innan solen går ner.</c>
+
+098796b2-3779-5e88-bd9b-319baaf8e29d
+00:22:34.280 --> 00:22:36.560 align:left position:22%
+<c.urfjarran.urfjarran>Trädgården drömmer om den röda stugan trots kylan.
+Vår hund lyser upp sjön i dalen hela sommaren.</c>
+
+cbe9ae4f-063f-5363-9784-b302377a17ea
+00:22:36.960 --> 00:22:41.920 align:left position:22%
+Den gamla båten drömmer om skogen bakom huset på söndagar.
+
+12e6515d-82dc-5e7c-81f5-dcd1ed41eccd
+00:22:42.120 --> 00:22:44.360 align:left position:22%
+Bageriet på hörnet pratar om sjön i dalen på söndagar.
+Bageriet på hörnet ligger nära skogen bakom huset varje morgon.
+
+3b619a3f-c2c9-5af5-9c0e-7f42d43392a4
+00:22:44.920 --> 00:22:49.920 align:left position:22%
+<c.teletext>Min granne drömmer om sjön i dalen på söndagar.–
+–Skolans kör tittar på ängen med blommor varje morgon.</c>
+
+01987b20-d205-57e4-8241-d4f9cba55dc3
+00:22:50.680 --> 00:22:56.120 align:left position:22%
+<c.teletext>Det lilla tåget ligger nära kyrkan på kullen hela sommaren.–
+–Fiskaren väntar vid skogen bakom huset varje morgon.</c>
+
+6ea2d7aa-27e9-595a-a92c-0bd00ceef8bb
+00:22:56.720 --> 00:22:59.560 align:left position:22%
+Biblioteket pratar om den röda stugan varje morgon.
+
+a9e7600f-2a98-5fe9-97f9-79291114c414
+00:23:00.440 --> 00:23:04.440 align:left position:22%
+Hennes cykel drömmer om torget i staden hela sommaren.
+
+5d0c4612-84ac-5f10-b517-dbce315de089
+00:23:05.560 --> 00:23:09.240 align:left position:22%
+Det lilla tåget går förbi torget i staden på söndagar.
+
+04b39101-1427-586a-b953-417fc94c610d
+00:23:10.280 --> 00:23:15.080 align:left position:22%
+<c.teletext>Bageriet på hörnet pratar om skogen bakom huset på söndagar.–
+–Bageriet på hörnet pratar om sjön i dalen hela sommaren.</c>
+
+dd0b44d9-c9c4-5a0c-a78f-3d0d61b6a6cb
+00:23:15.280 --> 00:23:19.000 align:left position:22%
+<c.teletext>Min granne ligger nära den röda stugan varje morgon.–
+–Hennes cykel lyser upp ängen med blommor på söndagar.</c>
+
+2bc73894-2903-5bbf-8817-7996e27a7b8a
+00:23:19.760 --> 00:23:22.560 align:left position:22%
+Biblioteket drömmer om skogen bakom huset trots kylan.
+Skolans kör ligger nära bryggan vid vattnet på söndagar.
+
+7fe11568-76f8-575d-84ef-abfb0576809b
+00:23:24.000 --> 00:23:27.040 align:left position:22%
+Bageriet på hörnet längtar till den röda stugan trots kylan.
+
+d1b1c564-8a60-5563-b2f3-4740322639c3
+00:23:28.320 --> 00:23:33.320 align:left position:22%
+Biblioteket ligger nära kyrkan på kullen innan solen går ner.
+
+4026dd0e-ba63-5fa5-a7d9-20a7d5aa2adc
+00:23:33.800 --> 00:23:36.400 align:left position:22%
+<c.teletext>Hennes cykel går förbi bryggan vid vattnet trots kylan.</c>
+
+f1c1e44c-51bf-5793-b591-80cef9c474bd
+00:23:37.520 --> 00:23:39.640 align:left position:22%
+<c.teletext>Skolans kör lyser upp bryggan vid vattnet varje morgon.–
+–Den gamla båten lyser upp skogen bakom huset hela sommaren.</c>
+
+8844282a-02cd-570f-87cb-1a3916ac3e41
+00:23:40.280 --> 00:23:45.640 align:left position:22%
+Den gamla båten går förbi fönstret mot gatan innan solen går ner.
+
+d35dad65-4686-5809-bb8b-d69d5e469484
+00:23:46.280 --> 00:23:48.600 align:left position:22%
+<i>Vår hund går förbi skogen bakom huset hela sommaren.
+Det lilla tåget tittar på fönstret mot gatan på söndagar.</i>
+
+d136d8d2-6730-582a-8a1f-b48122196656
+00:23:49.920 --> 00:23:55.120 align:left position:22%
+Min granne tittar på den röda stugan varje morgon.
+Biblioteket pratar om sjön i dalen trots kylan.
+
+dc124080-c09a-5047-bc4e-68a59fbac265
+00:23:56.440 --> 00:23:59.680 align:left position:22%
+<c.teletext>Det lilla tåget drömmer om torget i staden när det regnar.–
+–Vår hund ligger nära sjön i dalen på söndagar.</c>
+
+46d90c50-da3a-5841-a6e0-29cff12ac23c
+00:23:59.920 --> 00:24:05.000 align:left position:22%
+<c.teletext>Min granne pratar om skogen bakom huset hela sommaren.–
+–Trädgården tittar på den röda stugan innan solen går ner.</c>
+
+fc46745b-aedc-5675-a29e-cc481f71dd8c
+00:24:05.720 --> 00:24:10.600 align:left position:22%
+Fiskaren tittar på kyrkan på kullen trots kylan.
+
+21d959df-c254-56ea-bb49-01ff256c15f4
+00:24:11.640 --> 00:24:13.640 align:left position:22%
+Den gamla båten tittar på sjön i dalen innan solen går ner.
+
+4d9504e4-9870-56a0-9166-1c9a4bc78b8c
+00:24:13.920 --> 00:24:17.160 align:left position:22%
+Den gamla båten väntar vid fönstret mot gatan när det regnar.
+
+17b6029d-aa8c-507c-9c29-866919efddee
+00:24:18.200 --> 00:24:20.640 align:left position:22%
+<c.teletext>Det lilla tåget pratar om skogen bakom huset hela sommaren.</c>
+
+543cafa4-48f4-5295-a61d-f47ae0cd3fd9
+00:24:21.680 --> 00:24:25.840 align:left position:22%
+<c.teletext>Fiskaren drömmer om ängen med blommor innan solen går ner.–
+–Bageriet på hörnet pratar om den röda stugan på söndagar.</c>
+
+d1ce4bb2-a238-5989-9d83-b71ece36f7a7
+00:24:26.480 --> 00:24:28.680 align:left position:22%
+Hennes cykel tittar på den röda stugan innan solen går ner.
+Bageriet på hörnet tittar på skogen bakom huset varje morgon.
+
+923454fd-f53e-547b-ab44-580126ea95c1
+00:24:29.240 --> 00:24:33.040 align:left position:22%
+Biblioteket pratar om torget i staden när det regnar.
+
+bf8e1fdb-f1cb-5a44-8693-129ff74f6508
+00:24:33.520 --> 00:24:36.200 align:left position:22%
+Fiskaren längtar till skogen bakom huset trots kylan.
+Hennes cykel längtar till den röda stugan trots kylan.
+
+5b2224ef-b170-51ae-9dca-c26c9006cc0e
+00:24:37.240 --> 00:24:42.800 align:left position:22%
+<c.teletext>Vår hund lyser upp den röda stugan innan solen går ner.</c>
+
+3f6e65fb-9e2c-51a9-b565-297415a223d8
+00:24:43.800 --> 00:24:49.000 align:left position:22%
+<c.teletext>Den gamla båten pratar om den röda stugan trots kylan.</c>
+
+7905ea49-9b40-5f45-9c48-711bcd0a10c4
+00:24:50.320 --> 00:24:54.360 align:left position:22%
+Bageriet på hörnet går förbi bryggan vid vattnet varje morgon.
+Bageriet på hörnet väntar vid sjön i dalen hela sommaren.
+
+68bc45a6-ee77-563b-b239-589bff3de7bf
+00:24:55.280 --> 00:24:58.280 align:left position:22%
+Den gamla båten tittar på ängen med blommor varje morgon.
+Fiskaren längtar till fönstret mot gatan hela sommaren.
+
+d45cf290-dd59-59e6-924d-ee5485243087
+00:24:58.840 --> 00:25:03.680 align:left position:22%
+Den gamla båten väntar vid sjön i dalen på söndagar.
+
+81d2b6f6-8417-5113-bad3-c559606c3824
+00:25:05.080 --> 00:25:07.480 align:left position:22%
+<c.teletext>Biblioteket tittar på torget i staden trots kylan.–
+–Det lilla tåget längtar till skogen bakom huset innan solen går ner.</c>
+
+8260978f-f99f-53bd-a7d8-03acbfe805ce
+00:25:08.440 --> 00:25:10.480 align:left position:22%
+<c.teletext>Biblioteket går förbi bryggan vid vattnet trots kylan.</c>
+
+9b849143-76e4-5f77-ae43-299f33f2e9ff
+00:25:11.280 --> 00:25:16.600 align:left position:22%
+Bageriet på hörnet går förbi den röda stugan trots kylan.
+Det lilla tåget lyser upp bryggan vid vattnet hela sommaren.
+
+1a6b0061-f8ad-5947-809c-1ad5ff125b8c
+00:25:17.200 --> 00:25:22.440 align:left position:22%
+Hennes cykel lyser upp torget i staden trots kylan.
+
+60035926-bed6-51da-a10d-bf5df0a69c70
+00:25:23.400 --> 00:25:27.320 align:left position:22%
+Min granne drömmer om fönstret mot gatan när det regnar.
+Hennes cykel drömmer om bryggan vid vattnet när det regnar.
+
+3b871e1e-fc25-5e3d-be75-e80114f29d92
+00:25:27.600 --> 00:25:29.800 align:left position:22%
+<c.teletext>Den gamla båten pratar om sjön i dalen när det regnar.–
+–Fiskaren lyser upp bryggan vid vattnet innan solen går ner.</c>
+
+a2544699-d4a4-5649-8888-f727a142b63e
+00:25:30.160 --> 00:25:32.880 align:left position:22%
+<c.teletext>Bageriet på hörnet lyser upp den röda stugan på söndagar.</c>
+
+5aa9d682-9a8f-56b8-bf10-68fb1db7d306
+00:25:34.040 --> 00:25:36.480 align:left position:22%
+<c.urfjarran.urfjarran>Trädgården längtar till ängen med blommor när det regnar.
+Biblioteket väntar vid sjön i dalen innan solen går ner.</c>
+
+c7e76830-94a4-513c-a486-c8ab8b590fee
+00:25:37.920 --> 00:25:42.080 align:left position:22%
+<i>Min granne tittar på torget i staden trots kylan.
+Det lilla tåget drömmer om torget i staden på söndagar.</i>
+
+93ee69ed-38c1-58b7-8580-5a6d2b159670
+00:25:42.240 --> 00:25:47.640 align:left position:22%
+Min granne lyser upp kyrkan på kullen hela sommaren.
+Skolans kör drömmer om skogen bakom huset på söndagar.
+
+d6958f43-77c6-53d5-a14a-5340ffa468bd
+00:25:48.000 --> 00:25:52.760 align:left position:22%
+<c.teletext>Biblioteket längtar till kyrkan på kullen innan solen går ner.</c>
+
+598b1cf6-b8d8-5fb8-a273-28cf216f58a2
+00:25:53.280 --> 00:25:57.320 align:left position:22%
+<c.teletext>Skolans kör går förbi sjön i dalen trots kylan.</c>
+
+c068f0cb-acce-50b8-9117-e5d9ef4a63cd
+00:25:58.240 --> 00:26:03.120 align:left position:22%
+Skolans kör pratar om fönstret mot gatan på söndagar.
+
+d970676c-8af4-5a02-94ee-cc4f74c05b70
+00:26:03.600 --> 00:26:07.120 align:left position:22%
+Biblioteket väntar vid skogen bakom huset när det regnar.
+
+59b7a350-17e2-583a-950b-e80d95b01c77
+00:26:08.400 --> 00:26:13.920 align:left position:22%
+Den gamla båten lyser upp fönstret mot gatan innan solen går ner.
+
+72428af4-20f4-5fd8-8dfc-96e23ec32f2b
+00:26:15.120 --> 00:26:18.960 align:left position:22%
+<c.teletext>Hennes cykel ligger nära ängen med blommor på söndagar.–
+–Bageriet på hörnet lyser upp skogen bakom huset innan solen går ner.</c>
+
+dbee4eea-9488-57e4-a258-e95b35252c5a
+00:26:19.400 --> 00:26:22.520 align:left position:22%
+<c.teletext>Vår hund går förbi skogen bakom huset innan solen går ner.</c>
+
+a049abf3-9ca5-5fb1-af92-a27f95643638
+00:26:23.920 --> 00:26:27.080 align:left position:22%
+Hennes cykel längtar till skogen bakom huset innan solen går ner.
+
+6f4adfac-af01-541b-9463-a27aa6569a2a
+00:26:27.520 --> 00:26:32.120 align:left position:22%
+Skolans kör går förbi kyrkan på kullen trots kylan.
+Fiskaren lyser upp torget i staden trots kylan.
+
+56b28904-454a-5349-93f7-d1eb70bb297f
+00:26:33.560 --> 00:26:36.080 align:left position:22%
+Fiskaren pratar om den röda stugan när det regnar.
+
+11fbce0e-6124-5c7e-ba00-b401b643a5d4
+00:26:36.440 --> 00:26:39.120 align:left position:22%
+<c.teletext>Biblioteket väntar vid kyrkan på kullen när det regnar.–
+–Trädgården väntar vid skogen bakom huset på söndagar.</c>
+
+aa3ce954-a5ca-5d26-b2ce-d39e7e2bd5eb
+00:26:40.040 --> 00:26:42.640 align:left position:22%
+<c.teletext>Min granne pratar om torget i staden innan solen går ner.</c>
+
+d5cb1f08-ea01-5ea5-a89c-5e08612c89e7
+00:26:43.280 --> 00:26:48.160 align:left position:22%
+Den gamla båten drömmer om den röda stugan hela sommaren.
+
+e0d78429-94dd-5ca1-8756-b2b5d81e95b4
+00:26:49.160 --> 00:26:54.640 align:left position:22%
+Trädgården tittar på torget i staden när det regnar.
+Hennes cykel drömmer om ängen med blommor varje morgon.
+
+b6ca261b-f6b8-57a3-bc7e-c9ed0f1470ab
+00:26:55.680 --> 00:26:58.160 align:left position:22%
+Biblioteket drömmer om torget i staden varje morgon.
+
+ddd9899a-c0bd-5aab-8404-8fb111dcbaf2
+00:26:58.920 --> 00:27:02.200 align:left position:22%
+<c.teletext>Biblioteket ligger nära ängen med blommor varje morgon.</c>
+
+a9d60904-9171-5f81-81df-7af0a69c457f
+00:27:03.480 --> 00:27:06.040 align:left position:22%
+<c.teletext>Trädgården längtar till torget i staden varje morgon.</c>
+
+6b4950fe-f47a-5efd-87ee-371dce45be56
+00:27:06.640 --> 00:27:09.400 align:left position:22%
+Hennes cykel tittar på kyrkan på kullen när det regnar.
+
+3466adc2-254c-5187-bd9d-7d7002a2403b
+00:27:10.200 --> 00:27:14.920 align:left position:22%
+Vår hund längtar till sjön i dalen varje morgon.
+Min granne längtar till ängen med blommor varje morgon.
+
+b79098e3-1305-5eab-8ad9-48a4a4b76f02
+00:27:15.160 --> 00:27:17.520 align:left position:22%
+Min granne pratar om ängen med blommor när det regnar.
+
+3037ef1a-74fd-5131-ac2e-d560d3f4e008
+00:27:18.800 --> 00:27:22.800 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi fönstret mot gatan hela sommaren.</c>
+
+6d4b5ffe-32df-5cba-bf52-17121b2989d1
+00:27:23.720 --> 00:27:26.360 align:left position:22%
+<c.teletext>Skolans kör väntar vid skogen bakom huset när det regnar.</c>
+
+35358147-9728-56a7-90ce-99f1d5986f27
+00:27:27.680 --> 00:27:31.360 align:left position:22%
+Skolans kör längtar till kyrkan på kullen hela sommaren.
+Biblioteket längtar till fönstret mot gatan när det regnar.
+
+82688c40-9e5f-5ed5-a19d-eaa7894a18a6
+00:27:31.560 --> 00:27:34.800 align:left position:22%
+<i>Fiskaren väntar vid den röda stugan trots kylan.</i>
+
+05de3699-3741-5276-880d-1a3358580f04
+00:27:35.640 --> 00:27:39.600 align:left position:22%
+Vår hund går förbi bryggan vid vattnet hela sommaren.
+
+6af744d4-b9a3-5fb5-a5ef-1976aaf2f2d4
+00:27:41.080 --> 00:27:46.040 align:left position:22%
+<c.teletext>Min granne väntar vid torget i staden när det regnar.</c>
+
+10f94e7f-41c4-5b5f-9906-fd998cf7b354
+00:27:46.440 --> 00:27:50.280 align:left position:22%
+<c.teletext>Vår hund ligger nära den röda stugan trots kylan.–
+–Biblioteket drömmer om skogen bakom huset hela sommaren.</c>
+
+f55f0d6c-76a6-5499-92cb-08d735d32d83
+00:27:51.840 --> 00:27:55.880 align:left position:22%
+Biblioteket väntar vid fönstret mot gatan trots kylan.
+Fiskaren drömmer om skogen bakom huset när det regnar.
+
+d9cc3cb5-fcd5-5a05-9fb8-8cefae2d698a
+00:27:56.920 --> 00:27:59.680 align:left position:22%
+Min granne ligger nära sjön i dalen trots kylan.
+Fiskaren pratar om bryggan vid vattnet när det regnar.
+
+0a4a6cd8-d711-5491-85f1-77ee8a344cb6
+00:28:00.000 --> 00:28:02.720 align:left position:22%
+Vår hund tittar på bryggan vid vattnet trots kylan.
+
+32ac9fc0-f03e-537e-b198-b902ee13584c
+00:28:03.720 --> 00:28:06.080 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi den röda stugan hela sommaren.</c>
+
+b8c2cce3-813f-532c-b8a2-4ccda84517d7
+00:28:07.400 --> 00:28:11.200 align:left position:22%
+<c.teletext>Det lilla tåget går förbi ängen med blommor hela sommaren.</c>
+
+f495865e-df51-567c-aa0e-ae200e365e03
+00:28:12.040 --> 00:28:15.320 align:left position:22%
+Hennes cykel väntar vid den röda stugan trots kylan.
+Trädgården ligger nära sjön i dalen på söndagar.
+
+59989cbf-18a7-5d54-90c4-b18937735aaf
+00:28:16.600 --> 00:28:19.600 align:left position:22%
+Skolans kör tittar på torget i staden när det regnar.
+Trädgården lyser upp sjön i dalen varje morgon.
+
+604d0857-4a87-57c1-bb72-1c10529575ad
+00:28:19.920 --> 00:28:24.840 align:left position:22%
+Biblioteket lyser upp sjön i dalen när det regnar.
+Trädgården drömmer om sjön i dalen när det regnar.
+
+7661dd60-b99c-584b-a11d-fcc600b1f4c1
+00:28:25.800 --> 00:28:29.440 align:left position:22%
+<c.teletext>Trädgården längtar till kyrkan på kullen innan solen går ner.</c>
+
+56ac0a83-e1ea-5e3d-94a2-c23b476e57c9
+00:28:30.440 --> 00:28:33.320 align:left position:22%
+<c.teletext>Trädgården pratar om sjön i dalen varje morgon.</c>
+
+08732c97-8310-5c8a-87fc-ad980f56d192
+00:28:34.320 --> 00:28:38.840 align:left position:22%
+<c.urfjarran.urfjarran>Skolans kör pratar om bryggan vid vattnet på söndagar.</c>
+
+62393823-9666-59a1-a905-8b7a3e14f28e
+00:28:39.040 --> 00:28:42.640 align:left position:22%
+Skolans kör drömmer om sjön i dalen på söndagar.
+
+5eac42d8-41fc-5c6e-aed6-e0a3085ca319
+00:28:43.640 --> 00:28:46.440 align:left position:22%
+Den gamla båten väntar vid den röda stugan när det regnar.
+Den gamla båten drömmer om fönstret mot gatan på söndagar.
+
+4b1229be-ef6c-53c1-942d-d64a023ae202
+00:28:47.480 --> 00:28:52.200 align:left position:22%
+<c.teletext>Skolans kör lyser upp fönstret mot gatan när det regnar.</c>
+
+19823e5b-cf18-5024-adf9-1a47db23e2fb
+00:28:53.000 --> 00:28:57.440 align:left position:22%
+<c.teletext>Trädgården tittar på ängen med blommor innan solen går ner.–
+–Hennes cykel tittar på den röda stugan hela sommaren.</c>
+
+d722924c-1dee-5a74-91b5-f0813c3d9e91
+00:28:57.600 --> 00:29:02.440 align:left position:22%
+Fiskaren går förbi fönstret mot gatan när det regnar.
+
+30ac1ae5-9222-5841-95c7-6d094a5c3aa0
+00:29:03.160 --> 00:29:07.200 align:left position:22%
+Den gamla båten väntar vid den röda stugan varje morgon.
+Hennes cykel ligger nära den röda stugan hela sommaren.
+
+1e74cc4e-20fe-5024-a4a9-8d0ea64a1e07
+00:29:08.280 --> 00:29:11.040 align:left position:22%
+Min granne lyser upp sjön i dalen hela sommaren.
+
+0c506cd2-0bd3-5ec7-a7e6-a349492b2c91
+00:29:11.800 --> 00:29:16.040 align:left position:22%
+<c.teletext>Fiskaren ligger nära fönstret mot gatan på söndagar.–
+–Biblioteket väntar vid torget i staden trots kylan.</c>
+
+8e0db63a-51b8-5f08-a8ed-f6748edd944f
+00:29:16.200 --> 00:29:18.520 align:left position:22%
+<c.teletext>Det lilla tåget drömmer om sjön i dalen när det regnar.</c>
+
+d6e8520e-0fc6-54d4-a694-713a78497921
+00:29:19.720 --> 00:29:23.640 align:left position:22%
+Bageriet på hörnet väntar vid bryggan vid vattnet varje morgon.
+Det lilla tåget ligger nära skogen bakom huset hela sommaren.
+
+6aa701f3-709e-5def-8499-d4eb2b9944ed
+00:29:24.320 --> 00:29:27.960 align:left position:22%
+<i>Det lilla tåget tittar på bryggan vid vattnet på söndagar.
+Skolans kör lyser upp ängen med blommor hela sommaren.</i>
+
+48cb2197-b0f7-5a2f-94b2-d756316719e6
+00:29:28.440 --> 00:29:31.960 align:left position:22%
+Vår hund går förbi fönstret mot gatan varje morgon.
+Bageriet på hörnet lyser upp fönstret mot gatan trots kylan.
+
+1ed97872-a852-5f9c-8f65-4429b17a1e35
+00:29:33.240 --> 00:29:36.320 align:left position:22%
+<c.teletext>Skolans kör väntar vid skogen bakom huset trots kylan.–
+–Fiskaren lyser upp kyrkan på kullen när det regnar.</c>
+
+706c3d99-f0f4-58cf-8242-bf5443005170
+00:29:37.240 --> 00:29:42.720 align:left position:22%
+<c.teletext>Trädgården går förbi den röda stugan varje morgon.–
+–Vår hund lyser upp fönstret mot gatan varje morgon.</c>
+
+f25bf3df-1435-5f5d-b343-ba781c8a7eb0
+00:29:43.280 --> 00:29:47.640 align:left position:22%
+Det lilla tåget går förbi kyrkan på kullen hela sommaren.
+
+9c13fa27-0fc2-5679-960a-fe8bc3d97f61
+00:29:48.800 --> 00:29:52.480 align:left position:22%
+Trädgården ligger nära skogen bakom huset trots kylan.
+
+a043bbb9-de2c-58f5-b027-47860a4d9d74
+00:29:52.720 --> 00:29:55.400 align:left position:22%
+Hennes cykel ligger nära kyrkan på kullen trots kylan.
+Trädgården väntar vid fönstret mot gatan varje morgon.
+
+33315539-827f-5453-8cfb-5b81363017e7
+00:29:55.840 --> 00:29:58.440 align:left position:22%
+<c.teletext>Fiskaren lyser upp kyrkan på kullen varje morgon.–
+–Hennes cykel lyser upp torget i staden innan solen går ner.</c>
+
+fee2e55c-c433-585f-b903-bb609e2a3cac
+00:29:59.480 --> 00:30:04.000 align:left position:22%
+<c.teletext>Den gamla båten drömmer om skogen bakom huset när det regnar.</c>
+
+b7d00529-eae3-5a11-b9ae-1e0466be3b6b
+00:30:04.840 --> 00:30:07.720 align:left position:22%
+Trädgården tittar på bryggan vid vattnet varje morgon.
+
+107b9c2e-5c8e-5b92-b92d-9dd4bd41f5d4
+00:30:08.360 --> 00:30:12.960 align:left position:22%
+Trädgården pratar om fönstret mot gatan hela sommaren.
+Trädgården längtar till bryggan vid vattnet innan solen går ner.
+
+27a20845-ad6c-52d1-bac2-98afa05bb17a
+00:30:13.960 --> 00:30:19.480 align:left position:22%
+Det lilla tåget tittar på kyrkan på kullen på söndagar.
+Det lilla tåget pratar om den röda stugan på söndagar.
+
+2721eaa7-070b-5ad1-9deb-0e1c9aee35fa
+00:30:20.600 --> 00:30:24.680 align:left position:22%
+<c.teletext>Min granne väntar vid skogen bakom huset innan solen går ner.</c>
+
+bdb35c27-cc96-5ef8-adcc-ad38506a8d54
+00:30:25.480 --> 00:30:31.000 align:left position:22%
+<c.teletext>Skolans kör pratar om skogen bakom huset när det regnar.</c>
+
+ef4e2445-755e-5ab6-9e24-58b2bb0e3fcf
+00:30:31.360 --> 00:30:36.520 align:left position:22%
+Trädgården väntar vid kyrkan på kullen trots kylan.
+
+deea0efc-af3a-5346-9934-f18bba6d7af4
+00:30:37.800 --> 00:30:42.600 align:left position:22%
+Biblioteket längtar till sjön i dalen på söndagar.
+
+d8f1e844-1b2a-52bb-a339-e0bf924f2350
+00:30:43.960 --> 00:30:48.560 align:left position:22%
+Biblioteket pratar om skogen bakom huset trots kylan.
+
+a6eb6caf-7fb5-5f03-9d14-f4f56113bfd3
+00:30:49.680 --> 00:30:53.480 align:left position:22%
+<c.teletext>Den gamla båten pratar om bryggan vid vattnet innan solen går ner.</c>
+
+c9ae6537-8859-55d4-b0c6-7ec1d0c75fab
+00:30:54.440 --> 00:30:56.800 align:left position:22%
+<c.teletext>Hennes cykel ligger nära bryggan vid vattnet hela sommaren.</c>
+
+d98306f8-96fc-5070-b1a1-6aa934407eb2
+00:30:58.160 --> 00:31:01.920 align:left position:22%
+Hennes cykel längtar till skogen bakom huset när det regnar.
+Hennes cykel drömmer om skogen bakom huset innan solen går ner.
+
+d4c961df-0558-5f4d-93d5-1a5c1a5fde27
+00:31:02.480 --> 00:31:06.320 align:left position:22%
+Bageriet på hörnet lyser upp den röda stugan trots kylan.
+Trädgården drömmer om kyrkan på kullen hela sommaren.
+
+0b477135-d643-53bc-9279-a082b17082fe
+00:31:07.560 --> 00:31:10.160 align:left position:22%
+Det lilla tåget lyser upp bryggan vid vattnet på söndagar.
+Biblioteket tittar på ängen med blommor trots kylan.
+
+8492acac-47f7-5cac-ae21-54b6c2a59820
+00:31:10.520 --> 00:31:13.920 align:left position:22%
+<c.teletext>Det lilla tåget tittar på ängen med blommor trots kylan.–
+–Fiskaren lyser upp den röda stugan varje morgon.</c>
+
+5b1b94a1-80f1-5b5f-8ad6-2a08ba0b4568
+00:31:14.400 --> 00:31:18.240 align:left position:22%
+<c.teletext>Fiskaren ligger nära fönstret mot gatan innan solen går ner.–
+–Det lilla tåget tittar på sjön i dalen innan solen går ner.</c>
+
+42874fe1-1069-5a5e-903b-d0ac176a7323
+00:31:18.880 --> 00:31:20.880 align:left position:22%
+Skolans kör tittar på sjön i dalen innan solen går ner.
+Hennes cykel tittar på fönstret mot gatan hela sommaren.
+
+5ec7e574-eabc-5dd7-a8ed-aeae25059158
+00:31:21.640 --> 00:31:24.960 align:left position:22%
+<i>Fiskaren går förbi ängen med blommor varje morgon.
+Det lilla tåget tittar på fönstret mot gatan varje morgon.</i>
+
+94d38797-4db9-5b87-8fa2-780868f01ca9
+00:31:26.240 --> 00:31:30.160 align:left position:22%
+Biblioteket väntar vid bryggan vid vattnet på söndagar.
+Skolans kör tittar på fönstret mot gatan när det regnar.
+
+ba91755e-25b6-5b66-8d1f-cf819edff873
+00:31:31.280 --> 00:31:36.240 align:left position:22%
+<c.teletext>Min granne ligger nära fönstret mot gatan varje morgon.</c>
+
+681c0c82-2760-5a45-ae26-9eae6951afec
+00:31:37.240 --> 00:31:39.600 align:left position:22%
+<c.teletext>Den gamla båten längtar till kyrkan på kullen på söndagar.</c>
+
+347bbdf9-2b0f-5e56-a054-ea556bad2fd3
+00:31:41.000 --> 00:31:46.280 align:left position:22%
+<c.urfjarran.urfjarran>Trädgården går förbi ängen med blommor på söndagar.</c>
+
+b946f30b-f523-56d0-b664-f356efbbebbe
+00:31:47.520 --> 00:31:51.640 align:left position:22%
+Fiskaren lyser upp torget i staden på söndagar.
+Min granne väntar vid skogen bakom huset trots kylan.
+
+c980fd43-d4d5-5f31-a77b-20d8c9228dd4
+00:31:52.280 --> 00:31:56.320 align:left position:22%
+Hennes cykel väntar vid bryggan vid vattnet innan solen går ner.
+Det lilla tåget längtar till torget i staden varje morgon.
+
+d47fe379-9667-5690-9fa8-67271b7c0095
+00:31:57.040 --> 00:31:59.400 align:left position:22%
+<c.teletext>Skolans kör väntar vid torget i staden på söndagar.–
+–Bageriet på hörnet längtar till sjön i dalen trots kylan.</c>
+
+90eb3fd6-6649-51b1-acbf-4c914f6607af
+00:32:00.040 --> 00:32:03.720 align:left position:22%
+<c.teletext>Fiskaren väntar vid kyrkan på kullen innan solen går ner.–
+–Det lilla tåget väntar vid den röda stugan hela sommaren.</c>
+
+bf56d0f2-8c98-5827-aa08-1192db478c7b
+00:32:04.720 --> 00:32:07.680 align:left position:22%
+Hennes cykel väntar vid den röda stugan innan solen går ner.
+Vår hund går förbi fönstret mot gatan på söndagar.
+
+479d4631-ced4-5aec-9184-71c763da2b9e
+00:32:08.480 --> 00:32:13.840 align:left position:22%
+Vår hund pratar om kyrkan på kullen trots kylan.
+Vår hund ligger nära kyrkan på kullen på söndagar.
+
+b949fd03-2782-59fb-80cd-42d0efc0dde9
+00:32:15.360 --> 00:32:18.640 align:left position:22%
+Vår hund ligger nära den röda stugan varje morgon.
+Biblioteket längtar till ängen med blommor trots kylan.
+
+f0743356-79ea-58c5-b5e1-397e1e080e51
+00:32:19.160 --> 00:32:23.000 align:left position:22%
+<c.teletext>Biblioteket ligger nära ängen med blommor trots kylan.</c>
+
+b081856a-99e7-5d9e-a8ae-a40f3e1fcf4e
+00:32:23.280 --> 00:32:26.880 align:left position:22%
+<c.teletext>Trädgården går förbi kyrkan på kullen innan solen går ner.</c>
+
+17dc350a-eddb-5b9c-9ed6-0e6b0f203dc4
+00:32:27.120 --> 00:32:30.520 align:left position:22%
+Bageriet på hörnet längtar till bryggan vid vattnet när det regnar.
+
+0f88d19f-ec4a-5b56-8fd1-835dc1de850c
+00:32:31.840 --> 00:32:35.880 align:left position:22%
+Fiskaren ligger nära skogen bakom huset varje morgon.
+Den gamla båten väntar vid den röda stugan varje morgon.
+
+bf35136e-2f97-53e2-adbb-3e4c51a85c7a
+00:32:37.280 --> 00:32:40.200 align:left position:22%
+Trädgården lyser upp ängen med blommor när det regnar.
+
+d360c0b9-9b6b-5e03-9d30-9716e98a48b4
+00:32:41.080 --> 00:32:44.160 align:left position:22%
+<c.teletext>Hennes cykel lyser upp den röda stugan trots kylan.–
+–Den gamla båten längtar till torget i staden när det regnar.</c>
+
+94fe2812-9424-55af-b75d-6302016129a0
+00:32:44.520 --> 00:32:46.760 align:left position:22%
+<c.teletext>Det lilla tåget ligger nära bryggan vid vattnet trots kylan.</c>
+
+2518f62c-5601-53e0-b517-8ab252069edc
+00:32:48.000 --> 00:32:50.760 align:left position:22%
+Trädgården lyser upp sjön i dalen när det regnar.
+
+6afe034a-8264-5252-bae9-7dde5ded5e32
+00:32:51.640 --> 00:32:54.800 align:left position:22%
+Skolans kör drömmer om den röda stugan hela sommaren.
+
+3568c1cb-7db0-5385-a873-254de9500745
+00:32:55.760 --> 00:33:00.560 align:left position:22%
+Bageriet på hörnet lyser upp skogen bakom huset på söndagar.
+
+c7ed2e62-6752-5c73-9312-47bf608d3b12
+00:33:01.520 --> 00:33:05.440 align:left position:22%
+<c.teletext>Min granne tittar på skogen bakom huset trots kylan.</c>
+
+86c7a1b5-0e44-556c-b772-ae89a7125ff5
+00:33:05.800 --> 00:33:08.800 align:left position:22%
+<c.teletext>Fiskaren lyser upp den röda stugan på söndagar.–
+–Det lilla tåget går förbi sjön i dalen hela sommaren.</c>
+
+aa9cab75-e879-5fb0-a782-c5677344ad5a
+00:33:09.240 --> 00:33:14.600 align:left position:22%
+Bageriet på hörnet går förbi bryggan vid vattnet på söndagar.
+Fiskaren går förbi skogen bakom huset på söndagar.
+
+a7428a11-b4fc-5026-ad2b-81d01a6d14e5
+00:33:15.440 --> 00:33:18.960 align:left position:22%
+<i>Skolans kör går förbi skogen bakom huset när det regnar.
+Bageriet på hörnet tittar på sjön i dalen innan solen går ner.</i>
+
+09c69fb3-633f-541a-bd7f-dad21fffec42
+00:33:19.360 --> 00:33:21.360 align:left position:22%
+Biblioteket ligger nära den röda stugan trots kylan.
+Min granne drömmer om fönstret mot gatan på söndagar.
+
+22b1419e-846e-58b4-bb8a-7381e37ba363
+00:33:22.720 --> 00:33:25.960 align:left position:22%
+<c.teletext>Biblioteket drömmer om den röda stugan varje morgon.</c>
+
+d9dfdcad-01dc-53b5-a7be-aef4e2dd945c
+00:33:26.880 --> 00:33:29.200 align:left position:22%
+<c.teletext>Hennes cykel längtar till torget i staden trots kylan.</c>
+
+54616c21-86ea-535f-a01e-70a916217d09
+00:33:29.760 --> 00:33:34.800 align:left position:22%
+Det lilla tåget längtar till sjön i dalen varje morgon.
+Skolans kör går förbi kyrkan på kullen trots kylan.
+
+f8d242d4-4372-5098-8832-ebd7cd24ab8d
+00:33:35.280 --> 00:33:39.400 align:left position:22%
+Skolans kör drömmer om torget i staden hela sommaren.
+
+f1923f8c-b768-5530-8129-6b38f227d80e
+00:33:39.960 --> 00:33:43.800 align:left position:22%
+Min granne går förbi fönstret mot gatan varje morgon.
+
+f8c2fdde-e8aa-5fb6-b4f6-1a46c9dac382
+00:33:45.160 --> 00:33:48.680 align:left position:22%
+<c.teletext>Min granne tittar på torget i staden varje morgon.</c>
+
+ce7d654f-ebbc-549e-bcc8-794cccf30e6c
+00:33:49.120 --> 00:33:51.880 align:left position:22%
+<c.teletext>Fiskaren tittar på torget i staden hela sommaren.–
+–Min granne väntar vid bryggan vid vattnet hela sommaren.</c>
+
+0ea324d9-63bf-575a-b71b-65fbe1ee886b
+00:33:52.520 --> 00:33:55.960 align:left position:22%
+Det lilla tåget ligger nära den röda stugan när det regnar.
+
+bc295041-25a4-5f62-8a07-ab045a8650ac
+00:33:57.480 --> 00:34:02.040 align:left position:22%
+Bageriet på hörnet går förbi sjön i dalen varje morgon.
+
+81d569ce-366a-5bfc-a77f-88fc8c66bf5b
+00:34:03.440 --> 00:34:09.000 align:left position:22%
+Skolans kör ligger nära skogen bakom huset varje morgon.
+
+b3fa4677-7b58-5a47-b72f-b9c2e6d5b10a
+00:34:09.520 --> 00:34:12.840 align:left position:22%
+<c.teletext>Trädgården pratar om kyrkan på kullen innan solen går ner.</c>
+
+e293f83c-514c-59d9-98d1-f38966c20593
+00:34:13.720 --> 00:34:18.600 align:left position:22%
+<c.teletext>Den gamla båten går förbi skogen bakom huset när det regnar.–
+–Hennes cykel väntar vid skogen bakom huset varje morgon.</c>
+
+b011caf2-a93f-53ed-9c26-6f0fa12ae9bd
+00:34:19.600 --> 00:34:22.080 align:left position:22%
+Trädgården ligger nära den röda stugan hela sommaren.
+Fiskaren lyser upp sjön i dalen hela sommaren.
+
+af32188e-d34b-5deb-8b16-28a7f519b8fa
+00:34:23.280 --> 00:34:27.360 align:left position:22%
+Trädgården går förbi skogen bakom huset när det regnar.
+
+2cc8e754-6f25-5429-8318-c2bb644fcd92
+00:34:27.920 --> 00:34:30.680 align:left position:22%
+Biblioteket lyser upp skogen bakom huset när det regnar.
+
+76c35a06-255c-516f-a50f-0e6cb4f4d63c
+00:34:31.680 --> 00:34:34.000 align:left position:22%
+<c.teletext>Trädgården längtar till sjön i dalen på söndagar.</c>
+
+144c4c39-c402-522b-8b29-52cdbc6d6002
+00:34:35.000 --> 00:34:37.320 align:left position:22%
+<c.teletext>Skolans kör går förbi skogen bakom huset trots kylan.–
+–Biblioteket pratar om torget i staden trots kylan.</c>
+
+a2bbcf0f-607c-5689-83cd-a66f81af4e63
+00:34:38.360 --> 00:34:43.320 align:left position:22%
+<c.urfjarran.urfjarran>Min granne längtar till ängen med blommor när det regnar.
+Vår hund väntar vid ängen med blommor trots kylan.</c>
+
+2a07337f-7024-557d-b45a-31398d29575c
+00:34:43.880 --> 00:34:48.080 align:left position:22%
+Det lilla tåget tittar på torget i staden varje morgon.
+
+88a0cd46-41b3-5062-923d-2e3552c7cafe
+00:34:48.880 --> 00:34:52.040 align:left position:22%
+Bageriet på hörnet ligger nära ängen med blommor innan solen går ner.
+Fiskaren väntar vid kyrkan på kullen trots kylan.
+
+d2ac673f-1c57-51fa-9a80-5e68dc22d67d
+00:34:53.200 --> 00:34:58.400 align:left position:22%
+<c.teletext>Biblioteket pratar om kyrkan på kullen varje morgon.–
+–Biblioteket pratar om bryggan vid vattnet varje morgon.</c>
+
+ce66b695-26f5-5b07-b38a-77c0148e450b
+00:34:59.320 --> 00:35:03.800 align:left position:22%
+<c.teletext>Skolans kör väntar vid torget i staden på söndagar.–
+–Skolans kör tittar på ängen med blommor när det regnar.</c>
+
+aa1a4abc-79b4-5e2d-a05b-d395fb9bc465
+00:35:04.800 --> 00:35:09.560 align:left position:22%
+Bageriet på hörnet går förbi fönstret mot gatan på söndagar.
+
+effa9e34-2299-5c7a-9c39-8f3434386fff
+00:35:09.800 --> 00:35:13.280 align:left position:22%
+<i>Biblioteket går förbi bryggan vid vattnet när det regnar.</i>
+
+0efe42f0-d993-5b05-93cd-916094117427
+00:35:14.560 --> 00:35:18.640 align:left position:22%
+Hennes cykel ligger nära torget i staden när det regnar.
+
+e6deedb6-48a9-59cb-8595-9f90ef810d0f
+00:35:18.880 --> 00:35:22.800 align:left position:22%
+<c.teletext>Min granne pratar om bryggan vid vattnet hela sommaren.</c>
+
+e42692f7-ece3-5090-b1be-a836798adacd
+00:35:23.880 --> 00:35:26.720 align:left position:22%
+<c.teletext>Bageriet på hörnet drömmer om kyrkan på kullen hela sommaren.–
+–Hennes cykel ligger nära den röda stugan på söndagar.</c>
+
+cd9582f9-d73d-5bbc-9c70-c7b8dd0301cc
+00:35:28.200 --> 00:35:30.240 align:left position:22%
+Trädgården lyser upp torget i staden när det regnar.
+Vår hund drömmer om torget i staden innan solen går ner.
+
+65810d12-4437-5435-82d8-a8b83a5dde35
+00:35:31.680 --> 00:35:37.080 align:left position:22%
+Det lilla tåget lyser upp bryggan vid vattnet trots kylan.
+Hennes cykel drömmer om ängen med blommor hela sommaren.
+
+ec987bab-f9e1-5082-9978-840406d2e4ea
+00:35:37.960 --> 00:35:41.800 align:left position:22%
+Vår hund pratar om sjön i dalen trots kylan.
+Biblioteket väntar vid sjön i dalen trots kylan.
+
+e1f6de5c-d1e0-5ae2-a1a3-3c2bca847512
+00:35:42.240 --> 00:35:47.080 align:left position:22%
+<c.teletext>Det lilla tåget längtar till bryggan vid vattnet innan solen går ner.</c>
+
+aaaf3b6c-b664-5580-b693-0ae72cb3c2ae
+00:35:48.400 --> 00:35:50.560 align:left position:22%
+<c.teletext>Biblioteket längtar till den röda stugan varje morgon.</c>
+
+d091fd97-d03e-5b22-9fd7-25a1667f00e7
+00:35:51.400 --> 00:35:54.120 align:left position:22%
+Bageriet på hörnet väntar vid kyrkan på kullen när det regnar.
+
+b68a1865-8280-552f-8e46-d8f8b258c9fc
+00:35:54.960 --> 00:36:00.160 align:left position:22%
+Bageriet på hörnet tittar på sjön i dalen på söndagar.
+
+623d06a4-a234-5677-8d7d-004bad4fabd4
+00:36:01.360 --> 00:36:06.680 align:left position:22%
+Den gamla båten pratar om ängen med blommor trots kylan.
+Vår hund drömmer om den röda stugan innan solen går ner.
+
+07f1f656-0f99-547f-b917-bfe270913834
+00:36:08.080 --> 00:36:10.320 align:left position:22%
+<c.teletext>Hennes cykel drömmer om den röda stugan när det regnar.</c>
+
+aa98b8be-5d05-5e3d-9b7c-95e749a0c499
+00:36:10.600 --> 00:36:13.400 align:left position:22%
+<c.teletext>Vår hund lyser upp bryggan vid vattnet varje morgon.</c>
+
+c5ca2820-09a9-564d-b0e6-2e36e36ae046
+00:36:14.520 --> 00:36:18.360 align:left position:22%
+Min granne tittar på bryggan vid vattnet på söndagar.
+Biblioteket längtar till kyrkan på kullen varje morgon.
+
+de1cad5c-7606-5b9c-b994-372b55e24ae3
+00:36:19.160 --> 00:36:23.000 align:left position:22%
+Det lilla tåget drömmer om kyrkan på kullen på söndagar.
+Bageriet på hörnet längtar till kyrkan på kullen trots kylan.
+
+4fe09be3-6ce6-5d25-b074-288e191bcf6b
+00:36:23.560 --> 00:36:27.160 align:left position:22%
+Trädgården lyser upp bryggan vid vattnet innan solen går ner.
+Hennes cykel pratar om torget i staden hela sommaren.
+
+ce0f3734-610d-55a7-b383-8775f0b3f6ba
+00:36:28.320 --> 00:36:32.160 align:left position:22%
+<c.teletext>Det lilla tåget tittar på torget i staden hela sommaren.–
+–Trädgården väntar vid bryggan vid vattnet hela sommaren.</c>
+
+5c1d0784-013a-5def-a86a-8e3f6af47284
+00:36:33.240 --> 00:36:36.560 align:left position:22%
+<c.teletext>Bageriet på hörnet går förbi torget i staden innan solen går ner.</c>
+
+8d6f19a9-72aa-59a1-8e6f-8022317ad1af
+00:36:37.760 --> 00:36:40.320 align:left position:22%
+Vår hund lyser upp den röda stugan trots kylan.
+
+76c06674-3ac8-5ebd-ae9f-1517e18952bf
+00:36:40.760 --> 00:36:44.800 align:left position:22%
+Det lilla tåget drömmer om kyrkan på kullen på söndagar.
+Biblioteket drömmer om den röda stugan trots kylan.
+
+ddaaf6c7-e9e4-546e-904f-2c699b125340
+00:36:45.320 --> 00:36:50.040 align:left position:22%
+Hennes cykel pratar om bryggan vid vattnet när det regnar.
+Den gamla båten pratar om torget i staden innan solen går ner.
+
+aed00020-b6f8-5afd-bd1c-93dec96cff3a
+00:36:50.200 --> 00:36:55.120 align:left position:22%
+<c.teletext>Bageriet på hörnet pratar om kyrkan på kullen när det regnar.</c>
+
+919fcb41-aa55-5e64-980d-aea8a19dd90b
+00:36:55.960 --> 00:37:01.400 align:left position:22%
+<c.teletext>Min granne lyser upp skogen bakom huset trots kylan.</c>
+
+59a642ca-05fa-59f0-a0d3-af06ab703510
+00:37:02.160 --> 00:37:06.720 align:left position:22%
+Den gamla båten tittar på sjön i dalen trots kylan.
+
+639dd9ed-1bc5-5098-a84e-99109671ec37
+00:37:07.840 --> 00:37:11.280 align:left position:22%
+<i>Min granne pratar om bryggan vid vattnet trots kylan.
+Skolans kör tittar på skogen bakom huset när det regnar.</i>
+
+9cf1c093-b4b2-5e8f-a09f-79c18e1f1e87
+00:37:12.200 --> 00:37:14.680 align:left position:22%
+Biblioteket går förbi fönstret mot gatan varje morgon.
+
+30c028eb-1156-5c56-a2ab-07885f46756d
+00:37:15.000 --> 00:37:17.600 align:left position:22%
+<c.teletext>Biblioteket ligger nära sjön i dalen på söndagar.</c>
+
+78ba0e3c-651a-5fa6-9b0b-ffbf536b8377
+00:37:18.080 --> 00:37:22.360 align:left position:22%
+<c.teletext>Vår hund väntar vid ängen med blommor innan solen går ner.</c>
+
+a9b71fda-5fdc-5d0c-86b7-fc1361c3e318
+00:37:22.600 --> 00:37:24.800 align:left position:22%
+Hennes cykel längtar till torget i staden på söndagar.
+Biblioteket drömmer om skogen bakom huset när det regnar.
+
+d6831852-1901-5629-8137-21c17c3fe9de
+00:37:26.360 --> 00:37:29.400 align:left position:22%
+Vår hund väntar vid skogen bakom huset när det regnar.
+Hennes cykel tittar på kyrkan på kullen hela sommaren.
+
+67e47aa3-9d2b-55ef-95af-4402cd2a75bc
+00:37:29.720 --> 00:37:34.920 align:left position:22%
+Vår hund går förbi torget i staden på söndagar.
+Skolans kör pratar om skogen bakom huset trots kylan.
+
+b576075e-8aef-55c5-b6d7-829ad5b9a21c
+00:37:35.200 --> 00:37:39.080 align:left position:22%
+<c.teletext>Hennes cykel drömmer om bryggan vid vattnet varje morgon.</c>
+
+fa4919f8-015a-50a0-bf0f-d952151bcda2
+00:37:39.560 --> 00:37:43.760 align:left position:22%
+<c.teletext>Fiskaren längtar till skogen bakom huset hela sommaren.</c>
+
+cbeab5ed-9de1-577f-b84f-7c1b0874718f
+00:37:44.200 --> 00:37:48.240 align:left position:22%
+<c.urfjarran.urfjarran>Min granne tittar på skogen bakom huset varje morgon.</c>
+
+01f3fb06-0309-5f5d-881b-bb8558d2a88c
+00:37:49.720 --> 00:37:51.800 align:left position:22%
+Fiskaren ligger nära skogen bakom huset hela sommaren.
+Vår hund väntar vid sjön i dalen varje morgon.
+
+02cd05a1-eeea-5a19-a201-f54977c53ac4
+00:37:52.840 --> 00:37:55.880 align:left position:22%
+Det lilla tåget väntar vid bryggan vid vattnet innan solen går ner.
+Min granne drömmer om fönstret mot gatan hela sommaren.
+
+967d2fd9-3fd9-5f6e-88c2-e4acfd582620
+00:37:56.280 --> 00:37:58.480 align:left position:22%
+<c.teletext>Min granne drömmer om kyrkan på kullen varje morgon.</c>
+
+35f7ec67-3d35-5c17-9409-b982c868be7d
+00:37:59.800 --> 00:38:02.320 align:left position:22%
+<c.teletext>Biblioteket går förbi den röda stugan hela sommaren.</c>
+
+5f426533-88cd-5779-9646-788c253d9a28
+00:38:03.680 --> 00:38:08.160 align:left position:22%
+Den gamla båten drömmer om fönstret mot gatan på söndagar.
+
+9e0b0dc6-2ff9-50d2-92f3-8133d05dec67
+00:38:08.640 --> 00:38:11.160 align:left position:22%
+Hennes cykel tittar på kyrkan på kullen när det regnar.
+Trädgården ligger nära bryggan vid vattnet innan solen går ner.
+
+4f435c14-1d22-52e5-a5d1-10ef6751efc2
+00:38:12.400 --> 00:38:16.360 align:left position:22%
+Min granne pratar om den röda stugan när det regnar.
+Bageriet på hörnet pratar om sjön i dalen varje morgon.
+
+8512c597-a2a7-555c-a060-2dc56a0167c8
+00:38:16.720 --> 00:38:21.080 align:left position:22%
+<c.teletext>Trädgården ligger nära torget i staden hela sommaren.–
+–Hennes cykel längtar till ängen med blommor trots kylan.</c>
+
+7073eb75-f048-50cb-a7cb-a28b3182fce8
+00:38:21.760 --> 00:38:23.760 align:left position:22%
+<c.teletext>Bageriet på hörnet ligger nära fönstret mot gatan på söndagar.</c>
+
+657191ad-0005-5f09-8846-ac6789401cb2
+00:38:24.160 --> 00:38:29.160 align:left position:22%
+Min granne ligger nära ängen med blommor på söndagar.
+
+04fa1348-b71f-5e4d-94fd-9ddd8f203ef2
+00:38:30.440 --> 00:38:32.760 align:left position:22%
+Skolans kör väntar vid ängen med blommor när det regnar.
+Bageriet på hörnet längtar till ängen med blommor innan solen går ner.
+
+0450b806-0942-5156-a193-dc36c639030d
+00:38:33.280 --> 00:38:35.880 align:left position:22%
+Fiskaren pratar om torget i staden trots kylan.
+Bageriet på hörnet väntar vid kyrkan på kullen innan solen går ner.
+
+fbdec253-f98c-5ec7-9697-39fbb4602ced
+00:38:36.600 --> 00:38:41.840 align:left position:22%
+<c.teletext>Trädgården ligger nära torget i staden när det regnar.</c>
+
+64570dc5-6e4d-5420-9925-cece0d7aee6b
+00:38:42.080 --> 00:38:46.440 align:center position:50%
+Påhittade undertexter
+för tester

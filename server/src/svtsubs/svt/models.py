@@ -1,0 +1,80 @@
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class ItemKind(StrEnum):
+    SHOW = "show"
+    EPISODE = "episode"
+    MOVIE = "movie"
+    CLIP = "clip"
+
+
+class Item(_Frozen):
+    kind: ItemKind
+    id: str
+    video_id: str | None
+    """Only set for playable items (episodes, movies, clips)."""
+    title: str
+    subtitle: str
+    description: str
+    image_url: str | None
+    drm: bool
+    path: str
+    """svtplay.se path, used to fetch the item's details page."""
+    duration_s: int | None = None
+    season: int | None = None
+    episode: int | None = None
+    show_title: str | None = None
+
+
+class Row(_Frozen):
+    name: str
+    items: list[Item]
+
+
+class Category(_Frozen):
+    id: str
+    name: str
+    image_url: str | None
+
+
+class Season(_Frozen):
+    name: str
+    episodes: list[Item]
+
+
+class Details(_Frozen):
+    item: Item
+    seasons: list[Season]
+    """Empty for movies, episodes and clips."""
+
+
+class SubtitleTrack(_Frozen):
+    url: str
+    kind: str
+    language: str
+
+
+class VideoInfo(_Frozen):
+    video_id: str
+    title: str
+    episode_title: str
+    drm: bool
+    live: bool
+    duration_s: int
+    stream_url: str | None
+    subtitles: list[SubtitleTrack]
+
+    def best_subtitle(self) -> SubtitleTrack | None:
+        """Prefers the track that covers all speech over the one for foreign speech only."""
+        swedish = [s for s in self.subtitles if s.language == "sv"]
+        for kind in ("caption-sdh", "subtitle"):
+            for track in swedish:
+                if track.kind == kind:
+                    return track
+        return swedish[0] if swedish else None

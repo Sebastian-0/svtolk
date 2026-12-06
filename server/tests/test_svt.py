@@ -1,0 +1,185 @@
+import json
+from collections.abc import AsyncIterator
+
+import httpx
+import pytest
+import respx
+
+from svtsubs.svt import ItemKind, NotFoundError, SvtClient, SvtError, path_from_url
+from svtsubs.svt import parse
+from svtsubs.svt.client import GRAPHQL_URL
+from tests.conftest import load_json
+
+
+@pytest.fixture
+async def client() -> AsyncIterator[SvtClient]:
+    async with httpx.AsyncClient() as http:
+        yield SvtClient(http)
+
+
+@pytest.mark.parametrize(
+    ("url", "path"),
+    [
+        (
+            "https://www.svtplay.se/charles-dickens-lilla-dorrit",
+            "/charles-dickens-lilla-dorrit",
+        ),
+        (
+            "https://www.svtplay.se/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1?id=x",
+            "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1",
+        ),
+        ("svtplay.se/bron/", "/bron"),
+        ("  https://SVTPLAY.SE/bron#top ", "/bron"),
+        ("/video/abc/x?start=auto", "/video/abc/x"),
+    ],
+)
+def test_path_from_url(url: str, path: str) -> None:
+    assert path_from_url(url) == path
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["https://example.com/bron", "https://www.svtplay.se/", "https://evilsvtplay.se/x"],
+)
+def test_path_from_url_rejects(url: str) -> None:
+    with pytest.raises(ValueError):
+        path_from_url(url)
+
+
+def test_parse_start_rows_skip_empty_and_keep_kinds() -> None:
+    rows = parse.parse_start(load_json("start.json")["data"])
+
+    assert [r.name for r in rows][:2] == ["Vi rekommenderar", "Nytt på Play"]
+    assert "Fortsätt titta" not in [r.name for r in rows]
+    kinds = {item.kind for row in rows for item in row.items}
+    assert kinds == {ItemKind.SHOW, ItemKind.EPISODE, ItemKind.MOVIE, ItemKind.CLIP}
+    for item in (item for row in rows for item in row.items):
+        assert item.image_url and item.image_url.startswith(
+            "https://www.svtstatic.se/image/"
+        )
+        assert (item.video_id is None) == (item.kind is ItemKind.SHOW)
+
+
+def test_parse_search_marks_drm() -> None:
+    items = parse.parse_search(load_json("search_bron.json")["data"])
+
+    by_title = {item.title: item for item in items}
+    assert by_title["Bron över floden Kwai"].drm is True
+    assert by_title["Bron över floden Kwai"].kind is ItemKind.MOVIE
+    assert by_title["Bronsålderns kollaps"].drm is False
+
+
+def test_parse_category_flattens_tabs() -> None:
+    rows = parse.parse_category_page(load_json("category_serier.json")["data"])
+
+    assert rows[0].name == "Vi rekommenderar"
+    assert len(rows) > 2
+
+
+def test_parse_series_details_has_numbered_seasons() -> None:
+    details = parse.parse_details(load_json("details_series.json")["data"])
+
+    assert details is not None
+    assert details.item.kind is ItemKind.SHOW
+    assert details.item.title == "Charles Dickens: Lilla Dorrit"
+    episode = details.seasons[0].episodes[0]
+    assert episode.kind is ItemKind.EPISODE
+    assert (episode.season, episode.episode) == (1, 1)
+    assert episode.video_id == "jgWYJva"
+    assert episode.show_title == "Charles Dickens: Lilla Dorrit"
+
+
+def test_parse_episode_details_reads_season_from_position() -> None:
+    details = parse.parse_details(load_json("details_episode.json")["data"])
+
+    assert details is not None
+    assert details.seasons == []
+    assert (details.item.season, details.item.episode) == (1, 1)
+    assert (
+        details.item.subtitle == "Charles Dickens: Lilla Dorrit · Säsong 1 — Avsnitt 1"
+    )
+
+
+def test_parse_details_missing() -> None:
+    assert parse.parse_details(load_json("details_missing.json")["data"]) is None
+
+
+def test_parse_item_ignores_unknown_types() -> None:
+    assert parse.parse_item({"__typename": "Playlist", "svtId": "x"}) is None
+    assert parse.parse_item(None) is None
+
+
+def test_parse_video_open_with_subtitles() -> None:
+    video = parse.parse_video(load_json("video_KPBAr3R.json"))
+
+    assert video.drm is False
+    assert video.stream_url and video.stream_url.endswith(".m3u8")
+    best = video.best_subtitle()
+    assert best is not None and best.kind == "caption-sdh"
+
+
+def test_parse_video_drm_without_subtitles() -> None:
+    video = parse.parse_video(load_json("video_jR5mp6W.json"))
+
+    assert video.drm is True
+    assert video.best_subtitle() is None
+
+
+@respx.mock
+async def test_client_details_and_errors(client: SvtClient) -> None:
+    route = respx.post(GRAPHQL_URL).respond(json=load_json("details_series.json"))
+
+    details = await client.details("/charles-dickens-lilla-dorrit")
+
+    assert details.item.id == "e5dV99X"
+    sent = json.loads(route.calls[0].request.content)
+    assert sent["variables"] == {"path": "/charles-dickens-lilla-dorrit"}
+
+    route.respond(json=load_json("details_missing.json"))
+    with pytest.raises(NotFoundError):
+        await client.details("/nope")
+
+    route.respond(json={"errors": [{"message": "boom"}]})
+    with pytest.raises(SvtError, match="boom"):
+        await client.start()
+
+    route.respond(status_code=503)
+    with pytest.raises(SvtError):
+        await client.categories()
+
+
+@respx.mock
+async def test_client_video_not_found(client: SvtClient) -> None:
+    respx.get("https://api.svt.se/video/zzz").respond(status_code=404)
+
+    with pytest.raises(NotFoundError):
+        await client.video("zzz")
+
+
+async def test_client_blank_search_skips_request(client: SvtClient) -> None:
+    assert await client.search("   ") == []
+
+
+@pytest.mark.live
+async def test_live_catalogue(client: SvtClient) -> None:
+    rows = await client.start()
+    assert rows and rows[0].items
+    categories = await client.categories()
+    assert any(c.id == "serier" for c in categories)
+    assert await client.category("serier")
+    assert await client.search("bron")
+
+
+@respx.mock
+async def test_client_maps_garbage_to_svt_error(client: SvtClient) -> None:
+    route = respx.post(GRAPHQL_URL).respond(text="<html>down</html>")
+    with pytest.raises(SvtError, match="JSON"):
+        await client.start()
+
+    route.respond(json={"data": {"unexpected": 1}})
+    with pytest.raises(SvtError, match="unexpected"):
+        await client.start()
+
+    respx.get("https://api.svt.se/video/x").respond(json={"no": "id"})
+    with pytest.raises(SvtError):
+        await client.video("x")

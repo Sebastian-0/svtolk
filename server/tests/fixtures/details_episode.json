@@ -1,0 +1,30 @@
+{
+ "data": {
+  "detailsPageByPath": {
+   "item": {
+    "__typename": "Episode",
+    "svtId": "KrJXma1",
+    "name": "Avsnitt 1",
+    "slug": "avsnitt-1",
+    "videoSvtId": "jgWYJva",
+    "shortDescription": "Brittisk dramaserie från 2008",
+    "image": {
+     "id": "55367038",
+     "changed": 1794219364
+    },
+    "restrictions": {
+     "drmCopyProtection": false
+    },
+    "urls": {
+     "svtplay": "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1"
+    },
+    "duration": 3133,
+    "number": 1,
+    "positionInSeason": "Säsong 1 — Avsnitt 1",
+    "parent": {
+     "name": "Charles Dickens: Lilla Dorrit"
+    }
+   }
+  }
+ }
+}
