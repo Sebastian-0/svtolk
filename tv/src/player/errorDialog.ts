@@ -3,6 +3,7 @@ import type { Action } from "../input/keys";
 import type { Timers } from "../subtitles/loader";
 import { formatClock, h } from "../ui/dom";
 import { type MessageKey, t } from "../i18n";
+import { indexOfTapped } from "../input/touch";
 
 /** Server-reported kinds, plus "connection" for when the Pi itself can't be reached. */
 export type FailureKind = ErrorKind | "connection";
@@ -71,6 +72,10 @@ export class SubtitleErrorDialog {
       h("div", { class: "dialog__main" }, this.title, this.body, this.buttons, this.footer),
     );
     this.element.hidden = true;
+    this.buttons.addEventListener("click", (event) => {
+      const index = indexOfTapped([...this.buttons.children], event.target);
+      if (index >= 0) this.pick(this.choices[index].choice);
+    });
   }
 
   get isOpen(): boolean {

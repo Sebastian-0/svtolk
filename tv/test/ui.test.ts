@@ -110,6 +110,47 @@ describe("RowsBrowser", () => {
     expect(browser.onAction("down")).toBe(false);
   });
 
+  it("focuses a tapped card and opens it on a second tap", () => {
+    const selected: [number, number][] = [];
+    const browser = new RowsBrowser((r, c) => selected.push([r, c]));
+    browser.setRows([{ cards: [{ title: "a" }, { title: "b" }] }]);
+    const cards = browser.element.querySelectorAll<HTMLElement>(".card");
+
+    cards[0].click();
+    expect(selected).toEqual([]);
+    cards[1].click();
+    expect(browser.position).toEqual({ row: 0, col: 1 });
+    expect(selected).toEqual([]);
+    cards[1].click();
+    expect(selected).toEqual([[0, 1]]);
+  });
+
+  it("opens cards with nothing to describe on the first tap", () => {
+    const selected: [number, number][] = [];
+    const browser = new RowsBrowser((r, c) => selected.push([r, c]), null, { opensOnFirstTap: (_r, c) => c === 1 });
+    browser.setRows([{ cards: [{ title: "described" }, { title: "menu" }] }]);
+    const cards = browser.element.querySelectorAll<HTMLElement>(".card");
+
+    cards[0].click();
+    cards[1].click();
+    expect(selected).toEqual([[0, 1]]);
+  });
+
+  it("opens on a single tap only after a tap focused the card", () => {
+    const selected: [number, number][] = [];
+    const browser = new RowsBrowser((r, c) => selected.push([r, c]));
+    browser.setRows([{ cards: [{ title: "a" }, { title: "b" }] }]);
+    const cards = browser.element.querySelectorAll<HTMLElement>(".card");
+
+    cards[1].click();
+    browser.forgetTap();
+    cards[1].click();
+    expect(selected).toEqual([]);
+    browser.focus(0, 0);
+    cards[0].click();
+    expect(selected).toEqual([]);
+  });
+
   it("scrolls the header away with the rows", () => {
     const header = document.createElement("header");
     const browser = new RowsBrowser(() => undefined, header);

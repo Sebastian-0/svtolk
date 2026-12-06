@@ -145,3 +145,5 @@
 @keyframes teletext-flash { 50% { visibility: hidden; } }
 .look-svtolk .info__synopsis { font-family: "SamsungOne", "Helvetica Neue", Arial, "Unifont", sans-serif; }
 .look-svtolk .details__translation { font-family: var(--tt-font); font-size: 2.2rem; color: var(--tt-cyan); }
+.look-svtolk.touch .touch-back { border-radius: 0; background: var(--tt-yellow); color: #000; font-family: var(--tt-font); }
+.look-svtolk .osd__button { border-radius: 0; background: #000; border: 0.15rem solid var(--tt-cyan); font-family: var(--tt-font); font-size: 1.7rem; }

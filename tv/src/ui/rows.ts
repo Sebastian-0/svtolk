@@ -2,6 +2,7 @@ import type { Action } from "../input/keys";
 import { FocusGrid } from "../nav/focus";
 import { type CardModel, plainText, renderCard, type SvtText } from "./card";
 import { h } from "./dom";
+import { indexOfTapped, isTouch } from "../input/touch";
 
 export interface RowModel {
   title?: string;
@@ -23,6 +24,8 @@ export interface RowsOptions {
   svtText?: SvtText;
   /** Told whenever focus lands on a card. */
   onFocus?: (row: number, col: number) => void;
+  /** Cards with nothing to show before opening (menu buttons, categories) open on the first tap. */
+  opensOnFirstTap?: (row: number, col: number) => boolean;
 }
 
 interface RenderedRow {
@@ -44,6 +47,8 @@ export class RowsBrowser {
   private rows: RenderedRow[] = [];
   private scrollTop = 0;
   private wantedColumn = 0;
+  /** The card focused by the last tap; tapping it again opens it. */
+  private tapped: { row: number; col: number } | null = null;
 
   constructor(
     private readonly onSelect: (row: number, col: number) => void,
@@ -53,9 +58,24 @@ export class RowsBrowser {
     this.content = h("div", { class: "rows__content" });
     this.body = h("div", { class: "rows__body" }, header, this.content);
     this.element = h("div", { class: "rows" }, this.body);
+    this.content.addEventListener("click", (event) => this.tap(event.target));
+  }
+
+  private tap(target: EventTarget | null): void {
+    const row = indexOfTapped(this.rows.map((r) => r.element), target);
+    const col = row < 0 ? -1 : indexOfTapped(this.rows[row].cards, target);
+    if (col < 0) return;
+    const again = this.tapped?.row === row && this.tapped.col === col;
+    if (again || this.options.opensOnFirstTap?.(row, col)) {
+      this.onSelect(row, col);
+      return;
+    }
+    this.focus(row, col);
+    this.tapped = { row, col };
   }
 
   setRows(models: RowModel[]): void {
+    this.tapped = null;
     this.content.replaceChildren();
     this.rows = models.map((model) => {
       const track = h("div", { class: "row__track" });
@@ -64,9 +84,15 @@ export class RowsBrowser {
         title = h("h2", { class: "row__title" });
         (this.options.svtText ?? plainText)(title, model.title);
       }
-      const element = h("section", { class: "row" }, title, h("div", { class: "row__viewport" }, track));
+      const viewport = h("div", { class: "row__viewport" }, track);
+      const element = h("section", { class: model.fixed ? "row row--fixed" : "row" }, title, viewport);
       this.content.append(element);
       const row: RenderedRow = { element, track, cards: [], model };
+      viewport.addEventListener("scroll", () => {
+        if (viewport.scrollLeft + 2 * viewport.clientWidth > viewport.scrollWidth) {
+          this.renderUpTo(row, row.cards.length + RENDER_AHEAD);
+        }
+      });
       this.renderUpTo(row, INITIAL_CARDS);
       return row;
     });
@@ -74,11 +100,17 @@ export class RowsBrowser {
     this.paint();
   }
 
+  /** The next tap on a card only focuses it, even if it was the last one tapped. */
+  forgetTap(): void {
+    this.tapped = null;
+  }
+
   get position(): { row: number; col: number } | null {
     return this.grid.position;
   }
 
   focus(row: number, col: number): void {
+    this.tapped = null;
     this.grid.focus(row, col);
     this.wantedColumn = this.grid.position?.col ?? 0;
     this.paint();
@@ -86,6 +118,7 @@ export class RowsBrowser {
 
   onAction(action: Action): boolean {
     if (action === "up" || action === "down" || action === "left" || action === "right") {
+      this.tapped = null;
       const moved = this.grid.move(action);
       const position = this.grid.position;
       if (moved && position) {
@@ -122,16 +155,21 @@ export class RowsBrowser {
     const card = row.cards[position.col];
     card.classList.add("is-focused");
     this.options.onFocus?.(position.row, position.col);
-    if (this.options.grid) {
-      this.body.style.transform = `translateY(${-this.scrollToShow(position.row)}px)`;
-    } else {
-      if (!row.model.fixed) {
-        row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
-      }
-      const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
-      this.body.style.transform = `translateY(${-top}px)`;
-    }
+    // On touch screens the page scrolls natively by swiping instead.
+    if (!isTouch()) this.slideTo(row, card, position.row);
     for (const r of this.rows) r.element.classList.toggle("is-active", r === row);
+  }
+
+  private slideTo(row: RenderedRow, card: HTMLElement, index: number): void {
+    if (this.options.grid) {
+      this.body.style.transform = `translateY(${-this.scrollToShow(index)}px)`;
+      return;
+    }
+    if (!row.model.fixed) {
+      row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
+    }
+    const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
+    this.body.style.transform = `translateY(${-top}px)`;
   }
 
   /** Scrolls as little as possible to show the row, and not at all while the page fits. */

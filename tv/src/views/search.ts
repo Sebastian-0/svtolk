@@ -55,6 +55,18 @@ export class SearchView implements View {
       this.info.element,
     );
     this.input.addEventListener("input", () => this.scheduleSearch());
+    this.input.addEventListener("focus", () => {
+      this.results.forgetTap();
+      if (this.inResults) this.setFocusOnInput(true);
+    });
+    this.results.element.addEventListener(
+      "click",
+      (event) => {
+        const onCard = event.target instanceof Element && event.target.closest(".card");
+        if (onCard && !this.inResults && this.items.length) this.setFocusOnInput(false);
+      },
+      true,
+    );
     this.input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
       event.preventDefault();

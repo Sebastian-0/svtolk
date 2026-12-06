@@ -68,6 +68,12 @@ export class PlayerView implements View {
     this.message = new MessageDialog(dialogTimers);
     this.video = h("video", { class: "player__video" });
     this.video.autoplay = true;
+    // iPhones otherwise play in their own full-screen player, hiding our subtitles.
+    this.video.playsInline = true;
+    this.video.addEventListener("click", () => {
+      if (this.osd.hidden) this.showOsd();
+      else this.onAction("playPause");
+    });
     this.subtitleBox = h("div", { class: "player__subtitles" });
     this.notice = h("div", { class: "player__notice" });
     this.osdTime = h("span", { class: "osd__time" });
@@ -87,6 +93,7 @@ export class PlayerView implements View {
         hint("rewindForward", "blue", t("seconds", { n: SEEK_LARGE_S })),
         hint("none", "yellow", t("hintSubtitlesOnOff")),
       ),
+      this.touchControls(),
     );
     this.element = h(
       "div",
@@ -99,6 +106,27 @@ export class PlayerView implements View {
       this.menu.element,
       this.dialog.element,
       this.message.element,
+    );
+  }
+
+  /** Buttons standing in for the remote's keys on touch screens; hidden on the TV. */
+  private touchControls(): HTMLElement {
+    const button = (label: string, action: Action) => {
+      const element = h("button", { class: "osd__button", attrs: { type: "button" }, text: label });
+      element.addEventListener("click", (event) => {
+        event.stopPropagation();
+        this.onAction(action);
+      });
+      return element;
+    };
+    return h(
+      "div",
+      { class: "osd__touch" },
+      button(`−${t("seconds", { n: SEEK_SMALL_S })}`, "left"),
+      button("▶ ❚❚", "playPause"),
+      button(`+${t("seconds", { n: SEEK_SMALL_S })}`, "right"),
+      button(t("hintSubtitles"), "up"),
+      button(t("hintSubtitlesOnOff"), "subtitles"),
     );
   }
 

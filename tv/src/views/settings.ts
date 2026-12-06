@@ -56,13 +56,17 @@ export class SettingsView implements View {
     });
     this.serverInput.value = settings.serverUrl;
     this.serverInput.addEventListener("change", () => void this.loadLanguages());
+    this.serverInput.addEventListener("focus", () => {
+      this.grid.focus(Row.Server, 0);
+      this.paint();
+    });
     this.languageList = h("div", { class: "settings__languages" });
     this.menuList = h("div", { class: "settings__languages" });
     this.lookList = h("div", { class: "settings__languages" });
     this.thumbnailList = h("div", { class: "settings__languages" });
     this.thumbnailLabel = h("label", { class: "settings__label", text: t("thumbnails") });
     this.message = h("p", { class: "status" });
-    this.saveButton = h("div", { class: "button", text: t("save") });
+    this.saveButton = h("div", { class: "button", text: t("save"), attrs: { "data-row": String(Row.Save), "data-col": "0" } });
     this.element = h(
       "div",
       { class: "view view--settings" },
@@ -80,6 +84,14 @@ export class SettingsView implements View {
       this.saveButton,
       this.message,
     );
+    this.element.addEventListener("click", (event) => this.tap(event.target));
+  }
+
+  private tap(target: EventTarget | null): void {
+    const tapped = target instanceof Element ? target.closest<HTMLElement>("[data-row]") : null;
+    if (!tapped) return;
+    this.grid.focus(Number(tapped.dataset.row), Number(tapped.dataset.col));
+    this.onAction("enter");
   }
 
   readonly page = { kind: "settings", title: t("settings") } as const;
@@ -181,7 +193,7 @@ export class SettingsView implements View {
         const classes = ["chip"];
         if (selected) classes.push("is-selected");
         if (position?.row === row && position.col === i) classes.push("is-focused");
-        return h("div", { class: classes.join(" "), text: label });
+        return h("div", { class: classes.join(" "), text: label, attrs: { "data-row": String(row), "data-col": String(i) } });
       });
     this.languageList.replaceChildren(
       ...chips(Row.Language, this.languages.map((l) => ({ label: l.native_name, selected: l.code === this.language }))),

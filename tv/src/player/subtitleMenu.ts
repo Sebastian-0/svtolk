@@ -2,6 +2,7 @@ import type { Language } from "../api/types";
 import type { Action } from "../input/keys";
 import { h } from "../ui/dom";
 import { t } from "../i18n";
+import { indexOfTapped } from "../input/touch";
 
 /** Language code for SVT's own Swedish subtitles. */
 export const ORIGINAL = "sv";
@@ -35,6 +36,12 @@ export class SubtitleMenu {
     this.list = h("div", { class: "menu__list" });
     this.element = h("div", { class: "player__menu" }, h("div", { class: "menu__title", text: t("hintSubtitles") }), this.list);
     this.element.hidden = true;
+    this.list.addEventListener("click", (event) => {
+      const index = indexOfTapped([...this.list.children], event.target);
+      if (index < 0) return;
+      this.focused = index;
+      this.onAction("enter");
+    });
   }
 
   get isOpen(): boolean {

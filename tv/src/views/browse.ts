@@ -9,6 +9,7 @@ import { h } from "../ui/dom";
 import { InfoPanel } from "../ui/infoPanel";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
+import { isTouch } from "../input/touch";
 
 export interface Entry {
   card: CardModel;
@@ -66,6 +67,9 @@ export class BrowseView implements View {
     this.page = options.page;
     this.firstLoad = new Promise((resolve) => (this.settleFirstLoad = resolve));
     this.status = h("p", { class: "status", text: t("loading") });
+    this.status.addEventListener("click", () => {
+      if (!this.loaded) void this.reload();
+    });
     const catalog = options.catalog;
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
@@ -75,6 +79,7 @@ export class BrowseView implements View {
       grid: options.grid,
       svtText: catalog ? (element, text) => catalog.bind(element, text) : undefined,
       onFocus: catalog ? (row, col) => this.describe(catalog, row, col) : undefined,
+      opensOnFirstTap: (row, col) => !this.rows[row]?.entries[col]?.item,
     });
     this.element = h(
       "div",
@@ -100,7 +105,8 @@ export class BrowseView implements View {
       this.status.textContent = t("nothingHere");
     } catch (e) {
       this.loaded = false;
-      this.status.textContent = t("loadFailed", { error: e instanceof Error ? e.message : String(e) });
+      const error = e instanceof Error ? e.message : String(e);
+      this.status.textContent = t(isTouch() ? "loadFailedTap" : "loadFailed", { error });
     }
     this.settleFirstLoad();
   }
