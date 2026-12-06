@@ -11,6 +11,12 @@ const RETRY_MS = 310_000;
 
 type Listener = (translation: string) => void;
 
+interface Waiter {
+  done: Listener;
+  /** Told when the Pi stops working on the text for now. */
+  gaveUp?: () => void;
+}
+
 const browserTimers: Timers = {
   setTimeout: (fn, ms) => window.setTimeout(fn, ms),
   clearTimeout: (handle) => window.clearTimeout(handle as number),
@@ -19,7 +25,7 @@ const browserTimers: Timers = {
 /** SVT's own text, translated by the Pi: shown in Swedish first, swapped when ready. Null language: off. */
 export class CatalogTranslator {
   private readonly done = new Map<string, string>();
-  private readonly listeners = new Map<string, Listener[]>();
+  private readonly listeners = new Map<string, Waiter[]>();
   /** Texts asked for and not yet answered, in the order they were asked for. */
   private readonly wanted = new Set<string>();
   private readonly attempts = new Map<string, number>();
@@ -41,16 +47,22 @@ export class CatalogTranslator {
     return translation && translation !== source ? translation : undefined;
   }
 
-  /** Calls back once with the translation, unless it is the same as the Swedish. */
-  whenTranslated(source: string, listener: Listener): void {
-    if (!this.language || !source.trim()) return;
+  /**
+   * Calls `done` once with the translation, unless it is the same as the Swedish.
+   * Returns whether a translation is still on its way; if so, `gaveUp` is called
+   * should the Pi stop working on it.
+   */
+  whenTranslated(source: string, done: Listener, gaveUp?: () => void): boolean {
+    if (!this.language || !source.trim()) return false;
     if (this.done.has(source)) {
       const translation = this.get(source);
-      if (translation) listener(translation);
-      return;
+      if (translation) done(translation);
+      return false;
     }
-    this.listeners.set(source, [...(this.listeners.get(source) ?? []), listener]);
+    this.listeners.set(source, [...(this.listeners.get(source) ?? []), { done, gaveUp }]);
+    if (this.later.has(source)) return false;
     this.want([source]);
+    return true;
   }
 
   /** Shows `source` in `element` now, and its translation once it arrives. */
@@ -62,6 +74,15 @@ export class CatalogTranslator {
   /** Asks for texts likely to be needed soon, without waiting for them. */
   prefetch(sources: string[]): void {
     if (this.language) this.want(sources.filter((s) => s.trim() && !this.done.has(s)));
+  }
+
+  /** Moves texts already asked for to the front, e.g. those of the focused item. */
+  prioritize(sources: string[]): void {
+    const first = sources.filter((s) => this.wanted.has(s));
+    if (first.length === 0) return;
+    const rest = [...this.wanted].filter((s) => !first.includes(s));
+    this.wanted.clear();
+    for (const source of [...first, ...rest]) this.wanted.add(source);
   }
 
   private want(sources: string[]): void {
@@ -105,6 +126,7 @@ export class CatalogTranslator {
   }
 
   private retryLater(text: string): void {
+    for (const waiter of this.listeners.get(text) ?? []) waiter.gaveUp?.();
     this.wanted.delete(text);
     this.attempts.delete(text);
     this.retried.add(text);
@@ -125,11 +147,15 @@ export class CatalogTranslator {
     this.later.delete(source);
     const listeners = this.listeners.get(source) ?? [];
     this.listeners.delete(source);
-    if (translation !== source) for (const listener of listeners) listener(translation);
+    for (const waiter of listeners) {
+      if (translation !== source) waiter.done(translation);
+      else waiter.gaveUp?.();
+    }
   }
 
   /** Stops waiting for a text the Pi won't translate now. */
   private forget(source: string): void {
+    for (const waiter of this.listeners.get(source) ?? []) waiter.gaveUp?.();
     this.wanted.delete(source);
     this.listeners.delete(source);
     this.attempts.delete(source);

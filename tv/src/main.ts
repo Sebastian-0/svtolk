@@ -36,6 +36,13 @@ function catalogFor(api: () => ApiClient): CatalogTranslator {
   return new CatalogTranslator(api, locale() === "sv" ? null : locale());
 }
 
+/** Lifts a toast clear of the info panel when one is showing, so it doesn't cover it. */
+function aboveInfoPanel(views: HTMLElement): string {
+  const panel = [...views.querySelectorAll<HTMLElement>(".view:not([hidden]) .info:not([hidden])")].pop();
+  if (!panel) return "";
+  return `${window.innerHeight - panel.getBoundingClientRect().top + 16}px`;
+}
+
 function exitApp(): void {
   const tizen = (window as unknown as { tizen?: { application?: { getCurrentApplication(): { exit(): void } } } })
     .tizen;
@@ -75,8 +82,10 @@ export function start(root: HTMLElement): void {
       settings = next;
       store.save(next);
     },
-    toast: (message) => {
+    toast: (message, tone = "info") => {
       toastElement.textContent = message;
+      toastElement.className = `toast toast--${tone}`;
+      toastElement.style.bottom = aboveInfoPanel(views);
       toastElement.hidden = false;
       window.clearTimeout(toastTimer);
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
@@ -85,9 +94,9 @@ export function start(root: HTMLElement): void {
     openItem: (item: Item) => {
       const airs = airsAt(item);
       if (item.drm) {
-        ctx.toast(t("drmToast"));
+        ctx.toast(t("drmToast"), "error");
       } else if (airs) {
-        ctx.toast(t("notOutYet", { when: formatAirTime(airs) }));
+        ctx.toast(t("notOutYet", { when: formatAirTime(airs) }), "warning");
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
@@ -148,6 +157,10 @@ export function start(root: HTMLElement): void {
     }
     if (isTypingTarget(event.target) && action !== "down" && action !== "up" && action !== "back") return;
     event.preventDefault();
+    if (!toastElement.hidden) {
+      window.clearTimeout(toastTimer);
+      toastElement.hidden = true;
+    }
     router.handle(action);
   });
 }

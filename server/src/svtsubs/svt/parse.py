@@ -86,15 +86,29 @@ def parse_item(
         episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
         available_from=_valid_from(raw) if upcoming else None,
+        episode_count=(
+            raw.get("numberOfActiveEpisodes") if kind is ItemKind.SHOW else None
+        ),
+        next_episode_at=(
+            _timestamp(raw.get("nextEpisodeAvailable"))
+            if kind is ItemKind.SHOW
+            else None
+        ),
     )
 
 
-def _valid_from(raw: JSON) -> datetime | None:
+def _timestamp(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
     try:
-        starts = datetime.fromisoformat(raw.get("validFrom") or "")
+        when = datetime.fromisoformat(value)
     except ValueError:
         return None
-    return starts if starts.tzinfo is not None else None
+    return when if when.tzinfo is not None else None
+
+
+def _valid_from(raw: JSON) -> datetime | None:
+    return _timestamp(raw.get("validFrom"))
 
 
 def _not_yet_available(raw: JSON, now: datetime | None) -> bool:

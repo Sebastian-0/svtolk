@@ -3,6 +3,7 @@ import type { Item } from "../api/types";
 import type { Action } from "../input/keys";
 import { itemCard } from "../ui/card";
 import { h } from "../ui/dom";
+import { InfoPanel } from "../ui/infoPanel";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 import { t } from "../i18n";
@@ -17,6 +18,7 @@ export class SearchView implements View {
   readonly input: HTMLInputElement;
   private readonly results: RowsBrowser;
   private readonly status: HTMLElement;
+  private readonly info: InfoPanel;
   private items: Item[] = [];
   private inResults = false;
   private timer: number | undefined;
@@ -28,13 +30,17 @@ export class SearchView implements View {
   ) {
     this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: t("searchPlaceholder") } });
     this.status = h("p", { class: "status", text: t("typeToSearch") });
+    this.info = new InfoPanel(ctx.catalog);
     this.results = new RowsBrowser(
       (row, col) => {
         const item = this.items[row * COLUMNS + col];
         if (item) this.ctx.openItem(item);
       },
       null,
-      { svtText: (element, text) => ctx.catalog.bind(element, text) },
+      {
+        svtText: (element, text) => ctx.catalog.bind(element, text),
+        onFocus: (row, col) => this.info.show(this.inResults ? (this.items[row * COLUMNS + col] ?? null) : null),
+      },
     );
     this.element = h(
       "div",
@@ -43,6 +49,7 @@ export class SearchView implements View {
       this.input,
       this.status,
       this.results.element,
+      this.info.element,
     );
     this.input.addEventListener("input", () => this.scheduleSearch());
     this.input.addEventListener("keydown", (event) => {
@@ -127,5 +134,7 @@ export class SearchView implements View {
     this.results.element.classList.toggle("is-inactive", onInput);
     if (onInput) this.input.focus();
     else this.input.blur();
+    const at = this.results.position;
+    this.info.show(!onInput && at ? (this.items[at.row * COLUMNS + at.col] ?? null) : null);
   }
 }

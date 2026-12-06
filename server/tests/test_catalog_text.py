@@ -137,3 +137,15 @@ async def test_a_newly_opened_screen_goes_ahead_of_older_ones(tmp_path: Path) ->
 
     order = [call[0][0] for call in translator.calls]
     assert order.index("Show 1") < order.index("Start 2")
+
+
+async def test_the_latest_request_sets_the_order(tmp_path: Path) -> None:
+    translator = FakeTranslator(delay=0.01)
+    service = CatalogTextService(translator, tmp_path, batch_size=1, concurrency=1)
+
+    service.lookup(["A", "B", "C", "D"], ZH)
+    service.lookup(["D", "B"], ZH)
+    await service.wait_idle()
+
+    order = [call[0][0] for call in translator.calls]
+    assert order[:2] == ["D", "B"]

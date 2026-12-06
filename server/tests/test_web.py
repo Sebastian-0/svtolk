@@ -136,3 +136,8 @@ def test_catalog_translate_returns_ready_texts_and_counts_the_rest(
 
     unknown = {"language": "xx", "texts": ["Serier"]}
     assert client.post("/api/catalog/translate", json=unknown).status_code == 400
+
+
+def test_large_responses_are_compressed(client: TestClient) -> None:
+    response = client.get("/api/catalog/start", headers={"Accept-Encoding": "gzip"})
+    assert response.headers.get("content-encoding") == "gzip"

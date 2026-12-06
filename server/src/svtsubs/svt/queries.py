@@ -6,11 +6,15 @@ fragment Listable on Listable {
   slug
   videoSvtId
   shortDescription
+  longDescription
   image { id changed }
   restrictions { drmCopyProtection }
   urls { svtplay }
   ... on Playable { duration productionYear }
   ... on Episode { number positionInSeason validFrom parent { name } }
+  ... on TvSeries { numberOfActiveEpisodes nextEpisodeAvailable }
+  ... on TvShow { numberOfActiveEpisodes nextEpisodeAvailable }
+  ... on KidsTvShow { numberOfActiveEpisodes nextEpisodeAvailable }
 }
 """
 

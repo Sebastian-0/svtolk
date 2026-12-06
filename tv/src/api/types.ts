@@ -18,6 +18,10 @@ export interface Item {
   show_title: string | null;
   /** Set only while the item hasn't aired yet. */
   available_from?: string | null;
+  /** Shows only: how many episodes can be watched now. */
+  episode_count?: number | null;
+  /** Shows only: when the next episode arrives, if one is on the way. */
+  next_episode_at?: string | null;
 }
 
 export interface Row {

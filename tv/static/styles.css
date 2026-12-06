@@ -132,6 +132,8 @@ html, body {
   position: fixed; left: 50%; bottom: 3rem; transform: translateX(-50%);
   padding: 1rem 2rem; border-radius: 0.6rem; background: #2a3139; font-size: 1.3rem; max-width: 70rem;
 }
+.toast--error { background: #8c1f19; border: 0.15rem solid #ff6b5e; font-weight: 600; }
+.toast--warning { background: #5c4800; border: 0.15rem solid #ffd23f; font-weight: 600; }
 
 .player__menu {
   position: absolute; top: 0; right: 0; bottom: 0; width: 26rem; padding: 3rem 2rem;
@@ -189,10 +191,24 @@ html, body {
 .splash__spinner { width: 3rem; height: 3rem; border-radius: 50%; border: 0.35rem solid rgba(255, 255, 255, 0.15); border-top-color: var(--accent); animation: spin 900ms linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Translations of SVT's text */
-.caption {
-  position: absolute; left: 4rem; bottom: 2.5rem; max-width: calc(100% - 8rem); margin: 0;
-  padding: 0.6rem 1.2rem; border-radius: 0.5rem; background: rgba(0, 0, 0, 0.8);
-  font-size: 1.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+/* Translations of SVT's text and the focused item's info panel */
+.info {
+  position: absolute; left: 50%; bottom: 2.5rem; transform: translateX(-50%);
+  width: 72rem; max-width: calc(100% - 8rem); padding: 1rem 1.6rem; border-radius: 0.6rem;
+  background: rgba(22, 27, 32, 0.96); box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.6);
+}
+.info__head { display: flex; align-items: baseline; gap: 1rem; }
+.info__title, .info__translated { font-size: 1.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+.info__translated { color: var(--muted); font-weight: 600; }
+.info__chips { display: flex; gap: 0.5rem; margin-left: auto; flex: none; }
+.info__chip { padding: 0.15rem 0.6rem; border-radius: 0.3rem; background: #39424c; font-size: 0.95rem; white-space: nowrap; }
+.info__chip--drm { background: var(--blocked); }
+.info__chip--upcoming { background: #3d7bd9; }
+.info__chip--series { background: #2f8a4c; }
+.info__chip--translating { background: none; color: #9cc2ff; animation: info-pulse 1.2s ease-in-out infinite; }
+@keyframes info-pulse { 50% { opacity: 0.55; } }
+.info__synopsis {
+  margin: 0.6rem 0 0; font-size: 1.2rem; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
 .details__translation { margin: -0.6rem 0 1rem; font-size: 1.6rem; color: var(--muted); }

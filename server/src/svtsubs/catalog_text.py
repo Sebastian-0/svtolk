@@ -66,8 +66,8 @@ class CatalogTextService:
         self._languages: dict[str, _LanguageState] = {}
 
     def lookup(self, texts: list[str], target: Language) -> CatalogTranslations:
-        """Returns the ready translations and queues the others, in the given order
-        and ahead of texts queued earlier, so the screen just opened comes first."""
+        """Returns the ready translations and queues the others. The texts asked
+        for go first, in the given order, so what is on screen comes first."""
         state = self._state(target)
         if (
             state.config_error
@@ -86,10 +86,12 @@ class CatalogTextService:
             if state.config_error or (failed and now - failed < RETRY_AFTER_S):
                 continue
             pending += 1
-            if text not in state.in_flight and text not in state.queued:
+            if text not in state.in_flight:
                 new.append(text)
         if new:
-            state.queued[0:0] = new
+            # The latest request decides the order: it lists what is on screen first.
+            asked = set(new)
+            state.queued[:] = new + [t for t in state.queued if t not in asked]
             state.small_next = True
         if state.queued and (state.worker is None or state.worker.done()):
             state.worker = asyncio.create_task(self._work(state, target))
