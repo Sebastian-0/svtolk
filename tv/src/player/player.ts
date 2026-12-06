@@ -39,7 +39,7 @@ export class PlayerView implements View {
   readonly subtitleBox: HTMLElement;
   private readonly notice: HTMLElement;
   private readonly skip: HTMLElement;
-  private skipAction: "intro" | "next" | "restart" | "undoRestart" | null = null;
+  private skipAction: "intro" | "next" | "back" | "restart" | "undoRestart" | null = null;
   /** Where playback resumed, while Start over is offered. */
   private resumedFrom: number | null = null;
   /** Where Start over jumped from, while it can be undone. */
@@ -420,6 +420,9 @@ export class PlayerView implements View {
       }
       this.skipAction = "next";
       label = t("nextEpisodeIn", { n: Math.max(left, 0) });
+    } else if (playing && item.credits_at && now >= item.credits_at) {
+      this.skipAction = "back";
+      label = t("back");
     }
     if (this.skip.textContent !== label) this.skip.textContent = label;
     this.skip.hidden = this.skipAction === null;
@@ -440,14 +443,20 @@ export class PlayerView implements View {
       this.render();
     } else if (this.skipAction === "next") {
       this.playNext();
+    } else if (this.skipAction === "back") {
+      this.ctx.router.back();
     }
   }
 
+  /** Plays the next episode, or goes back to where this was started when nothing follows. */
   private playNext(): void {
     if (this.destroyed) return;
     this.saveProgress(true);
     const next = this.next();
-    if (!next) return;
+    if (!next) {
+      if (this.ctx.router.top === this) this.ctx.router.back();
+      return;
+    }
     this.ctx.router.replace(new PlayerView(this.ctx, next, this.attach, this.languages, undefined, this.following.slice(1)));
   }
 
