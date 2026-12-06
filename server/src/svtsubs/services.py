@@ -9,6 +9,7 @@ import openai
 
 from svtsubs.catalog_text import CatalogTextService
 from svtsubs.config import Settings
+from svtsubs.profiles import ProfileStore
 from svtsubs.subtitle_service import SubtitleService
 from svtsubs.thumbnails import ThumbnailService
 from svtsubs.svt import SvtClient
@@ -31,6 +32,7 @@ class Services:
     subtitles: SubtitleService
     thumbnails: ThumbnailService
     catalog_text: CatalogTextService
+    profiles: ProfileStore
 
     async def aclose(self) -> None:
         await self.http.aclose()
@@ -89,4 +91,5 @@ def build_services(
         settings.data_dir / "catalog",
         prompt_version=prompt.CATALOGUE_PROMPT_VERSION,
     )
-    return Services(settings, http, svt, subtitles, thumbnails, catalog_text)
+    profiles = ProfileStore(settings.data_dir / "profiles")
+    return Services(settings, http, svt, subtitles, thumbnails, catalog_text, profiles)

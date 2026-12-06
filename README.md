@@ -63,6 +63,8 @@ Set in `deploy/.env`:
 
 An hour of TV is roughly 600–900 subtitle lines. Each video and language is translated once and cached in `deploy/data/subtitles`, so rewatching costs nothing.
 
+The TV app's watch history, Watch later list and settings are kept in `deploy/data/profiles` as well as on the TV, since reinstalling the app clears what it saved on the TV. There is one shared profile for now, so everyone using the app on your network shares a history.
+
 When the TV app's menus are in English or Chinese, it also has SVT's row headings, descriptions and show pages translated, a screen at a time as you browse. Each text is translated once and kept in `deploy/data/catalog`. The first visit to the start page sends roughly 800 short texts; after that only new programmes cost anything. This uses a cheaper model, `claude-haiku-5-5` by default with Anthropic, or your OpenAI-compatible model; set `SVTSUBS_CATALOG_MODEL` to change it.
 
 When SVT offers both, the subtitles that cover all speech ("Svenska (allt tal)") are used rather than the ones that only translate foreign speech, since a non-Swedish speaker needs all of it.

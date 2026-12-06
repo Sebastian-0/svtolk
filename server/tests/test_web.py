@@ -141,3 +141,39 @@ def test_catalog_translate_returns_ready_texts_and_counts_the_rest(
 def test_large_responses_are_compressed(client: TestClient) -> None:
     response = client.get("/api/catalog/start", headers={"Accept-Encoding": "gzip"})
     assert response.headers.get("content-encoding") == "gzip"
+
+
+def test_profile_state_is_kept_and_saves_from_old_revisions_are_refused(
+    client: TestClient,
+) -> None:
+    url = "/api/profiles/default/state"
+    assert client.get(url).json() == {"revision": 0, "state": None}
+
+    saved = client.put(url, json={"base": 0, "state": {"history": {"a": 1}}})
+    assert saved.json() == {"revision": 1, "state": {"history": {"a": 1}}}
+    assert client.get(url).json()["state"] == {"history": {"a": 1}}
+
+    stale = client.put(url, json={"base": 0, "state": {"history": {}}})
+    assert stale.status_code == 409
+    assert stale.json() == {"revision": 1, "state": {"history": {"a": 1}}}
+    assert client.put(url, json={"base": 1, "state": {}}).json()["revision"] == 2
+
+
+def test_profile_names_and_sizes_are_limited(client: TestClient) -> None:
+    assert client.get("/api/profiles/..%2Fetc/state").status_code in {400, 404}
+    assert client.get("/api/profiles/Bad Name/state").status_code == 400
+    huge = {"blob": "x" * 2_100_000}
+    response = client.put(
+        "/api/profiles/default/state", json={"base": 0, "state": huge}
+    )
+    assert response.status_code == 400
+    assert client.get("/api/profiles/default/state").json()["revision"] == 0
+
+
+def test_unreadable_profile_starts_over(client: TestClient, tmp_path: Path) -> None:
+    url = "/api/profiles/default/state"
+    client.put(url, json={"base": 0, "state": {"a": 1}})
+    (tmp_path / "data" / "profiles" / "default.json").write_text("{trunc")
+    assert client.get(url).json() == {"revision": 0, "state": None}
+    assert client.put(url, json={"base": 0, "state": {"b": 2}}).json()["revision"] == 1
+    assert client.get("/api/profiles/default%0A/state").status_code == 400
