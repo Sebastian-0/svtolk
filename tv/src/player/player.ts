@@ -9,6 +9,7 @@ import type { View } from "../ui/router";
 import type { AttachStream, StreamHandle } from "./stream";
 import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
 import { autoRetryable, type DialogChoice, type FailureKind, SubtitleErrorDialog } from "./errorDialog";
+import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
 import { type KeyIcon, keyIcon } from "./keyIcons";
 
@@ -18,6 +19,8 @@ const OSD_MS = 4000;
 const TICK_MS = 200;
 const AUTO_RETRY_AFTER_S = 15;
 const MAX_AUTO_RETRIES = 2;
+const FAILURE_CLOSE_S = 15;
+const NO_SUBTITLES_CLOSE_S = 8;
 
 /** Streams a video from SVT with translated subtitles drawn on top. */
 export class PlayerView implements View {
@@ -40,6 +43,8 @@ export class PlayerView implements View {
   private readonly menu: SubtitleMenu;
   private readonly progress = new TranslationProgress();
   private readonly dialog: SubtitleErrorDialog;
+  private readonly message: MessageDialog;
+  private toldNoSubtitles = false;
   private retries = 0;
   private userPaused = false;
   private status: SubtitleStatus | null = null;
@@ -59,6 +64,7 @@ export class PlayerView implements View {
     this.language = ctx.settings().language;
     this.menu = new SubtitleMenu((code) => this.choose(code));
     this.dialog = new SubtitleErrorDialog((choice) => this.onDialogChoice(choice), dialogTimers);
+    this.message = new MessageDialog(dialogTimers);
     this.video = h("video", { class: "player__video" });
     this.video.autoplay = true;
     this.subtitleBox = h("div", { class: "player__subtitles" });
@@ -91,6 +97,7 @@ export class PlayerView implements View {
       this.progress.element,
       this.menu.element,
       this.dialog.element,
+      this.message.element,
     );
   }
 
@@ -114,6 +121,7 @@ export class PlayerView implements View {
     window.clearTimeout(this.osdTimer);
     window.clearTimeout(this.noticeTimer);
     this.dialog.close();
+    this.message.dismiss();
     this.loader?.stop();
     this.stream?.destroy();
   }
@@ -137,7 +145,7 @@ export class PlayerView implements View {
     this.showOsd();
     this.hasSubtitles = playback.has_subtitles;
     if (!this.hasSubtitles) {
-      this.setNotice("SVT has no subtitles for this video", 6000);
+      this.tellNoSubtitles();
       return;
     }
     if (this.subtitlesOn) await this.load(this.language);
@@ -200,7 +208,7 @@ export class PlayerView implements View {
     this.track.set(status.cues);
     this.progress.update(status, this.languageName(this.language));
     if (status.state === "done") this.retries = 0;
-    if (status.state === "unavailable") this.setNotice("SVT has no subtitles for this video", 8000);
+    if (status.state === "unavailable") this.tellNoSubtitles();
     if (status.state === "failed") this.showFailure(status.error_kind ?? "internal", status.error ?? "unknown error");
     this.render();
   }
@@ -239,13 +247,43 @@ export class PlayerView implements View {
   }
 
   private fail(message: string): void {
+    if (this.destroyed) return;
     this.failed = true;
     this.progress.hide();
     this.dialog.close();
     this.loader?.stop();
     this.stream?.destroy();
     this.stream = null;
-    this.setNotice(`${message} Press Back to return.`);
+    this.setNotice("");
+    this.menu.close();
+    window.clearTimeout(this.osdTimer);
+    this.osd.hidden = true;
+    this.message.open(
+      {
+        title: message,
+        button: "Back",
+        closeInS: FAILURE_CLOSE_S,
+        closingText: "Going back",
+        modal: true,
+      },
+      () => this.ctx.router.back(),
+    );
+  }
+
+  private tellNoSubtitles(): void {
+    if (this.failed) return;
+    if (this.toldNoSubtitles || !this.subtitlesOn) {
+      this.setNotice("SVT has no subtitles for this video", 6000);
+      return;
+    }
+    this.toldNoSubtitles = true;
+    this.message.open({
+      title: "SVT has no subtitles for this video",
+      button: "OK",
+      closeInS: NO_SUBTITLES_CLOSE_S,
+      closingText: "Closing",
+      modal: false,
+    });
   }
 
   private setNotice(text: string, hideAfterMs?: number): void {
@@ -280,6 +318,7 @@ export class PlayerView implements View {
   }
 
   onAction(action: Action): boolean {
+    if (this.message.onAction(action)) return true;
     if (this.dialog.isOpen) return this.dialog.onAction(action);
     if (this.menu.isOpen && this.menu.onAction(action)) return true;
     if (action === "back") return false;

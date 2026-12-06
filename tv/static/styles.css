@@ -97,7 +97,7 @@ html, body {
 }
 .player__notice {
   position: absolute; top: 2.5rem; right: 3rem;
-  padding: 0.6rem 1.2rem; border-radius: 0.5rem; background: rgba(0, 0, 0, 0.7); font-size: 1.2rem;
+  padding: 0.6rem 1.2rem; border-radius: 0.5rem; background: rgba(0, 0, 0, 0.75); font-size: 1.6rem;
 }
 .player__osd {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 2rem 4rem 2.5rem;
@@ -153,6 +153,10 @@ html, body {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 52rem;
   background: var(--panel); border-radius: 1rem; overflow: hidden; box-shadow: 0 1rem 4rem rgba(0, 0, 0, 0.6);
 }
+.player__message { width: max-content; min-width: 32rem; max-width: 60rem; }
+.player__message .dialog__head { font-size: 1.6rem; color: var(--text); }
+.player__message .dialog__heading { margin: 0; font: inherit; }
+.player__message .dialog__main { display: flex; align-items: center; gap: 1.6rem; padding: 1.2rem 1.8rem; }
 .dialog__head { display: flex; justify-content: space-between; padding: 1rem 1.8rem; background: #2a3139; font-size: 1.1rem; color: var(--muted); }
 .dialog__code { font-variant-numeric: tabular-nums; }
 .dialog__main { padding: 1.6rem 1.8rem 1.4rem; }

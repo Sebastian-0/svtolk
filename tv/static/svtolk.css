@@ -87,7 +87,7 @@
 .look-svtolk .osd__key--blue { background: var(--tt-blue); color: #fff; }
 .look-svtolk .osd__key--yellow { background: var(--tt-yellow); }
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
-.look-svtolk .player__notice { top: 3.6rem; }
+.look-svtolk .player__notice { top: 3.6rem; border-radius: 0; background: #000; color: var(--tt-yellow); font-family: var(--tt-font); font-size: 2rem; }
 .look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
 .look-svtolk .menu__title { font-weight: 400; font-size: 2.2rem; color: var(--tt-cyan); }
 .look-svtolk .menu__item { border-radius: 0; font-size: 2rem; }
@@ -113,6 +113,8 @@
 .look-svtolk .dialog__button--retry .dialog__key { background: var(--tt-red); }
 .look-svtolk .dialog__button--swedish .dialog__key { background: var(--tt-green); }
 .look-svtolk .dialog__button--language .dialog__key { background: var(--tt-blue); }
+.look-svtolk .dialog__button--ok .dialog__key { display: none; }
+.look-svtolk .dialog__button--ok { display: inline-flex; }
 .look-svtolk .dialog__footer { font-size: 1.5rem; color: var(--tt-cyan); }
 .look-svtolk .dialog__detail { color: var(--muted); }
 

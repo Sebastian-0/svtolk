@@ -76,13 +76,61 @@ describe("PlayerView", () => {
   it("refuses DRM videos without attaching a stream", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, drm: true } });
     const attach = fakeAttach();
-    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
+    const ctx = context(api);
+    const player = new PlayerView(ctx, item(), attach.attach, () => LANGS);
     player.onShow();
     await flush();
 
     expect(attach.urls).toEqual([]);
-    expect(player.element.textContent).toContain("copy-protected");
-    expect(player.onAction("back")).toBe(false);
+    const dialog = player.element.querySelector<HTMLElement>(".player__message")!;
+    expect(dialog.hidden).toBe(false);
+    expect(dialog.textContent).toContain("copy-protected");
+    expect(player.element.querySelector<HTMLElement>(".player__osd")!.hidden).toBe(true);
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    expect(player.onAction("back")).toBe(true);
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(dialog.hidden).toBe(true);
+    player.onHide();
+  });
+
+  it("ignores a failure that arrives after the player has closed", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, drm: true } });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    player.destroy();
+    await flush();
+
+    expect(player.element.querySelector<HTMLElement>(".player__message")!.hidden).toBe(true);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it("only notes missing subtitles in the corner when subtitles are off", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api, { subtitlesOn: false });
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    expect(player.element.querySelector<HTMLElement>(".player__message")!.hidden).toBe(true);
+    expect(player.element.querySelector(".player__notice")?.textContent).toContain("SVT has no subtitles");
+    player.onAction("stop");
+    expect(back).toHaveBeenCalledTimes(1);
+    player.onHide();
+  });
+
+  it("lets Stop leave while the no-subtitles message is showing", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    player.onAction("stop");
+    expect(back).toHaveBeenCalledTimes(1);
     player.onHide();
   });
 
@@ -93,7 +141,13 @@ describe("PlayerView", () => {
     await flush();
 
     expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
-    expect(player.element.textContent).toContain("SVT has no subtitles");
+    const dialog = player.element.querySelector<HTMLElement>(".player__message")!;
+    expect(dialog.hidden).toBe(false);
+    expect(dialog.textContent).toContain("SVT has no subtitles");
+    expect(player.onAction("enter")).toBe(true);
+    expect(dialog.hidden).toBe(true);
+    player.onSubtitles(status({ state: "unavailable", cues: [] }));
+    expect(dialog.hidden).toBe(true);
     player.onHide();
   });
 
