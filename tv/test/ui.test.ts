@@ -223,6 +223,34 @@ describe("RowsBrowser", () => {
     });
   });
 
+  it("keeps drawn cards that didn't change, drawing again only the ones that did", () => {
+    const browser = new RowsBrowser(() => undefined);
+    browser.setRows([{ title: "A", cards: [{ title: "1" }, { title: "2" }] }, { title: "B", cards: [{ title: "3" }] }]);
+    const [one, two, three] = browser.element.querySelectorAll(".card");
+    browser.focus(0, 1);
+
+    browser.setRows([
+      { title: "New", cards: [{ title: "0" }] },
+      { title: "A", cards: [{ title: "1" }, { title: "2", seen: true }] },
+      { title: "B", cards: [{ title: "3" }] },
+    ]);
+    const cards = [...browser.element.querySelectorAll(".card")];
+    expect(cards.map((c) => c.querySelector(".card__title")?.textContent)).toEqual(["0", "1", "2", "3"]);
+    expect(cards[1]).toBe(one);
+    expect(cards[2]).not.toBe(two);
+    expect(cards[2].querySelector(".card__seen")).not.toBeNull();
+    expect(cards[3]).toBe(three);
+  });
+
+  it("leaves no old rows behind when a row's cards change in number, or rows share a title", () => {
+    const browser = new RowsBrowser(() => undefined);
+    const titles = () => [...browser.element.querySelectorAll(".row")].map((r) => `${r.querySelector(".row__title")?.textContent}:${r.querySelectorAll(".card").length}`);
+    browser.setRows([{ title: "Later", cards: [{ title: "1" }] }, { title: "Same", cards: [{ title: "a" }] }, { title: "Same", cards: [{ title: "b" }] }]);
+    browser.setRows([{ title: "Later", cards: [{ title: "1" }, { title: "2" }] }, { title: "Same", cards: [{ title: "a" }] }, { title: "Same", cards: [{ title: "b" }] }]);
+    browser.setRows([{ title: "Later", cards: [{ title: "2" }] }, { title: "Same", cards: [{ title: "a" }] }, { title: "Same", cards: [{ title: "c" }, { title: "d" }] }]);
+    expect(titles()).toEqual(["Later:1", "Same:1", "Same:2"]);
+  });
+
   it("passes SVT's row titles to be translated, but not the app's own", () => {
     const svtText = vi.fn((element: HTMLElement, text: string) => void (element.textContent = text));
     const browser = new RowsBrowser(() => undefined, null, { svtText });
