@@ -8,8 +8,6 @@ import httpx
 import openai
 
 from svtsubs.config import Settings
-from svtsubs.downloads.downloader import SvtplayDl, VideoDownloader
-from svtsubs.downloads.jobs import JobQueue
 from svtsubs.subtitle_service import SubtitleService
 from svtsubs.svt import SvtClient
 from svtsubs.translation import Translator
@@ -27,7 +25,6 @@ class Services:
     http: httpx.AsyncClient
     svt: SvtClient
     subtitles: SubtitleService
-    jobs: JobQueue
 
     async def aclose(self) -> None:
         await self.http.aclose()
@@ -58,7 +55,6 @@ def build_translator(settings: Settings) -> Translator:
 def build_services(
     settings: Settings,
     translator: Translator | None = None,
-    downloader: VideoDownloader | None = None,
     http: httpx.AsyncClient | None = None,
 ) -> Services:
     http = http or httpx.AsyncClient(
@@ -72,11 +68,4 @@ def build_services(
         batch_size=settings.batch_size,
         concurrency=settings.concurrency,
     )
-    jobs = JobQueue(
-        svt,
-        subtitles,
-        downloader or SvtplayDl(),
-        settings.media_dir,
-        settings.data_dir / "jobs.json",
-    )
-    return Services(settings, http, svt, subtitles, jobs)
+    return Services(settings, http, svt, subtitles)

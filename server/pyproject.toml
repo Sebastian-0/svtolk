@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "svtsubs"
 version = "0.1.0"
-description = "SVT Play with LLM-translated subtitles: a downloader for Plex and a backend for the TV app"
+description = "SVT Play with LLM-translated subtitles: the backend for the TV app"
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=2.16",
@@ -15,7 +15,6 @@ dependencies = [
     "httpx>=0.28",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
-    "svtplay-dl>=4.200",
 ]
 
 [project.optional-dependencies]
@@ -26,9 +25,6 @@ svtsubs = "svtsubs.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
-[tool.setuptools.package-data]
-svtsubs = ["web/static/*"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

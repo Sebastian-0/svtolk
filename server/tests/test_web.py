@@ -10,7 +10,6 @@ from svtsubs.services import build_services
 from svtsubs.web.app import create_app
 from tests.fakes import FakeTranslator
 from tests.svt_stub import stub_http
-from tests.test_jobs import EPISODE, FakeDownloader
 
 
 @pytest.fixture
@@ -18,15 +17,8 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
     tv = tmp_path / "tv"
     tv.mkdir()
     (tv / "index.html").write_text("<p>tv app</p>")
-    settings = Settings(
-        data_dir=tmp_path / "data", media_dir=tmp_path / "media", tv_app_dir=tv
-    )
-    services = build_services(
-        settings,
-        translator=FakeTranslator(),
-        downloader=FakeDownloader(),
-        http=stub_http(),
-    )
+    settings = Settings(data_dir=tmp_path / "data", tv_app_dir=tv)
+    services = build_services(settings, translator=FakeTranslator(), http=stub_http())
     with TestClient(create_app(services)) as client:
         yield client
 
@@ -57,7 +49,9 @@ def test_details_errors(client: TestClient) -> None:
         client.get("/api/catalog/details", params={"path": "/missing"}).status_code
         == 404
     )
-    response = client.post("/api/resolve", json={"url": "https://example.com/x"})
+    response = client.get(
+        "/api/catalog/details", params={"path": "https://example.com/x"}
+    )
     assert response.status_code == 400
     assert "SVT Play" in response.json()["detail"]
 
@@ -88,30 +82,6 @@ def test_subtitles_start_poll_and_vtt(client: TestClient) -> None:
     assert "[en] HEJ DÅ" in vtt.text
 
 
-def test_jobs_lifecycle(client: TestClient) -> None:
-    created = client.post(
-        "/api/jobs",
-        json={"path": "https://www.svtplay.se" + EPISODE, "language": "zh-Hans"},
-    )
-    assert created.status_code == 201
-    job_id = created.json()["id"]
-
-    deadline = time.time() + 5
-    while (job := client.get("/api/jobs").json()[0])["state"] != "done":
-        assert job["state"] != "failed", job["error"]
-        assert time.time() < deadline
-        time.sleep(0.01)
-
-    drm = client.post(
-        "/api/jobs",
-        json={"path": "/video/8qbz1Ax/bron-over-floden-kwai", "language": "en"},
-    )
-    assert drm.status_code == 422
-    assert client.delete(f"/api/jobs/{job_id}").status_code == 204
-    assert client.delete(f"/api/jobs/{job_id}").status_code == 404
-
-
 def test_pages_are_served(client: TestClient) -> None:
-    assert client.get("/", follow_redirects=False).headers["location"] == "/downloads/"
-    assert "SVT Play downloads" in client.get("/downloads/").text
+    assert client.get("/", follow_redirects=False).headers["location"] == "/tv/"
     assert "tv app" in client.get("/tv/").text

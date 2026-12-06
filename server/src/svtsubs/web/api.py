@@ -1,9 +1,8 @@
-"""HTTP API used by the download page and the TV app."""
+"""HTTP API used by the TV app."""
 
 from fastapi import APIRouter, Request, Response
 from pydantic import BaseModel
 
-from svtsubs.downloads.jobs import Job
 from svtsubs.languages import LANGUAGES, get_language
 from svtsubs.services import Services
 from svtsubs.subtitle_service import SubtitleState, SubtitleStatus
@@ -38,15 +37,6 @@ class Playback(BaseModel):
     live: bool
     has_subtitles: bool
     duration_s: int
-
-
-class ResolveIn(BaseModel):
-    url: str
-
-
-class JobIn(BaseModel):
-    path: str
-    language: str
 
 
 @router.get("/config")
@@ -85,11 +75,6 @@ async def details(request: Request, path: str) -> Details:
     return await services(request).svt.details(path_from_url(path))
 
 
-@router.post("/resolve")
-async def resolve(request: Request, body: ResolveIn) -> Details:
-    return await services(request).svt.details(path_from_url(body.url))
-
-
 @router.get("/playback/{video_id}")
 async def playback(request: Request, video_id: str) -> Playback:
     video = await services(request).svt.video(video_id)
@@ -126,25 +111,3 @@ async def subtitle_status(
     request: Request, video_id: str, language: str
 ) -> SubtitleStatus:
     return services(request).subtitles.status(video_id, get_language(language))
-
-
-@router.get("/jobs")
-async def list_jobs(request: Request) -> list[Job]:
-    return services(request).jobs.list()
-
-
-@router.post("/jobs", status_code=201)
-async def create_job(request: Request, body: JobIn) -> Job:
-    return await services(request).jobs.submit(
-        path_from_url(body.path), get_language(body.language)
-    )
-
-
-@router.post("/jobs/{job_id}/retry")
-async def retry_job(request: Request, job_id: str) -> Job:
-    return services(request).jobs.retry(job_id)
-
-
-@router.delete("/jobs/{job_id}", status_code=204)
-async def delete_job(request: Request, job_id: str) -> None:
-    services(request).jobs.remove(job_id)

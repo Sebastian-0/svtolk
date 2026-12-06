@@ -7,16 +7,14 @@ from svtsubs.translation.anthropic_backend import Effort
 
 
 class Settings(BaseSettings):
-    """Read from environment variables prefixed SVTSUBS_, e.g. SVTSUBS_MEDIA_DIR."""
+    """Read from environment variables prefixed SVTSUBS_, e.g. SVTSUBS_DATA_DIR."""
 
     model_config = SettingsConfigDict(
         env_prefix="SVTSUBS_", env_file=".env", extra="ignore"
     )
 
     data_dir: Path = Path("data")
-    """Subtitle cache and the download queue."""
-    media_dir: Path = Path("media")
-    """Where downloads go; point Plex at this folder."""
+    """Subtitle cache."""
     tv_app_dir: Path | None = None
     """Built TV app to serve at /tv/ for testing in a browser."""
     default_language: str = "en"

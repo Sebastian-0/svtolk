@@ -1,6 +1,6 @@
 import pytest
 
-from svtsubs.subtitles import Cue, parse_webvtt, to_srt, to_webvtt
+from svtsubs.subtitles import Cue, parse_webvtt, to_webvtt
 from svtsubs.subtitles.webvtt import WebVttError, format_timestamp, parse_timestamp
 from tests.conftest import load_text
 
@@ -44,15 +44,6 @@ def test_rejects_non_webvtt() -> None:
 def test_timestamp_round_trip(text: str, ms: int) -> None:
     assert parse_timestamp(text) == ms
     assert parse_timestamp(format_timestamp(ms)) == ms
-
-
-def test_srt_output() -> None:
-    cues = [Cue(1000, 2000, "One"), Cue(3_600_000, 3_600_500, "Two\nlines")]
-
-    assert to_srt(cues) == (
-        "1\n00:00:01,000 --> 00:00:02,000\nOne\n\n"
-        "2\n01:00:00,000 --> 01:00:00,500\nTwo\nlines\n"
-    )
 
 
 def test_webvtt_round_trip() -> None:

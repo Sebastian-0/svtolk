@@ -1,7 +1,7 @@
 """Fetches SVT's Swedish subtitles, translates them once, and caches the result.
 
-Shared by the TV app (which polls for progress while a show starts) and the
-downloader (which waits for the finished translation).
+The TV app polls for progress while a show starts, so partial translations are
+visible as they arrive.
 """
 
 import asyncio

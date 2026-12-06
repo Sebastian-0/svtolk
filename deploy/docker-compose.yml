@@ -10,19 +10,3 @@ services:
     env_file: .env
     volumes:
       - ./data:/data
-      - ${MEDIA_DIR:?set MEDIA_DIR in .env}:/media
-
-  plex:
-    image: lscr.io/linuxserver/plex:latest
-    profiles: [plex]
-    restart: unless-stopped
-    network_mode: host
-    environment:
-      - PUID=${PUID:-1000}
-      - PGID=${PGID:-1000}
-      - TZ=Europe/Stockholm
-      - VERSION=docker
-      - PLEX_CLAIM=${PLEX_CLAIM:-}
-    volumes:
-      - ./plex-config:/config
-      - ${MEDIA_DIR:?set MEDIA_DIR in .env}:/media
