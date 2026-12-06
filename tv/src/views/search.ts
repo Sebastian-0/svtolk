@@ -4,6 +4,9 @@ import type { Action } from "../input/keys";
 import { itemCard } from "../ui/card";
 import { h } from "../ui/dom";
 import { InfoPanel } from "../ui/infoPanel";
+import { ActionMenu } from "../ui/actionMenu";
+import { isTouch } from "../input/touch";
+import { itemActions } from "./itemActions";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 import { t } from "../i18n";
@@ -19,6 +22,7 @@ export class SearchView implements View {
   private readonly results: RowsBrowser;
   private readonly status: HTMLElement;
   private readonly info: InfoPanel;
+  private readonly menu = new ActionMenu(() => this.onShow());
   private items: Item[] = [];
   private inResults = false;
   private opened = false;
@@ -34,7 +38,7 @@ export class SearchView implements View {
   ) {
     this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: t("searchPlaceholder") } });
     this.status = h("p", { class: "status", text: t("typeToSearch") });
-    this.info = new InfoPanel(ctx.catalog);
+    this.info = new InfoPanel(ctx.catalog, isTouch() ? "" : t("holdForMore"));
     this.results = new RowsBrowser(
       (row, col) => {
         const item = this.items[row * COLUMNS + col];
@@ -44,6 +48,10 @@ export class SearchView implements View {
       {
         svtText: (element, text) => ctx.catalog.bind(element, text),
         onFocus: (row, col) => this.info.show(this.inResults ? (this.items[row * COLUMNS + col] ?? null) : null),
+        onHold: () => {
+          if (!this.inResults) this.setFocusOnInput(false);
+          this.openMenu();
+        },
       },
     );
     this.element = h(
@@ -54,6 +62,7 @@ export class SearchView implements View {
       this.status,
       this.results.element,
       this.info.element,
+      this.menu.element,
     );
     this.input.addEventListener("input", () => this.scheduleSearch());
     this.input.addEventListener("focus", () => {
@@ -96,7 +105,24 @@ export class SearchView implements View {
     window.clearTimeout(this.timer);
   }
 
+  private focusedItem(): Item | null {
+    const position = this.results.position;
+    return position ? (this.items[position.row * COLUMNS + position.col] ?? null) : null;
+  }
+
+  wantsHold(): boolean {
+    return this.inResults && !this.menu.isOpen && this.focusedItem() !== null;
+  }
+
+  private openMenu(): boolean {
+    const item = this.focusedItem();
+    if (item) this.menu.open(item.title, itemActions(this.ctx, item));
+    return item !== null;
+  }
+
   onAction(action: Action): boolean {
+    if (this.menu.isOpen) return this.menu.onAction(action);
+    if (action === "menu" && this.inResults) return this.openMenu();
     if (!this.inResults) {
       if (action === "back" && document.activeElement === this.input) {
         this.input.blur();

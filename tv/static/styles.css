@@ -159,6 +159,11 @@ html, body {
   position: absolute; top: 0; right: 0; bottom: 0; width: 26rem; padding: 3rem 2rem;
   background: rgba(10, 12, 15, 0.92);
 }
+.action-menu { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.4); }
+.action-menu__panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 30rem; padding: 3rem 2rem;
+  background: rgba(10, 12, 15, 0.95); overflow: hidden;
+}
 .menu__title { font-size: 1.6rem; font-weight: 700; margin-bottom: 1.5rem; }
 .menu__item {
   font-size: 1.4rem; padding: 0.7rem 1.2rem; margin-bottom: 0.4rem;
@@ -218,6 +223,7 @@ html, body {
   background: rgba(22, 27, 32, 0.96); box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.6);
 }
 .info__head { display: flex; align-items: baseline; gap: 1rem; }
+.info__hint { margin: 0.4rem 0 0; font-size: 0.95rem; color: var(--muted); text-align: right; }
 .info__title, .info__translated { font-size: 1.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
 .info__translated { color: var(--muted); font-weight: 600; }
 .info__chips { display: flex; gap: 0.5rem; margin-left: auto; flex: none; }
@@ -245,6 +251,8 @@ html, body {
 .touch .row__viewport::-webkit-scrollbar { display: none; }
 .touch .card { scroll-snap-align: start; scroll-margin-left: 0.6rem; }
 .touch .info { position: fixed; }
+/* A long press on a card opens its menu, not the browser's own image menu. */
+.touch .card { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 /* Room to scroll the last rows up above the info panel, which stays at the bottom. */
 .touch .rows__content { padding-bottom: 55vh; }
 .touch .touch-back {

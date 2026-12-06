@@ -407,7 +407,7 @@ describe("screens", () => {
     const panel = view.element.querySelector<HTMLElement>(".info")!;
 
     expect(header.classList.contains("is-focused")).toBe(true);
-    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Episodes");
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("EpisodesHold OK: more");
     expect(panel.hidden).toBe(true);
 
     view.onAction("down");
@@ -498,7 +498,7 @@ describe("screens", () => {
     view.onShow();
     await flush();
 
-    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Continue Avsnitt 2Episodes");
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Continue Avsnitt 2EpisodesHold OK: more");
     view.onAction("enter");
     expect(ctx.opened.map((i) => i.id)).toEqual(["e2"]);
 
@@ -514,14 +514,168 @@ describe("screens", () => {
     const view = showView(ctx, show);
     view.onShow();
     await flush();
-    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Episodes");
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("EpisodesHold OK: more");
     view.onAction("enter");
     expect(ctx.opened).toEqual([]);
 
     view.onAction("up");
     ctx.history.record(episodes[0], [episodes[1]], 2990, 3000);
     view.onShow();
-    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Next: Avsnitt 2Episodes");
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Next: Avsnitt 2EpisodesHold OK: more");
+  });
+
+  describe("holding OK on a card", () => {
+    const labels = (view: BrowseView) => [...view.element.querySelectorAll(".action-menu .menu__item")].map((e) => e.textContent);
+    const pick = async (view: BrowseView, label: string) => {
+      const index = labels(view).indexOf(label);
+      expect(index).toBeGreaterThanOrEqual(0);
+      for (let i = 0; i < index; i++) view.onAction("down");
+      view.onAction("enter");
+      await flush();
+    };
+    const home = async (start = rows()) => {
+      const { api } = fakeApi({ "/api/catalog/start": start });
+      const ctx = context(api);
+      const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+      view.onShow();
+      await flush();
+      return { ctx, view };
+    };
+    const rowTitles = (view: BrowseView) => [...view.element.querySelectorAll(".row__title")].map((e) => e.textContent);
+
+    it("saves a movie for later, in its own row on the start page", async () => {
+      const { ctx, view } = await home();
+      view.onAction("down");
+      view.onAction("right");
+      expect(view.wantsHold()).toBe(true);
+      view.onAction("menu");
+      expect(labels(view)).toEqual(["Mark as seen", "Add to Watch later"]);
+      await pick(view, "Add to Watch later");
+
+      expect(view.element.querySelector(".action-menu")?.hasAttribute("hidden")).toBe(true);
+      expect(rowTitles(view)).toEqual(["Watch later", "Populärt", "Nytt"]);
+      expect(ctx.toasts).toEqual(["Added to Watch later"]);
+    });
+
+    it("marks an episode as seen, and goes from it to its show", async () => {
+      const episode = item({ show_path: "/bron" });
+      const { ctx, view } = await home([{ name: "Populärt", items: [episode] }]);
+      view.onAction("down");
+      view.onAction("menu");
+      expect(labels(view)).toEqual(["Mark as seen", "Go to show"]);
+      await pick(view, "Mark as seen");
+      expect(view.element.querySelector(".card.is-focused .card__seen")).not.toBeNull();
+
+      view.onAction("menu");
+      expect(labels(view)[0]).toBe("Mark as not seen");
+      await pick(view, "Go to show");
+      expect(ctx.opened.map((i) => [i.kind, i.path, i.title])).toEqual([["show", "/bron", "Bron"]]);
+    });
+
+    it("takes something off Recently watched", async () => {
+      const { api } = fakeApi({ "/api/catalog/start": rows() });
+      const ctx = context(api);
+      ctx.history.record(item({ id: "m2", video_id: "vm2", kind: "movie", show_title: null }), [], 1000, 6000);
+      const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+      view.onShow();
+      await flush();
+      view.onAction("down");
+      view.onAction("menu");
+      await pick(view, "Remove from Recently watched");
+      expect(rowTitles(view)).toEqual(["Populärt", "Nytt"]);
+    });
+
+    it("on a show's header, saves the show for later and marks all its episodes", async () => {
+      const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+      const episodes = [1, 2].map((n) => item({ id: `e${n}`, video_id: `v${n}`, title: `Avsnitt ${n}`, episode: n }));
+      const details = { item: { ...show, image_url: "https://img/show" }, seasons: [{ name: "S1", episodes }], kicker: null };
+      const { api } = fakeApi({ "/api/catalog/details?path=%2Fbron": details });
+      const ctx = context(api);
+      const view = showView(ctx, { ...show, image_url: null });
+      view.onShow();
+      await flush();
+
+      view.onAction("menu");
+      expect(labels(view)).toEqual(["Add to Watch later", "Mark all episodes as seen", "Mark all episodes as not seen"]);
+      await pick(view, "Add to Watch later");
+      expect(ctx.history.later().map((i) => i.image_url)).toEqual(["https://img/show"]);
+
+      view.onAction("menu");
+      await pick(view, "Mark all episodes as seen");
+      expect(view.element.querySelectorAll(".card__seen").length).toBe(2);
+      view.onAction("down");
+      view.onAction("menu");
+      expect(labels(view)).toEqual(["Mark as not seen"]);
+    });
+
+    it("offers nothing on a show's header until its page has loaded", async () => {
+      const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+      let answer: (value: unknown) => void = () => undefined;
+      const pending = new Promise((resolve) => (answer = resolve));
+      const { api } = fakeApi({});
+      vi.spyOn(api, "details").mockReturnValue(pending as ReturnType<typeof api.details>);
+      const view = showView(context(api), show);
+      view.onShow();
+      await flush();
+      expect(view.wantsHold()).toBe(false);
+      answer({ item: show, seasons: [], kicker: null });
+      await flush();
+      expect(view.wantsHold()).toBe(true);
+    });
+
+    it("leaves episodes that haven't aired unmarked when marking a whole show", async () => {
+      const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+      const upcoming = item({ id: "e2", video_id: "v2", episode: 2, available_from: "2099-01-01T00:00:00Z" });
+      const details = { item: show, seasons: [{ name: "S1", episodes: [item(), upcoming] }], kicker: null };
+      const { api } = fakeApi({ "/api/catalog/details?path=%2Fbron": details });
+      const ctx = context(api);
+      const view = showView(ctx, show);
+      view.onShow();
+      await flush();
+      view.onAction("menu");
+      await pick(view, "Mark all episodes as seen");
+      expect(ctx.history.progress(item())?.finished).toBe(true);
+      expect(ctx.history.progress(upcoming)).toBeNull();
+    });
+
+    it("opens on a long press on touch screens, and the press doesn't open the card", async () => {
+      vi.useFakeTimers();
+      try {
+        const opened = vi.fn();
+        const held = vi.fn();
+        const browser = new RowsBrowser(opened, null, { onHold: held });
+        browser.setRows([{ cards: [{ title: "A" }, { title: "B" }] }]);
+        const card = browser.element.querySelectorAll(".card")[1];
+        card.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        card.dispatchEvent(new Event("touchstart", { bubbles: true }));
+        vi.advanceTimersByTime(600);
+        card.dispatchEvent(new Event("touchend", { bubbles: true }));
+        card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        expect(held).toHaveBeenCalledWith(0, 1);
+        expect(opened).not.toHaveBeenCalled();
+        expect(browser.position).toEqual({ row: 0, col: 1 });
+
+        card.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        card.dispatchEvent(new Event("touchstart", { bubbles: true }));
+        vi.advanceTimersByTime(100);
+        card.dispatchEvent(new Event("touchend", { bubbles: true }));
+        card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        expect(held).toHaveBeenCalledTimes(1);
+        expect(opened).toHaveBeenCalledWith(0, 1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it("closes on Back without leaving the screen", async () => {
+      const { view } = await home();
+      view.onAction("down");
+      view.onAction("menu");
+      expect(view.onAction("back")).toBe(true);
+      expect(view.element.querySelector(".action-menu")?.hasAttribute("hidden")).toBe(true);
+      expect(view.wantsHold()).toBe(true);
+    });
   });
 
   it("categories open a category page", async () => {
