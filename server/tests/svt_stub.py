@@ -44,6 +44,10 @@ def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(503)
     if url.startswith("https://api.svt.se/video/"):
         return httpx.Response(200, json=video_json(url.rsplit("/", 1)[1]))
+    if url.startswith("https://www.svtstatic.se/image/"):
+        from tests.test_thumbnails import photo
+
+        return httpx.Response(200, content=photo())
     if url.endswith(".vtt"):
         return httpx.Response(200, text=VTT)
     return httpx.Response(404)

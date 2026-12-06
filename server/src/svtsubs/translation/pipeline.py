@@ -4,7 +4,11 @@ from collections.abc import Awaitable, Callable
 
 from svtsubs.languages import Language
 from svtsubs.subtitles import Cue
-from svtsubs.translation.base import TranslationError, Translator
+from svtsubs.translation.base import (
+    TranslationConfigError,
+    TranslationError,
+    Translator,
+)
 
 log = logging.getLogger(__name__)
 
@@ -23,15 +27,17 @@ async def translate_cues(
     concurrency: int = 4,
     attempts: int = 2,
     on_batch: BatchCallback | None = None,
+    done: dict[int, Cue] | None = None,
 ) -> list[Cue]:
     """Translates cues in batches, earliest first, keeping every cue's timing.
 
     Batches run concurrently but start in order, so the beginning of a show is
-    ready first.
+    ready first. Batches whose cues are all in `done` (by index) are reused.
     """
     if batch_size < 1 or concurrency < 1 or attempts < 1:
         raise ValueError("batch_size, concurrency and attempts must be positive")
-    result: list[Cue | None] = [None] * len(cues)
+    done = done or {}
+    result: list[Cue | None] = [done.get(i) for i in range(len(cues))]
     semaphore = asyncio.Semaphore(concurrency)
 
     async def run(start: int) -> None:
@@ -48,7 +54,7 @@ async def translate_cues(
                         )
                     break
                 except TranslationError as e:
-                    if attempt == attempts:
+                    if attempt == attempts or isinstance(e, TranslationConfigError):
                         raise
                     log.warning("batch at cue %d failed, retrying: %s", start, e)
         translated = [
@@ -59,9 +65,14 @@ async def translate_cues(
         if on_batch is not None:
             await on_batch(start, translated)
 
-    tasks = [
-        asyncio.create_task(run(start)) for start in range(0, len(cues), batch_size)
+    pending = [
+        start
+        for start in range(0, len(cues), batch_size)
+        if any(
+            result[i] is None for i in range(start, min(start + batch_size, len(cues)))
+        )
     ]
+    tasks = [asyncio.create_task(run(start)) for start in pending]
     try:
         await asyncio.gather(*tasks)
     except BaseException:

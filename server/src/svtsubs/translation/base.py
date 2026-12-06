@@ -8,6 +8,10 @@ class TranslationError(RuntimeError):
     pass
 
 
+class TranslationConfigError(TranslationError):
+    """The key, model or account is wrong; retrying cannot help."""
+
+
 class Translator(Protocol):
     """Translates one batch of subtitle lines from Swedish.
 

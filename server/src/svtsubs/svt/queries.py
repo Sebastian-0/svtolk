@@ -9,7 +9,7 @@ fragment Listable on Listable {
   image { id changed }
   restrictions { drmCopyProtection }
   urls { svtplay }
-  ... on Playable { duration }
+  ... on Playable { duration productionYear }
   ... on Episode { number positionInSeason parent { name } }
 }
 """
@@ -52,6 +52,7 @@ query Details($path: String!) {
       ...Listable
       ... on Content {
         longDescription
+        genres { name type }
         seasons { name number episodes { ...Listable } }
         episodes { ...Listable }
       }

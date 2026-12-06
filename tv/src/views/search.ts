@@ -12,6 +12,7 @@ const DEBOUNCE_MS = 600;
 /** A text field (the TV shows its own keyboard) above a grid of results. */
 export class SearchView implements View {
   readonly element: HTMLElement;
+  readonly page = { kind: "search", title: "Search" } as const;
   readonly input: HTMLInputElement;
   private readonly results: RowsBrowser;
   private readonly status: HTMLElement;
@@ -107,7 +108,7 @@ export class SearchView implements View {
     this.items = items;
     const rows = [];
     for (let i = 0; i < items.length; i += COLUMNS) {
-      rows.push({ cards: items.slice(i, i + COLUMNS).map(itemCard) });
+      rows.push({ cards: items.slice(i, i + COLUMNS).map((item) => itemCard(item, this.ctx.image(item.image_url))) });
     }
     this.results.setRows(rows);
     this.status.textContent = message;
@@ -119,6 +120,7 @@ export class SearchView implements View {
     this.inResults = !onInput;
     this.input.classList.toggle("is-focused", onInput);
     this.results.element.classList.toggle("is-inactive", onInput);
-    if (!onInput) this.input.blur();
+    if (onInput) this.input.focus();
+    else this.input.blur();
   }
 }

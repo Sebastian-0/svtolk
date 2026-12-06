@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PlayerView, subtitleNotice } from "../src/player/player";
+import { PlayerView } from "../src/player/player";
 import type { AttachStream } from "../src/player/stream";
+import type { Timers } from "../src/subtitles/loader";
 import { context, fakeApi, flush, item, status } from "./helpers";
 
 const LANGS = [
@@ -58,6 +59,7 @@ describe("PlayerView", () => {
     await flush();
 
     expect(attach.urls).toEqual(["https://cdn/v1.m3u8"]);
+    expect(player.element.querySelector(".player__notice")?.hasAttribute("hidden")).toBe(true);
     expect(calls).toContain("POST /api/subtitles/v1/zh-Hans");
     setTime(player.video, 3.5);
     player.render();
@@ -137,7 +139,9 @@ describe("PlayerView", () => {
     player.onShow();
     await flush();
 
-    expect(player.element.textContent).toContain("Translating subtitles… 10%");
+    expect(player.element.querySelector(".player__progress")?.textContent).toBe("Translating to English10%");
+    expect(player.element.querySelectorAll(".progress__bar i").length).toBe(10);
+    expect(player.element.querySelectorAll(".progress__bar i.is-on").length).toBe(1);
     setTime(player.video, 1.2);
     player.render();
     expect(player.subtitleBox.textContent).toBe("Hello");
@@ -331,14 +335,128 @@ describe("subtitle menu", () => {
   });
 });
 
-describe("subtitleNotice", () => {
-  it.each([
-    [null, "Preparing English subtitles…"],
-    [status({ state: "translating", total: 0, translated: 0 }), "Translating subtitles… 0%"],
-    [status({ state: "unavailable" }), "SVT has no subtitles for this video"],
-    [status({ state: "failed", error: "bad key" }), "Subtitles failed: bad key"],
-    [status(), ""],
-  ])("%#", (value, expected) => {
-    expect(subtitleNotice(value, "English")).toBe(expected);
+describe("translation failures in the player", () => {
+  const instant: Timers = { setTimeout: (fn) => setTimeout(fn, 0), clearTimeout: (h) => clearTimeout(h as number) };
+
+  async function failing(kind: string, settings = {}) {
+    let attempt = 0;
+    const { api, calls } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": () => {
+        attempt += 1;
+        return attempt === 1
+          ? status({ state: "failed", error: "boom", error_kind: kind as "service", cues: status().cues.slice(0, 1) })
+          : status();
+      },
+      "/api/subtitles/v1/sv": status({ language: "sv", cues: [{ start_ms: 1000, end_ms: 2000, text: "Hej" }] }),
+    });
+    const player = new PlayerView(context(api, settings), item(), fakeAttach().attach, () => LANGS, instant);
+    const play = vi.spyOn(player.video, "play").mockResolvedValue();
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.onShow();
+    await flush();
+    return { player, calls, play };
+  }
+
+  it("pauses, explains, and retries by itself for temporary failures", async () => {
+    const { player, calls, play } = await failing("service");
+
+    expect(player.dialogOpen).toBe(true);
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(player.element.textContent).toContain("ready up to 0:02");
+    for (let i = 0; i < 20 && player.dialogOpen; i++) await flush();
+
+    expect(player.dialogOpen).toBe(false);
+    expect(calls.filter((c) => c === "POST /api/subtitles/v1/en")).toHaveLength(2);
+    expect(play).toHaveBeenCalled();
+    player.onHide();
+    player.destroy();
+  });
+
+  it("waits for the viewer when the key or model is wrong", async () => {
+    const { player, calls } = await failing("config");
+    await flush();
+
+    expect(player.dialogOpen).toBe(true);
+    expect(player.element.textContent).toContain("E-KEY");
+    expect(calls.filter((c) => c.startsWith("POST /api/subtitles"))).toHaveLength(1);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("can switch to SVT's Swedish from the dialog", async () => {
+    const { player, calls } = await failing("config");
+
+    player.onAction("right");
+    player.onAction("enter");
+    await flush();
+
+    expect(player.dialogOpen).toBe(false);
+    expect(calls).toContain("POST /api/subtitles/v1/sv");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("explains when the Pi can't be reached at all", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": new TypeError("offline") });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS, instant);
+    player.onShow();
+    await flush();
+
+    expect(player.dialogOpen).toBe(true);
+    expect(player.element.textContent).toContain("Can't reach the Pi");
+    player.onAction("back");
+    expect(player.dialogOpen).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+});
+
+describe("translation failure edge cases", () => {
+  it("keeps the translated part on screen while retrying, and resumes a video that hadn't started", async () => {
+    let attempt = 0;
+    let release: (value: unknown) => void = () => undefined;
+    const partial = status({ state: "failed", error: "busy", error_kind: "service", cues: status().cues.slice(0, 1) });
+    const { api } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": () => (++attempt === 1 ? partial : new Promise((r) => (release = r))),
+    });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    const play = vi.spyOn(player.video, "play").mockResolvedValue();
+    player.onShow();
+    await flush();
+    expect(player.dialogOpen).toBe(true);
+
+    player.onAction("enter");
+    await flush();
+    setTime(player.video, 1.5);
+    player.render();
+
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    expect(play).toHaveBeenCalled();
+    release(status());
+    player.onHide();
+    player.destroy();
+  });
+
+  it("stays paused after the dialog if the viewer had paused", async () => {
+    const { api } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": status({ state: "translating", total: 10, translated: 1 }),
+    });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    const play = vi.spyOn(player.video, "play").mockResolvedValue();
+    player.onShow();
+    await flush();
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.onAction("playPause");
+    play.mockClear();
+
+    player.onSubtitles(status({ state: "failed", error: "x", error_kind: "config" }));
+    player.onAction("back");
+
+    expect(play).not.toHaveBeenCalled();
+    player.onHide();
+    player.destroy();
   });
 });

@@ -10,6 +10,8 @@ import type {
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -27,16 +29,26 @@ export class ApiClient {
   constructor(
     baseUrl: string,
     private readonly fetchFn: FetchFn = (url, init) => fetch(url, init),
+    private readonly timeoutMs = REQUEST_TIMEOUT_MS,
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, "");
   }
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), this.timeoutMs);
     try {
-      response = await this.fetchFn(this.baseUrl + path, init);
+      response = await this.fetchFn(this.baseUrl + path, { ...init, signal: abort.signal });
     } catch (e) {
-      throw new ApiError(`Cannot reach the server at ${this.baseUrl}`, 0);
+      throw new ApiError(
+        abort.signal.aborted
+          ? `The server at ${this.baseUrl} didn't answer in time`
+          : `Cannot reach the server at ${this.baseUrl}`,
+        0,
+      );
+    } finally {
+      clearTimeout(timer);
     }
     if (!response.ok) {
       let detail = response.statusText || `HTTP ${response.status}`;
@@ -85,6 +97,11 @@ export class ApiClient {
 
   subtitleStatus(videoId: string, language: string): Promise<SubtitleStatus> {
     return this.request(this.subtitlePath(videoId, language));
+  }
+
+  /** A blockified copy of an SVT image, made by the Pi. */
+  thumbnailUrl(src: string, style: "pixel" | "teletext"): string {
+    return `${this.baseUrl}/api/thumbnail?style=${style}&src=${encodeURIComponent(src)}`;
   }
 
   private subtitlePath(videoId: string, language: string): string {

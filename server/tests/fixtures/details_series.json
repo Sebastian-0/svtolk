@@ -19,6 +19,40 @@
      "svtplay": "/charles-dickens-lilla-dorrit"
     },
     "longDescription": "Dramatisering av Charles Dickens klassiska berättelse om kärlek, heder, skuld och hopp i 1820-talets London.",
+    "genres": [
+     {
+      "name": "Serier",
+      "type": "Main"
+     },
+     {
+      "name": "Drama",
+      "type": "Editorial"
+     },
+     {
+      "name": "Brittiska serier",
+      "type": "Editorial"
+     },
+     {
+      "name": "Kostymdrama",
+      "type": "Editorial"
+     },
+     {
+      "name": "Brittisk",
+      "type": "Editorial"
+     },
+     {
+      "name": "Tydligare tal",
+      "type": "Editorial"
+     },
+     {
+      "name": "Uppläst undertext",
+      "type": "Editorial"
+     },
+     {
+      "name": "5.1",
+      "type": "Editorial"
+     }
+    ],
     "seasons": [
      {
       "name": "Säsong 1",
@@ -42,6 +76,7 @@
          "svtplay": "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1"
         },
         "duration": 3133,
+        "productionYear": 2008,
         "number": 1,
         "positionInSeason": "Säsong 1 — Avsnitt 1",
         "parent": {
@@ -66,6 +101,7 @@
          "svtplay": "/video/KVw6JyX/charles-dickens-lilla-dorrit/avsnitt-2"
         },
         "duration": 3129,
+        "productionYear": 2008,
         "number": 2,
         "positionInSeason": "Säsong 1 — Avsnitt 2",
         "parent": {
@@ -90,6 +126,7 @@
          "svtplay": "/video/Kxgarkk/charles-dickens-lilla-dorrit/avsnitt-3"
         },
         "duration": 3120,
+        "productionYear": 2008,
         "number": 3,
         "positionInSeason": "Säsong 1 — Avsnitt 3",
         "parent": {
@@ -114,6 +151,7 @@
          "svtplay": "/video/KN3JdDn/charles-dickens-lilla-dorrit/avsnitt-4"
         },
         "duration": 3125,
+        "productionYear": 2008,
         "number": 4,
         "positionInSeason": "Säsong 1 — Avsnitt 4",
         "parent": {
@@ -138,6 +176,7 @@
          "svtplay": "/video/e6d1PYq/charles-dickens-lilla-dorrit/avsnitt-5"
         },
         "duration": 3118,
+        "productionYear": 2008,
         "number": 5,
         "positionInSeason": "Säsong 1 — Avsnitt 5",
         "parent": {
@@ -162,6 +201,7 @@
          "svtplay": "/video/KBwaDPJ/charles-dickens-lilla-dorrit/avsnitt-6"
         },
         "duration": 3118,
+        "productionYear": 2008,
         "number": 6,
         "positionInSeason": "Säsong 1 — Avsnitt 6",
         "parent": {
@@ -186,6 +226,7 @@
          "svtplay": "/video/erQBgyY/charles-dickens-lilla-dorrit/avsnitt-7"
         },
         "duration": 3120,
+        "productionYear": 2008,
         "number": 7,
         "positionInSeason": "Säsong 1 — Avsnitt 7",
         "parent": {
@@ -210,6 +251,7 @@
          "svtplay": "/video/ePBAbXb/charles-dickens-lilla-dorrit/avsnitt-8"
         },
         "duration": 3115,
+        "productionYear": 2008,
         "number": 8,
         "positionInSeason": "Säsong 1 — Avsnitt 8",
         "parent": {
@@ -238,6 +280,7 @@
        "svtplay": "/video/KrJXma1/charles-dickens-lilla-dorrit/avsnitt-1"
       },
       "duration": 3133,
+      "productionYear": 2008,
       "number": 1,
       "positionInSeason": "Säsong 1 — Avsnitt 1",
       "parent": {
@@ -262,6 +305,7 @@
        "svtplay": "/video/KVw6JyX/charles-dickens-lilla-dorrit/avsnitt-2"
       },
       "duration": 3129,
+      "productionYear": 2008,
       "number": 2,
       "positionInSeason": "Säsong 1 — Avsnitt 2",
       "parent": {
@@ -286,6 +330,7 @@
        "svtplay": "/video/Kxgarkk/charles-dickens-lilla-dorrit/avsnitt-3"
       },
       "duration": 3120,
+      "productionYear": 2008,
       "number": 3,
       "positionInSeason": "Säsong 1 — Avsnitt 3",
       "parent": {
@@ -310,6 +355,7 @@
        "svtplay": "/video/KN3JdDn/charles-dickens-lilla-dorrit/avsnitt-4"
       },
       "duration": 3125,
+      "productionYear": 2008,
       "number": 4,
       "positionInSeason": "Säsong 1 — Avsnitt 4",
       "parent": {
@@ -334,6 +380,7 @@
        "svtplay": "/video/e6d1PYq/charles-dickens-lilla-dorrit/avsnitt-5"
       },
       "duration": 3118,
+      "productionYear": 2008,
       "number": 5,
       "positionInSeason": "Säsong 1 — Avsnitt 5",
       "parent": {
@@ -358,6 +405,7 @@
        "svtplay": "/video/KBwaDPJ/charles-dickens-lilla-dorrit/avsnitt-6"
       },
       "duration": 3118,
+      "productionYear": 2008,
       "number": 6,
       "positionInSeason": "Säsong 1 — Avsnitt 6",
       "parent": {
@@ -382,6 +430,7 @@
        "svtplay": "/video/erQBgyY/charles-dickens-lilla-dorrit/avsnitt-7"
       },
       "duration": 3120,
+      "productionYear": 2008,
       "number": 7,
       "positionInSeason": "Säsong 1 — Avsnitt 7",
       "parent": {
@@ -406,6 +455,7 @@
        "svtplay": "/video/ePBAbXb/charles-dickens-lilla-dorrit/avsnitt-8"
       },
       "duration": 3115,
+      "productionYear": 2008,
       "number": 8,
       "positionInSeason": "Säsong 1 — Avsnitt 8",
       "parent": {

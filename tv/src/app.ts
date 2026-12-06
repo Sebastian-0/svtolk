@@ -1,5 +1,6 @@
 import type { ApiClient } from "./api/client";
 import type { Item } from "./api/types";
+import type { Look } from "./looks/look";
 import type { Settings } from "./settings";
 import type { Router } from "./ui/router";
 
@@ -10,6 +11,9 @@ export interface AppContext {
   settings(): Settings;
   saveSettings(settings: Settings): void;
   toast(message: string): void;
+  look: Look;
+  /** The picture to show for an SVT image in the active look. */
+  image(src: string | null): string | null;
   /** Opens a show's page, or plays an episode, movie or clip. */
   openItem(item: Item): void;
 }

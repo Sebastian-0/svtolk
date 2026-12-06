@@ -117,6 +117,17 @@ describe("screens", () => {
     expect(ctx.opened.map((i) => i.title)).toEqual(["Die Hard"]);
   });
 
+  it("settles firstLoad whether loading works or fails", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": new TypeError("down") });
+    const failing = new BrowseView(async () => (await api.start()).map((r) => ({ title: r.name, entries: [] })));
+    failing.onShow();
+    await expect(failing.firstLoad).resolves.toBeUndefined();
+
+    const working = new BrowseView(async () => []);
+    working.onShow();
+    await expect(working.firstLoad).resolves.toBeUndefined();
+  });
+
   it("shows an error and retries on OK", async () => {
     let fail = true;
     const { api } = fakeApi({ "/api/catalog/start": () => (fail ? new TypeError("x") : rows()) });
@@ -133,7 +144,11 @@ describe("screens", () => {
 
   it("show page lists seasons and marks DRM", async () => {
     const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", drm: true, video_id: null });
-    const details = { item: show, seasons: [{ name: "Säsong 1", episodes: [item({ drm: true })] }] };
+    const details = {
+      item: show,
+      seasons: [{ name: "Säsong 1", episodes: [item({ drm: true }), item({ id: "e2", title: "Mordet på ön", episode: 2 })] }],
+      kicker: "Brittisk actionthriller · 2025",
+    };
     const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": details });
     const view = showView(context(api), show);
     view.onShow();
@@ -141,6 +156,10 @@ describe("screens", () => {
 
     expect(view.element.querySelector(".details__drm")).not.toBeNull();
     expect(view.element.querySelector(".row__title")?.textContent).toBe("Säsong 1");
+    expect(view.element.querySelector(".details__kicker")?.textContent).toBe("Brittisk actionthriller · 2025");
+    expect(view.element.querySelector(".card__subtitle")?.textContent).toBe("50 min");
+    const subtitles = [...view.element.querySelectorAll(".card__subtitle")].map((e) => e.textContent);
+    expect(subtitles).toEqual(["50 min", "Avsnitt 2 · 50 min"]);
   });
 
   it("categories open a category page", async () => {
@@ -216,11 +235,37 @@ describe("SettingsView", () => {
     view.onAction("right");
     view.onAction("enter");
     view.onAction("down");
+    view.onAction("down");
     view.onAction("enter");
     await flush();
 
     expect(saved).toHaveBeenCalledOnce();
-    expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans" });
+    expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans", look: "classic" });
+  });
+
+  it("offers thumbnail styles only for looks that have them", async () => {
+    const config = { default_language: "en", languages: [{ code: "en", name: "English", native_name: "English" }] };
+    const { api } = fakeApi({ "/api/config": config });
+    const ctx = context(api);
+    const view = new SettingsView(ctx, vi.fn(), () => api);
+    view.onShow();
+    await flush();
+    const thumbnailChips = () => [...view.element.querySelectorAll(".settings__languages")][2].children.length;
+    expect(thumbnailChips()).toBe(0);
+
+    view.onAction("down");
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    expect(thumbnailChips()).toBe(3);
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    view.onAction("down");
+    view.onAction("enter");
+    await flush();
+
+    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "teletext" });
   });
 
   it("refuses to save when the server doesn't answer", async () => {
@@ -233,5 +278,23 @@ describe("SettingsView", () => {
 
     expect(saved).not.toHaveBeenCalled();
     expect(view.element.textContent).toContain("Cannot reach http://10.0.0.5:8000");
+  });
+});
+
+describe("SearchView focus", () => {
+  it("puts the text cursor in the field when opened and when coming back up from results", async () => {
+    const { api } = fakeApi({ "/api/catalog/search?q=bron": [item()] });
+    const view = new SearchView(context(api), 0);
+    document.body.append(view.element);
+    view.onShow();
+    expect(document.activeElement).toBe(view.input);
+
+    view.input.value = "bron";
+    await view.search();
+    view.onAction("down");
+    expect(document.activeElement).not.toBe(view.input);
+    view.onAction("up");
+    expect(document.activeElement).toBe(view.input);
+    view.element.remove();
   });
 });

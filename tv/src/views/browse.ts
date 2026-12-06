@@ -1,8 +1,9 @@
 import type { AppContext } from "../app";
 import type { Item } from "../api/types";
+import type { Page } from "../looks/look";
 import type { Action } from "../input/keys";
 import { type CardModel, itemCard } from "../ui/card";
-import { h } from "../ui/dom";
+import { formatDuration, h } from "../ui/dom";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 
@@ -17,21 +18,34 @@ export interface EntryRow {
 }
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
-  return { card: itemCard(item), select: () => ctx.openItem(item) };
+  return { card: itemCard(item, ctx.image(item.image_url)), select: () => ctx.openItem(item) };
+}
+
+export function episodeEntry(ctx: AppContext, item: Item): Entry {
+  const number = item.episode !== null && !item.title.includes(`Avsnitt ${item.episode}`) ? `Avsnitt ${item.episode}` : "";
+  const subtitle = [number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
+  const card = { ...itemCard(item, ctx.image(item.image_url)), subtitle };
+  return { card, select: () => ctx.openItem(item) };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
 export class BrowseView implements View {
   readonly element: HTMLElement;
+  readonly page?: Page;
   private readonly browser: RowsBrowser;
   private readonly status: HTMLElement;
   private rows: EntryRow[] = [];
   private loaded = false;
+  /** Settles once the first load has finished, successfully or not. */
+  readonly firstLoad: Promise<void>;
+  private settleFirstLoad: () => void = () => undefined;
 
   constructor(
     private readonly load: () => Promise<EntryRow[]>,
-    options: { title?: string; header?: HTMLElement; className?: string } = {},
+    options: { title?: string; header?: HTMLElement; className?: string; page?: Page } = {},
   ) {
+    this.page = options.page;
+    this.firstLoad = new Promise((resolve) => (this.settleFirstLoad = resolve));
     this.status = h("p", { class: "status", text: "Loading…" });
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
@@ -56,6 +70,7 @@ export class BrowseView implements View {
       this.loaded = false;
       this.status.textContent = `Could not load: ${e instanceof Error ? e.message : String(e)}. Press OK to retry.`;
     }
+    this.settleFirstLoad();
   }
 
   onAction(action: Action): boolean {

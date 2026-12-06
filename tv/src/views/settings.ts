@@ -6,6 +6,7 @@ import { FocusGrid } from "../nav/focus";
 import { normalizeServerUrl } from "../settings";
 import { h } from "../ui/dom";
 import { ORIGINAL } from "../player/subtitleMenu";
+import { LOOKS, lookById, type Look, type ThumbnailMode } from "../looks";
 import type { View } from "../ui/router";
 
 const ORIGINAL_LANGUAGE: Language = { code: ORIGINAL, name: "Swedish", native_name: "Svenska (original)" };
@@ -20,9 +21,14 @@ export class SettingsView implements View {
   private readonly languageList: HTMLElement;
   private readonly message: HTMLElement;
   private readonly saveButton: HTMLElement;
+  private readonly lookList: HTMLElement;
+  private readonly thumbnailList: HTMLElement;
+  private readonly thumbnailLabel: HTMLElement;
   private languages: Language[] = [];
   private language: string;
-  private readonly grid = new FocusGrid([1, 0, 1]);
+  private look: Look;
+  private thumbnails: ThumbnailMode;
+  private readonly grid = new FocusGrid();
 
   constructor(
     private readonly ctx: AppContext,
@@ -31,13 +37,18 @@ export class SettingsView implements View {
   ) {
     const settings = ctx.settings();
     this.language = settings.language;
+    this.look = lookById(settings.look);
+    this.thumbnails = settings.thumbnails;
     this.serverInput = h("input", {
       class: "settings__input",
-      attrs: { type: "url", placeholder: "Raspberry Pi address, e.g. 192.168.1.20" },
+      attrs: { type: "url", placeholder: "Raspberry Pi address, e.g. 192.168.1.20 or 192.168.1.20:8765" },
     });
     this.serverInput.value = settings.serverUrl;
     this.serverInput.addEventListener("change", () => void this.loadLanguages());
     this.languageList = h("div", { class: "settings__languages" });
+    this.lookList = h("div", { class: "settings__languages" });
+    this.thumbnailList = h("div", { class: "settings__languages" });
+    this.thumbnailLabel = h("label", { class: "settings__label", text: "Thumbnails" });
     this.message = h("p", { class: "status" });
     this.saveButton = h("div", { class: "button", text: "Save" });
     this.element = h(
@@ -48,13 +59,24 @@ export class SettingsView implements View {
       this.serverInput,
       h("label", { class: "settings__label", text: "Subtitle language" }),
       this.languageList,
+      h("label", { class: "settings__label", text: "Look" }),
+      this.lookList,
+      this.thumbnailLabel,
+      this.thumbnailList,
       this.saveButton,
       this.message,
     );
   }
 
+  readonly page = { kind: "settings", title: "Settings" } as const;
+
   onShow(): void {
+    this.updateRows();
     void this.loadLanguages();
+  }
+
+  private updateRows(): void {
+    this.grid.setRows([1, this.languages.length, LOOKS.length, this.look.thumbnailModes.length, 1]);
     this.paint();
   }
 
@@ -72,8 +94,7 @@ export class SettingsView implements View {
     } catch (e) {
       this.message.textContent = `Cannot reach ${url}: ${e instanceof Error ? e.message : String(e)}`;
     }
-    this.grid.setRows([1, this.languages.length, 1]);
-    this.paint();
+    this.updateRows();
   }
 
   onAction(action: Action): boolean {
@@ -95,7 +116,15 @@ export class SettingsView implements View {
       this.language = this.languages[position.col].code;
       this.paint();
     }
-    if (position.row === 2) void this.save();
+    if (position.row === 2) {
+      this.look = LOOKS[position.col];
+      this.updateRows();
+    }
+    if (position.row === 3) {
+      this.thumbnails = this.look.thumbnailModes[position.col].value;
+      this.paint();
+    }
+    if (position.row === 4) void this.save();
     return true;
   }
 
@@ -114,21 +143,35 @@ export class SettingsView implements View {
       return;
     }
     this.serverInput.value = url;
-    this.ctx.saveSettings({ ...this.ctx.settings(), serverUrl: url, language: this.language });
+    this.ctx.saveSettings({
+      ...this.ctx.settings(),
+      serverUrl: url,
+      language: this.language,
+      look: this.look.id,
+      thumbnails: this.thumbnails,
+    });
     this.onSaved(client);
   }
 
   private paint(): void {
     const position = this.grid.position;
     this.serverInput.classList.toggle("is-focused", position?.row === 0);
-    this.saveButton.classList.toggle("is-focused", position?.row === 2);
-    this.languageList.replaceChildren(
-      ...this.languages.map((language, i) => {
+    this.saveButton.classList.toggle("is-focused", position?.row === 4);
+    const chips = (row: number, items: { label: string; selected: boolean }[]) =>
+      items.map(({ label, selected }, i) => {
         const classes = ["chip"];
-        if (language.code === this.language) classes.push("is-selected");
-        if (position?.row === 1 && position.col === i) classes.push("is-focused");
-        return h("div", { class: classes.join(" "), text: language.native_name });
-      }),
+        if (selected) classes.push("is-selected");
+        if (position?.row === row && position.col === i) classes.push("is-focused");
+        return h("div", { class: classes.join(" "), text: label });
+      });
+    this.languageList.replaceChildren(
+      ...chips(1, this.languages.map((l) => ({ label: l.native_name, selected: l.code === this.language }))),
+    );
+    this.lookList.replaceChildren(...chips(2, LOOKS.map((look) => ({ label: look.name, selected: look === this.look }))));
+    const modes = this.look.thumbnailModes;
+    this.thumbnailLabel.hidden = modes.length === 0;
+    this.thumbnailList.replaceChildren(
+      ...chips(3, modes.map((mode) => ({ label: mode.label, selected: mode.value === this.thumbnails }))),
     );
   }
 }

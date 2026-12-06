@@ -116,6 +116,33 @@ def parse_search(data: JSON) -> list[Item]:
     return [item for item in items if item is not None]
 
 
+KICKER_MAX = 40
+_YEAR = re.compile(r"\b(19|20)\d\d\b")
+
+
+def kicker(raw: JSON) -> str:
+    """SVT's short type line, falling back to the main genre when it is a sentence, plus years."""
+    kind = raw.get("shortDescription") or ""
+    if not kind or len(kind) > KICKER_MAX:
+        genres = [g for g in raw.get("genres") or [] if g]
+        main = [g.get("name") for g in genres if g.get("type") == "Main"]
+        kind = main[0] if main and main[0] else ""
+    seasons = [s for s in raw.get("seasons") or [] if s]
+    episodes = [e for s in seasons for e in s.get("episodes") or [] if e]
+    episodes += [e for e in raw.get("episodes") or [] if e]
+    dated = [raw] + [
+        e for e in episodes if _KINDS.get(e.get("__typename", "")) is ItemKind.EPISODE
+    ]
+    years = sorted({y for y in (item.get("productionYear") for item in dated) if y})
+    if not years or _YEAR.search(kind):
+        span = ""
+    elif years[0] == years[-1]:
+        span = str(years[0])
+    else:
+        span = f"{years[0]}–{years[-1]}"
+    return " · ".join(part for part in (kind, span) if part)
+
+
 def parse_details(data: JSON) -> Details | None:
     page = data.get("detailsPageByPath")
     if not page:
@@ -140,7 +167,7 @@ def parse_details(data: JSON) -> Details | None:
             ]
             if loose:
                 seasons.append(Season(name="Avsnitt", episodes=loose))
-    return Details(item=item, seasons=seasons)
+    return Details(item=item, seasons=seasons, kicker=kicker(raw))
 
 
 def parse_video(data: JSON) -> VideoInfo:

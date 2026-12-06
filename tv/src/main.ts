@@ -7,10 +7,12 @@ import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
+import { applyLook, lookById } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
 import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
 
+const SPLASH_MAX_MS = 10_000;
 const DRM_MESSAGE = "Copy-protected (DRM): SVT only allows this in its own app.";
 
 function storage(): Storage | null {
@@ -32,8 +34,12 @@ export function start(root: HTMLElement): void {
     serverUrl: defaultServerUrl(window.location),
     language: "en",
     subtitlesOn: true,
+    look: "svtolk",
+    thumbnails: "pixel",
   });
   let settings: Settings = store.load();
+  const look = lookById(settings.look);
+  applyLook(look, settings.thumbnails);
   let languages: Language[] = [];
   const toastElement = h("div", { class: "toast" });
   toastElement.hidden = true;
@@ -41,11 +47,16 @@ export function start(root: HTMLElement): void {
   root.replaceChildren(views, toastElement);
   let toastTimer: number | undefined;
 
-  const router = new Router(views, exitApp);
+  const router = new Router(views, exitApp, (view) => {
+    const bar = view.page ? look.pageBar(view.page) : null;
+    if (bar) view.element.prepend(bar);
+  });
   const ctx: AppContext = {
     api: new ApiClient(settings.serverUrl),
     router,
     settings: () => settings,
+    look,
+    image: (src) => look.image(src, { api: ctx.api, settings: () => settings }),
     saveSettings: (next) => {
       settings = next;
       store.save(next);
@@ -80,11 +91,26 @@ export function start(root: HTMLElement): void {
   };
 
   if (settings.serverUrl) {
-    router.push(homeView(ctx, screens));
+    const home = homeView(ctx, screens);
+    const splash = look.splash();
+    root.append(splash);
+    router.push(home);
+    const dismiss = () => {
+      if (splash.classList.contains("is-leaving")) return;
+      splash.classList.add("is-leaving");
+      splash.addEventListener("transitionend", () => splash.remove(), { once: true });
+      window.setTimeout(() => splash.remove(), 1000);
+    };
+    void home.firstLoad.then(dismiss);
+    window.setTimeout(dismiss, SPLASH_MAX_MS);
     void loadLanguages();
   } else {
     router.push(
       new SettingsView(ctx, (client) => {
+        if (store.load().serverUrl === settings.serverUrl) {
+          window.location.reload();
+          return;
+        }
         ctx.api = client;
         void loadLanguages();
         router.replace(homeView(ctx, screens));
@@ -96,6 +122,10 @@ export function start(root: HTMLElement): void {
   document.addEventListener("keydown", (event) => {
     const action = actionFor(event);
     if (!action) return;
+    if (root.querySelector(".splash")) {
+      event.preventDefault();
+      return;
+    }
     if (isTypingTarget(event.target) && action !== "down" && action !== "up" && action !== "back") return;
     event.preventDefault();
     router.handle(action);

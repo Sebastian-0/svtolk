@@ -99,6 +99,23 @@ def test_original_swedish_subtitles(client: TestClient) -> None:
     assert missing["state"] == "failed"
 
 
+def test_thumbnail_endpoint(client: TestClient) -> None:
+    src = "https://www.svtstatic.se/image/custom/400/1/2"
+    response = client.get("/api/thumbnail", params={"src": src, "style": "teletext"})
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert "max-age" in response.headers["cache-control"]
+    bad = client.get(
+        "/api/thumbnail", params={"src": "https://x.example/a", "style": "pixel"}
+    )
+    assert bad.status_code == 400
+    assert (
+        client.get("/api/thumbnail", params={"src": src, "style": "sepia"}).status_code
+        == 422
+    )
+
+
 def test_pages_are_served(client: TestClient) -> None:
     assert client.get("/", follow_redirects=False).headers["location"] == "/tv/"
     assert "tv app" in client.get("/tv/").text

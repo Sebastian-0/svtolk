@@ -9,6 +9,7 @@ import openai
 
 from svtsubs.config import Settings
 from svtsubs.subtitle_service import SubtitleService
+from svtsubs.thumbnails import ThumbnailService
 from svtsubs.svt import SvtClient
 from svtsubs.translation import Translator
 from svtsubs.translation.anthropic_backend import AnthropicTranslator
@@ -25,6 +26,7 @@ class Services:
     http: httpx.AsyncClient
     svt: SvtClient
     subtitles: SubtitleService
+    thumbnails: ThumbnailService
 
     async def aclose(self) -> None:
         await self.http.aclose()
@@ -68,4 +70,5 @@ def build_services(
         batch_size=settings.batch_size,
         concurrency=settings.concurrency,
     )
-    return Services(settings, http, svt, subtitles)
+    thumbnails = ThumbnailService(svt, settings.data_dir / "thumbnails")
+    return Services(settings, http, svt, subtitles, thumbnails)

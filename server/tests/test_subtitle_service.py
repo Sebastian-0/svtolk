@@ -7,9 +7,14 @@ import pytest
 import respx
 
 from svtsubs.languages import get_language
-from svtsubs.subtitle_service import NoSubtitlesError, SubtitleService, SubtitleState
+from svtsubs.subtitle_service import (
+    ErrorKind,
+    NoSubtitlesError,
+    SubtitleService,
+    SubtitleState,
+)
 from svtsubs.svt import SvtClient
-from svtsubs.translation import TranslationError
+from svtsubs.translation import TranslationConfigError, TranslationError
 from tests.conftest import load_json, load_text
 from tests.fakes import FakeTranslator
 
@@ -117,6 +122,32 @@ async def test_video_without_subtitles_is_unavailable(
     assert service.status("jR5mp6W", EN).state is SubtitleState.UNAVAILABLE
 
 
+@respx.mock
+async def test_failures_say_what_kind_they_are(svt: SvtClient, tmp_path: Path) -> None:
+    mock_video()
+
+    class BadKey:
+        calls = 0
+
+        async def translate_batch(
+            self, lines: object, target: object, context: object
+        ) -> list[str]:
+            BadKey.calls += 1
+            raise TranslationConfigError("API key is missing or invalid")
+
+    service = SubtitleService(svt, BadKey(), tmp_path)
+    with pytest.raises(TranslationConfigError):
+        await service.translated("KPBAr3R", EN)
+    status = service.status("KPBAr3R", EN)
+    assert status.error_kind is ErrorKind.CONFIG
+    assert BadKey.calls == 1
+
+    flaky = SubtitleService(svt, FakeTranslator(fail_times=5), tmp_path / "b")
+    with pytest.raises(TranslationError):
+        await flaky.translated("KPBAr3R", EN)
+    assert flaky.status("KPBAr3R", EN).error_kind is ErrorKind.SERVICE
+
+
 @pytest.mark.parametrize("bad", ["../etc", "a/b", "", "x" * 65])
 def test_rejects_unsafe_video_ids(svt: SvtClient, tmp_path: Path, bad: str) -> None:
     service = SubtitleService(svt, FakeTranslator(), tmp_path)
@@ -144,3 +175,37 @@ async def test_unexpected_crash_is_reported_as_failed(
     status = service.status("KPBAr3R", EN)
     assert status.state is SubtitleState.FAILED
     assert status.error and "boom" in status.error
+
+
+@respx.mock
+async def test_retry_after_failure_keeps_translated_part(
+    svt: SvtClient, tmp_path: Path
+) -> None:
+    mock_video(vtt=load_text("sample_closed.vtt"))
+
+    class FailsLater:
+        calls = 0
+
+        async def translate_batch(
+            self, lines: list[str], target: object, context: object
+        ) -> list[str]:
+            FailsLater.calls += 1
+            if FailsLater.calls == 2:
+                raise TranslationConfigError("out of credit")
+            return [f"ok {line}" for line in lines]
+
+    service = SubtitleService(
+        svt, FailsLater(), tmp_path, batch_size=200, concurrency=1
+    )
+    with pytest.raises(TranslationConfigError):
+        await service.translated("KPBAr3R", EN)
+    partial = service.status("KPBAr3R", EN)
+    assert 0 < partial.translated < partial.total
+    calls_before = FailsLater.calls
+
+    service.start("KPBAr3R", EN)
+    assert service.status("KPBAr3R", EN).translated == partial.translated
+    result = await service.translated("KPBAr3R", EN)
+
+    assert len(result) == partial.total
+    assert FailsLater.calls == calls_before + 1

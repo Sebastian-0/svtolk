@@ -2,7 +2,7 @@ import type { AppContext } from "../app";
 import type { Category, Details, Item, Row } from "../api/types";
 import { categoryCard, menuCard } from "../ui/card";
 import { h } from "../ui/dom";
-import { BrowseView, type EntryRow, itemEntry } from "./browse";
+import { BrowseView, type EntryRow, episodeEntry, itemEntry } from "./browse";
 
 export interface Screens {
   search(): void;
@@ -23,8 +23,9 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
     ],
   };
   return new BrowseView(async () => [menu, ...itemRows(ctx, await ctx.api.start())], {
-    title: "SVT Play",
+    header: ctx.look.brand(),
     className: "view--home",
+    page: { kind: "home", title: "Start" },
   });
 }
 
@@ -39,25 +40,30 @@ export function categoriesView(ctx: AppContext): BrowseView {
   return new BrowseView(
     async () =>
       chunk(await ctx.api.categories(), 5).map((group) => ({
-        entries: group.map((category) => ({ card: categoryCard(category), select: open(category) })),
+        entries: group.map((category) => ({
+          card: categoryCard(category, ctx.look.categoryIcon(category.id) ?? ctx.image(category.image_url)),
+          select: open(category),
+        })),
       })),
-    { title: "Categories" },
+    { title: "Categories", page: { kind: "categories", title: "Categories" } },
   );
 }
 
 export function categoryView(ctx: AppContext, category: Category): BrowseView {
   return new BrowseView(async () => itemRows(ctx, await ctx.api.category(category.id)), {
     title: category.name,
+    page: { kind: "category", title: category.name, id: category.id },
   });
 }
 
-export function fillDetailsHeader(header: HTMLElement, details: Details): void {
+export function fillDetailsHeader(header: HTMLElement, details: Details, image: string | null): void {
   const item = details.item;
   header.replaceChildren(
-    item.image_url ? h("img", { class: "details__image", attrs: { src: item.image_url, alt: "" } }) : "",
+    image ? h("img", { class: "details__image", attrs: { src: image, alt: "" } }) : "",
     h(
       "div",
       { class: "details__text" },
+      details.kicker ? h("p", { class: "details__kicker", text: details.kicker }) : null,
       h("h1", { class: "page-title", text: item.title }),
       item.drm ? h("p", { class: "details__drm", text: "Copy-protected (DRM): can't be played in this app" }) : null,
       h("p", { class: "details__description", text: item.description }),
@@ -71,12 +77,12 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
-      fillDetailsHeader(header, details);
+      fillDetailsHeader(header, details, ctx.image(details.item.image_url));
       return details.seasons.map((season) => ({
         title: season.name,
-        entries: season.episodes.map((episode) => itemEntry(ctx, episode)),
+        entries: season.episodes.map((episode) => episodeEntry(ctx, episode)),
       }));
     },
-    { header, className: "view--details" },
+    { header, className: "view--details", page: { kind: "show", title: show.title, id: show.id } },
   );
 }

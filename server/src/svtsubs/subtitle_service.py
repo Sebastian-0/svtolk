@@ -16,7 +16,12 @@ from pydantic import BaseModel
 from svtsubs.languages import Language
 from svtsubs.subtitles import Cue, parse_webvtt
 from svtsubs.svt import SvtClient, SvtError
-from svtsubs.translation import TranslationError, Translator, translate_cues
+from svtsubs.translation import (
+    TranslationConfigError,
+    TranslationError,
+    Translator,
+    translate_cues,
+)
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +43,16 @@ class SubtitleState(StrEnum):
     UNAVAILABLE = "unavailable"
 
 
+class ErrorKind(StrEnum):
+    CONFIG = "config"
+    """The API key, model or account credit; retrying won't help until it is fixed."""
+    SERVICE = "service"
+    """The translation service failed or timed out; a retry may work."""
+    SOURCE = "source"
+    """SVT's subtitles couldn't be fetched."""
+    INTERNAL = "internal"
+
+
 class CueOut(BaseModel):
     start_ms: int
     end_ms: int
@@ -51,6 +66,7 @@ class SubtitleStatus(BaseModel):
     total: int
     translated: int
     error: str | None = None
+    error_kind: ErrorKind | None = None
     cues: list[CueOut]
     """Translated so far, in time order. Complete when state is done."""
 
@@ -71,6 +87,7 @@ class _Progress:
         self.total = 0
         self.cues: dict[int, Cue] = {}
         self.error: str | None = None
+        self.error_kind: ErrorKind | None = None
         self.unavailable = False
 
 
@@ -134,7 +151,9 @@ class SubtitleService:
         except NoSubtitlesError as e:
             return self._status(key, SubtitleState.UNAVAILABLE, 0, [], str(e))
         except (SvtError, ValueError) as e:
-            return self._status(key, SubtitleState.FAILED, 0, [], str(e))
+            return self._status(
+                key, SubtitleState.FAILED, 0, [], str(e), ErrorKind.SOURCE
+            )
         return self._status(key, SubtitleState.DONE, len(cues), cues)
 
     def cached(self, video_id: str, language: Language) -> list[Cue] | None:
@@ -145,7 +164,10 @@ class SubtitleService:
         key = (validate_video_id(video_id), language.code)
         task = self._tasks.get(key)
         if self.cached(video_id, language) is None and (task is None or task.done()):
+            previous = self._progress.get(key)
             self._progress[key] = _Progress()
+            if previous is not None:
+                self._progress[key].cues = dict(previous.cues)
             task = asyncio.create_task(self._run(video_id, language))
             task.add_done_callback(_consume_exception)
             self._tasks[key] = task
@@ -173,13 +195,16 @@ class SubtitleService:
         if task.done() and progress.error is None:
             crash = None if task.cancelled() else task.exception()
             progress.error = repr(crash) if crash else "translation stopped"
+            progress.error_kind = ErrorKind.INTERNAL
         if progress.unavailable:
             state = SubtitleState.UNAVAILABLE
         elif progress.error is not None:
             state = SubtitleState.FAILED
         else:
             state = SubtitleState.TRANSLATING
-        return self._status(key, state, progress.total, cues, progress.error)
+        return self._status(
+            key, state, progress.total, cues, progress.error, progress.error_kind
+        )
 
     @staticmethod
     def _status(
@@ -188,6 +213,7 @@ class SubtitleService:
         total: int,
         cues: list[Cue],
         error: str | None = None,
+        error_kind: ErrorKind | None = None,
     ) -> SubtitleStatus:
         return SubtitleStatus(
             video_id=key[0],
@@ -196,6 +222,7 @@ class SubtitleService:
             total=total,
             translated=len(cues),
             error=error,
+            error_kind=error_kind,
             cues=[
                 CueOut(start_ms=c.start_ms, end_ms=c.end_ms, text=c.text) for c in cues
             ],
@@ -218,6 +245,7 @@ class SubtitleService:
                 batch_size=self._batch_size,
                 concurrency=self._concurrency,
                 on_batch=on_batch,
+                done=dict(progress.cues),
             )
             self._write(self._path(video_id, language.code), result)
             return result
@@ -228,4 +256,10 @@ class SubtitleService:
         except (SvtError, TranslationError, ValueError) as e:
             log.warning("translating %s to %s failed: %s", video_id, language.code, e)
             progress.error = str(e)
+            if isinstance(e, TranslationConfigError):
+                progress.error_kind = ErrorKind.CONFIG
+            elif isinstance(e, TranslationError):
+                progress.error_kind = ErrorKind.SERVICE
+            else:
+                progress.error_kind = ErrorKind.SOURCE
             raise
