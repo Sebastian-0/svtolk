@@ -2,6 +2,8 @@
 
 Watch SVT Play with subtitles in a language you can read. SVT publishes Swedish subtitles as text; this project translates them with an LLM and shows them with the video.
 
+This is an independent hobby project, not affiliated with or endorsed by SVT.
+
 It has two parts:
 
 1. **Backend** – runs on a Raspberry Pi; reads SVT Play's catalogue, translates subtitles and caches them.
@@ -63,3 +65,7 @@ pytest -m live         # also checks the real SVT API still looks the same
 mypy && black --check src tests
 SVTSUBS_TRANSLATOR=anthropic svtsubs --port 8000
 ```
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). Bundled third-party files, such as the TV app's fonts, keep their own licenses, which are noted next to them.
