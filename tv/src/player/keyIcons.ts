@@ -1,8 +1,9 @@
-export type KeyIcon = "upDown" | "down" | "leftRight" | "rewindForward" | "none";
+export type KeyIcon = "upDown" | "down" | "play" | "leftRight" | "rewindForward" | "none";
 
 const SHAPES: Record<KeyIcon, { width: number; points: string[] }> = {
   upDown: { width: 20, points: ["1,9 5,3 9,9", "11,3 19,3 15,9"] },
   down: { width: 10, points: ["1,3 9,3 5,9"] },
+  play: { width: 10, points: ["2,1 2,11 9,6"] },
   leftRight: { width: 20, points: ["9,1 9,11 3,6", "11,1 11,11 17,6"] },
   rewindForward: {
     width: 34,

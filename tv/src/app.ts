@@ -1,6 +1,7 @@
 import type { ApiClient } from "./api/client";
 import type { Item } from "./api/types";
 import type { CatalogTranslator } from "./catalog/translator";
+import type { WatchHistory } from "./history";
 import type { Look } from "./looks/look";
 import type { Settings } from "./settings";
 import type { Router } from "./ui/router";
@@ -20,6 +21,8 @@ export interface AppContext {
   image(src: string | null): string | null;
   /** Translates SVT's own text into the menu language. */
   catalog: CatalogTranslator;
+  /** What was watched and how far, on this TV only. */
+  history: WatchHistory;
   /** Opens a show's page, or plays an episode, movie or clip; `following` are the episodes after it, for Next episode. */
   openItem(item: Item, following?: Item[]): void;
 }

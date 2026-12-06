@@ -8,6 +8,7 @@ import { attachStream } from "./player/stream";
 import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { airsAt } from "./ui/card";
 import { CatalogTranslator } from "./catalog/translator";
+import { WatchHistory } from "./history";
 import { formatAirTime, locale, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
@@ -98,6 +99,7 @@ export function start(root: HTMLElement): void {
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
     },
     catalog: catalogFor(() => ctx.api),
+    history: new WatchHistory(storage()),
     openItem: (item: Item, following: Item[] = []) => {
       const airs = airsAt(item);
       if (item.drm) {

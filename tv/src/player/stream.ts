@@ -11,10 +11,11 @@ export type AttachStream = (
   video: HTMLVideoElement,
   url: string,
   onFatal: (message: string) => void,
+  startAt?: number,
 ) => StreamHandle;
 
 /** Plays SVT's HLS streams with hls.js, or natively where the browser can. */
-export const attachStream: AttachStream = (video, url, onFatal) => {
+export const attachStream: AttachStream = (video, url, onFatal, startAt = 0) => {
   if (Hls.isSupported()) {
     const hls = new Hls({
       enableWorker: true,
@@ -23,6 +24,7 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
       enableWebVTT: false,
       enableIMSC1: false,
       enableCEA708Captions: false,
+      startPosition: startAt > 0 ? startAt : -1,
     });
     let networkRetries = 0;
     hls.on(Hls.Events.FRAG_LOADED, () => (networkRetries = 0));
@@ -41,6 +43,9 @@ export const attachStream: AttachStream = (video, url, onFatal) => {
     hls.loadSource(url);
     hls.attachMedia(video);
     return { destroy: () => hls.destroy() };
+  }
+  if (startAt > 0) {
+    video.addEventListener("loadedmetadata", () => (video.currentTime = startAt), { once: true });
   }
   video.src = url;
   const onError = () => onFatal(t("playbackFailed"));

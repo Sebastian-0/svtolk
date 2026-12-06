@@ -23,6 +23,7 @@ const playback = {
 interface FakeAttach {
   attach: AttachStream;
   urls: string[];
+  startAt: (number | undefined)[];
   destroyed: number;
   fatal?: (message: string) => void;
 }
@@ -30,9 +31,11 @@ interface FakeAttach {
 function fakeAttach(): FakeAttach {
   const fake: FakeAttach = {
     urls: [],
+    startAt: [],
     destroyed: 0,
-    attach: (_video, url, onFatal) => {
+    attach: (_video, url, onFatal, startAt) => {
       fake.urls.push(url);
+      fake.startAt.push(startAt);
       fake.fatal = onFatal;
       return { destroy: () => void (fake.destroyed += 1) };
     },
@@ -595,5 +598,149 @@ describe("Skip intro and Next episode", () => {
     player.render();
     expect(player.element.querySelector<HTMLElement>(".player__skip")!.hidden).toBe(true);
     player.onHide();
+  });
+});
+
+describe("Watch history", () => {
+  const loaded = (video: HTMLVideoElement) =>
+    Object.defineProperty(video, "readyState", { value: HTMLMediaElement.HAVE_METADATA, configurable: true });
+
+  it("remembers how far it got when closed, and resumes there next time", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    const first = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    first.onShow();
+    await flush();
+    loaded(first.video);
+    setTime(first.video, 1200);
+    first.render();
+    first.onHide();
+    first.destroy();
+
+    const attach = fakeAttach();
+    const second = new PlayerView(ctx, item(), attach.attach, () => LANGS);
+    second.onShow();
+    await flush();
+    expect(attach.startAt).toEqual([1200]);
+    second.onHide();
+  });
+
+  it("offers Start over after resuming, and a way back in case OK was pressed by mistake", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    player.onAction("enter");
+    const skip = player.element.querySelector<HTMLElement>(".player__skip")!;
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+
+    setTime(player.video, 0);
+    player.render();
+    expect(skip.hidden).toBe(true);
+    loaded(player.video);
+    setTime(player.video, 1203);
+    player.render();
+    expect(skip.textContent).toBe("Start over");
+
+    player.onAction("enter");
+    expect(player.video.currentTime).toBe(0);
+    expect(skip.textContent).toBe("Back to 20:00");
+    player.onAction("enter");
+    expect(player.video.currentTime).toBe(1200);
+    expect(skip.hidden).toBe(true);
+    player.onHide();
+  });
+
+  it("keeps where it stopped when closed before reaching it", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    loaded(player.video);
+    setTime(player.video, 0);
+    player.render();
+    player.onHide();
+    expect(ctx.history.resumeAt(item())).toBe(1200);
+  });
+
+  it("waits for the jump to where it resumes before offering Start over", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    player.onAction("enter");
+    loaded(player.video);
+    setTime(player.video, 0);
+    player.render();
+    setTime(player.video, 1200);
+    player.render();
+    expect(player.element.querySelector<HTMLElement>(".player__skip")!.textContent).toBe("Start over");
+    player.onHide();
+  });
+
+  it("stops offering Start over once it has played a while", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    loaded(player.video);
+    setTime(player.video, 1210);
+    player.render();
+    setTime(player.video, 1205);
+    player.render();
+    expect(player.element.querySelector<HTMLElement>(".player__skip")!.hidden).toBe(true);
+    player.onHide();
+  });
+
+  it("counts Next episode as finished, so the show continues with the next one", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    vi.spyOn(ctx.router, "replace").mockImplementation(() => undefined);
+    const next = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2 });
+    const player = new PlayerView(ctx, item({ credits_at: 2800 }), fakeAttach().attach, () => LANGS, undefined, [next]);
+    player.onShow();
+    await flush();
+    player.onAction("enter");
+    loaded(player.video);
+    setTime(player.video, 2700);
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.render();
+    setTime(player.video, 2801);
+    player.render();
+    player.onAction("enter");
+
+    expect(ctx.history.progress(item())?.finished).toBe(true);
+    expect(ctx.history.forShow("Bron")?.item.id).toBe("e2");
+    player.onHide();
+  });
+
+  it("doesn't remember live broadcasts", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, live: true, has_subtitles: false } });
+    const ctx = context(api);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    setTime(player.video, 1200);
+    player.onHide();
+    expect(ctx.history.recent()).toEqual([]);
+  });
+
+  it("drops a video SVT no longer has from the list", async () => {
+    const { api } = fakeApi({});
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    expect(ctx.history.recent()).toEqual([]);
+    player.destroy();
   });
 });

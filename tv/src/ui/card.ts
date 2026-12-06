@@ -22,6 +22,10 @@ export interface CardModel {
   blockedReason?: string;
   upcoming?: boolean;
   variant?: "poster" | "menu";
+  /** How much has been watched, 0–1, drawn as a line along the picture's bottom. */
+  progress?: number;
+  /** Watched to the end before. */
+  seen?: boolean;
 }
 
 export const DRM_LABEL = "DRM";
@@ -70,6 +74,7 @@ export function renderCard(model: CardModel, svtText: SvtText = plainText): HTML
   const classes = ["card", model.variant === "menu" ? "card--menu" : "card--poster"];
   if (blocked) classes.push("card--blocked");
   if (model.upcoming) classes.push("card--upcoming");
+  if (model.seen) classes.push("card--seen");
   const image =
     model.variant === "menu"
       ? null
@@ -78,6 +83,8 @@ export function renderCard(model: CardModel, svtText: SvtText = plainText): HTML
           { class: "card__image" },
           model.imageUrl ? h("img", { attrs: { src: model.imageUrl, alt: "", loading: "lazy" } }) : null,
           blocked ? h("span", { class: "card__badge", text: model.blockedReason }) : null,
+          model.seen ? h("span", { class: "card__seen", text: `✓ ${t("seen")}` }) : null,
+          model.progress ? progressLine(model.progress) : null,
         );
   const title = h("div", { class: "card__title", text: model.title });
   if (model.translateTitle) svtText(title, model.title);
@@ -98,4 +105,10 @@ export function renderCard(model: CardModel, svtText: SvtText = plainText): HTML
     title,
     subtitle,
   );
+}
+
+function progressLine(share: number): HTMLElement {
+  const fill = h("div", { class: "card__progress-fill" });
+  fill.style.width = `${Math.round(share * 100)}%`;
+  return h("div", { class: "card__progress" }, fill);
 }

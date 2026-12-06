@@ -26,6 +26,7 @@ export class SearchView implements View {
   private shownQuery = "";
   private timer: number | undefined;
   private generation = 0;
+  private historyVersion = -1;
 
   constructor(
     private readonly ctx: AppContext,
@@ -82,6 +83,11 @@ export class SearchView implements View {
   }
 
   onShow(): void {
+    if (this.items.length && this.ctx.history.version !== this.historyVersion) {
+      const position = this.results.position;
+      this.show(this.items, this.status.hidden ? "" : (this.status.textContent ?? ""));
+      if (position && this.inResults) this.results.focus(position.row, position.col);
+    }
     if (!this.opened || !this.inResults) this.setFocusOnInput(true);
     this.opened = true;
   }
@@ -145,9 +151,10 @@ export class SearchView implements View {
 
   private show(items: Item[], message: string): void {
     this.items = items;
+    this.historyVersion = this.ctx.history.version;
     const rows = [];
     for (let i = 0; i < items.length; i += COLUMNS) {
-      rows.push({ cards: items.slice(i, i + COLUMNS).map((item) => itemCard(item, this.ctx.image(item.image_url))) });
+      rows.push({ cards: items.slice(i, i + COLUMNS).map((item) => ({ ...itemCard(item, this.ctx.image(item.image_url)), ...this.ctx.history.marks(item) })) });
     }
     this.results.setRows(rows);
     this.status.textContent = message;
