@@ -99,6 +99,8 @@
 .look-svtolk .player__subtitles { font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif; }
 .look-svtolk .player__notice { top: 3.6rem; border-radius: 0; background: #000; color: var(--tt-yellow); font-family: var(--tt-font); font-size: 2rem; }
 .look-svtolk .player__menu { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.92); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
+.look-svtolk .action-menu__panel { padding-top: 4.6rem; background: rgba(0, 0, 0, 0.95); border-left: 0.25rem solid var(--tt-cyan); font-family: var(--tt-font); }
+.look-svtolk .menu__divider { height: 0.2rem; background: var(--tt-blue); }
 .look-svtolk .menu__title { font-weight: 400; font-size: 2.2rem; color: var(--tt-cyan); }
 .look-svtolk .menu__item { border-radius: 0; font-size: 2rem; }
 .look-svtolk .menu__item.is-selected::before { content: "■ "; color: var(--tt-green); }
@@ -157,3 +159,4 @@
 .look-svtolk.touch .touch-back { border-radius: 0; background: var(--tt-yellow); color: #000; font-family: var(--tt-font); }
 .look-svtolk .osd__button { border-radius: 0; background: #000; border: 0.15rem solid var(--tt-cyan); font-family: var(--tt-font); font-size: 1.7rem; }
 .look-svtolk .player__skip { border-radius: 0; background: var(--tt-yellow); font-family: var(--tt-font); font-size: 2.1rem; font-weight: 400; outline-color: #fff; outline-offset: 0.3rem; }
+.look-svtolk .info__hint { font-family: var(--tt-font); font-size: 1.3rem; color: var(--tt-cyan); }

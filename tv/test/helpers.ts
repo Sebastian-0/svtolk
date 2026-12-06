@@ -94,7 +94,7 @@ export function context(
     toast: (message) => toasts.push(message),
     catalog: new CatalogTranslator(() => api, null),
     history: new WatchHistory(null),
-    openItem: (value) => opened.push(value),
+    openItem: (value, _following, fromStart) => opened.push(fromStart ? { ...value, title: `${value.title} (from start)` } : value),
     toasts,
     opened,
   };

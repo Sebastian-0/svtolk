@@ -7,6 +7,7 @@ import { BrowseView, type EntryRow, episodeEntry, itemEntry } from "./browse";
 import { t } from "../i18n";
 import { keyIcon } from "../player/keyIcons";
 import { isTouch } from "../input/touch";
+import { itemActions } from "./itemActions";
 
 export interface Screens {
   search(): void;
@@ -25,8 +26,17 @@ function recentRow(ctx: AppContext): EntryRow {
     entries: ctx.history.recent().map((recent) => ({
       ...itemEntry(ctx, recent.item),
       select: () => ctx.openItem(recent.item, recent.following),
+      actions: () =>
+        itemActions(ctx, recent.item, {
+          inRecent: true,
+          open: (fromStart) => ctx.openItem(recent.item, recent.following, fromStart),
+        }),
     })),
   };
+}
+
+function laterRow(ctx: AppContext): EntryRow {
+  return { title: t("watchLater"), ownTitle: true, entries: ctx.history.later().map((item) => itemEntry(ctx, item)) };
 }
 
 export function homeView(ctx: AppContext, screens: Screens): BrowseView {
@@ -44,7 +54,7 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
     page: { kind: "home", title: t("start") },
     catalog: ctx.catalog,
     history: ctx.history,
-    compose: (rows) => [menu, recentRow(ctx), ...rows],
+    compose: (rows) => [menu, recentRow(ctx), laterRow(ctx), ...rows],
   });
 }
 
@@ -141,10 +151,13 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
   const header = h("header", { class: "details" }, h("h1", { class: "page-title", text: show.title }));
   const hint = h("p", { class: "details__hint" });
   let rows: EntryRow[] = [];
+  /** Null until the page has loaded: opened from an episode, `show` has little more than the title, so it can't go on Watch later. */
+  let full: Item | null = null;
   const continuing = () => (isTouch() ? null : ctx.history.forShow(show.title));
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
+      full = details.item;
       const episodes = details.seasons.some((season) => season.episodes.length > 0);
       fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, episodes && !isTouch() ? hint : null);
       return details.seasons.map((season) => ({
@@ -163,9 +176,11 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
         rows = loaded;
         const recent = continuing();
         const below = h("span", { class: "details__hint-item" }, keyIcon("down"), t("episodesBelow"));
+        const more = h("span", { class: "details__hint-item", text: t("holdForMore") });
         hint.replaceChildren(
           ...(recent ? [h("span", { class: "details__hint-item details__hint-play" }, keyIcon("play"), continueLabel(ctx, recent.item))] : []),
           below,
+          more,
         );
         return loaded;
       },
@@ -173,6 +188,7 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
         const recent = continuing();
         return recent ? findEntry(shown, recent.item) : null;
       },
+      headerActions: () => (full ? { title: full.title, choices: itemActions(ctx, full) } : null),
       onHeaderEnter: () => {
         const recent = continuing();
         if (!recent) return false;

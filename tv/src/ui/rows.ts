@@ -14,6 +14,7 @@ export interface RowModel {
 }
 
 const RENDER_AHEAD = 12;
+const LONG_PRESS_MS = 500;
 const INITIAL_CARDS = 16;
 
 export interface RowsOptions {
@@ -37,6 +38,8 @@ export interface RowsOptions {
   headerStop?: boolean;
   /** Told whenever focus lands on the header. */
   onHeaderFocus?: () => void;
+  /** A long press on a card, on touch screens; holding OK is sent as the "menu" action instead. */
+  onHold?: (row: number, col: number) => void;
   /** OK on the header; returns true when it was used, otherwise OK moves to the rows. */
   onHeaderEnter?: () => boolean;
 }
@@ -63,6 +66,9 @@ export class RowsBrowser {
   /** The card focused by the last tap; tapping it again opens it. */
   private tapped: { row: number; col: number } | null = null;
   private onHeader: boolean;
+  private pressTimer: number | undefined;
+  /** A long press just opened the menu, so the click that ends it must not open the card. */
+  private longPressed = false;
 
   constructor(
     private readonly onSelect: (row: number, col: number) => void,
@@ -73,7 +79,38 @@ export class RowsBrowser {
     this.content = h("div", { class: "rows__content" });
     this.body = h("div", { class: "rows__body" }, header, this.content);
     this.element = h("div", { class: "rows" }, this.body);
-    this.content.addEventListener("click", (event) => this.tap(event.target));
+    this.content.addEventListener("click", (event) => {
+      if (this.longPressed) this.longPressed = false;
+      else this.tap(event.target);
+    });
+    this.content.addEventListener("pointerdown", () => (this.longPressed = false));
+    // iOS sends no contextmenu for a long press, so it is timed from the touch.
+    this.content.addEventListener("touchstart", (event) => {
+      window.clearTimeout(this.pressTimer);
+      this.pressTimer = window.setTimeout(() => this.longPress(event.target), LONG_PRESS_MS);
+    }, { passive: true });
+    for (const type of ["touchmove", "touchend", "touchcancel"]) {
+      this.content.addEventListener(type, () => window.clearTimeout(this.pressTimer), { passive: true });
+    }
+    this.content.addEventListener("contextmenu", (event) => {
+      if (this.cardAt(event.target) === null || !this.options.onHold) return;
+      event.preventDefault();
+      if (!this.longPressed) this.longPress(event.target);
+    });
+  }
+
+  private cardAt(target: EventTarget | null): { row: number; col: number } | null {
+    const row = indexOfTapped(this.rows.map((r) => r.element), target);
+    const col = row < 0 ? -1 : indexOfTapped(this.rows[row].cards, target);
+    return col < 0 ? null : { row, col };
+  }
+
+  private longPress(target: EventTarget | null): void {
+    const card = this.cardAt(target);
+    if (!card || !this.options.onHold) return;
+    this.longPressed = true;
+    this.focus(card.row, card.col);
+    this.options.onHold(card.row, card.col);
   }
 
   private tap(target: EventTarget | null): void {

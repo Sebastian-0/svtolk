@@ -18,7 +18,11 @@ export class InfoPanel {
   private shown = 0;
   private translating: HTMLElement | null = null;
 
-  constructor(private readonly catalog: CatalogTranslator) {
+  /** `hint` is a line at the bottom, e.g. how to open the item's menu. */
+  constructor(
+    private readonly catalog: CatalogTranslator,
+    hint = "",
+  ) {
     this.title = h("span", { class: "info__title" });
     this.translatedTitle = h("span", { class: "info__translated" });
     this.chips = h("span", { class: "info__chips" });
@@ -28,6 +32,7 @@ export class InfoPanel {
       { class: "info" },
       h("div", { class: "info__head" }, this.title, this.translatedTitle, this.chips),
       this.synopsis,
+      hint ? h("p", { class: "info__hint", text: hint }) : null,
     );
     this.element.hidden = true;
   }

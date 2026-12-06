@@ -79,6 +79,7 @@ export class PlayerView implements View {
     private readonly languages: () => Language[],
     dialogTimers?: Timers,
     private following: Item[] = [],
+    private readonly fromStart = false,
   ) {
     this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
@@ -200,7 +201,7 @@ export class PlayerView implements View {
     if (!playback.stream_url) return this.fail(t("noStream"));
     if (this.destroyed) return;
     this.live = playback.live;
-    this.startAt = this.live ? 0 : this.ctx.history.resumeAt(this.item);
+    this.startAt = this.live || this.fromStart ? 0 : this.ctx.history.resumeAt(this.item);
     if (this.startAt > 0) this.resumedFrom = this.startAt;
     this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message), this.startAt);
     this.lastSaved = Date.now();

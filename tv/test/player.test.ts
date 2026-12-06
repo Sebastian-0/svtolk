@@ -625,6 +625,18 @@ describe("Watch history", () => {
     second.onHide();
   });
 
+  it("starts from the beginning when asked, even with a place to resume", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    ctx.history.record(item(), [], 1200, 3000);
+    const attach = fakeAttach();
+    const player = new PlayerView(ctx, item(), attach.attach, () => LANGS, undefined, [], true);
+    player.onShow();
+    await flush();
+    expect(attach.startAt).toEqual([0]);
+    player.onHide();
+  });
+
   it("offers Start over after resuming, and a way back in case OK was pressed by mistake", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
     const ctx = context(api);

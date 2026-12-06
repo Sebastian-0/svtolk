@@ -8,15 +8,19 @@ import { airsAt, type CardModel, itemCard } from "../ui/card";
 import { formatAirTime, formatDuration, t } from "../i18n";
 import { h } from "../ui/dom";
 import { InfoPanel } from "../ui/infoPanel";
+import { ActionMenu, type MenuChoice } from "../ui/actionMenu";
 import { RowsBrowser } from "../ui/rows";
 import type { View } from "../ui/router";
 import { isTouch } from "../input/touch";
+import { itemActions } from "./itemActions";
 
 export interface Entry {
   card: CardModel;
   select(): void;
   /** Described in the info panel while the card is focused. */
   item?: Item;
+  /** What holding OK on the card offers. */
+  actions?: () => MenuChoice[][];
 }
 
 export interface EntryRow {
@@ -29,7 +33,8 @@ export interface EntryRow {
 
 export function itemEntry(ctx: AppContext, item: Item): Entry {
   const card = { ...itemCard(item, ctx.image(item.image_url)), ...ctx.history.marks(item) };
-  return { card, select: () => ctx.openItem(item), item };
+  const open = (fromStart: boolean) => ctx.openItem(item, [], fromStart);
+  return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { open }) };
 }
 
 export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []): Entry {
@@ -39,7 +44,8 @@ export function episodeEntry(ctx: AppContext, item: Item, following: Item[] = []
   const lead = airs ? t("airs", { when: formatAirTime(airs) }) : "";
   const subtitle = [lead, number, formatDuration(item.duration_s)].filter(Boolean).join(" · ");
   const card = { ...itemCard(item, ctx.image(item.image_url)), svtSubtitle: undefined, subtitle, ...ctx.history.marks(item) };
-  return { card, select: () => ctx.openItem(item, following), item };
+  const open = (fromStart: boolean) => ctx.openItem(item, following, fromStart);
+  return { card, select: () => open(false), item, actions: () => itemActions(ctx, item, { inShow: true, open }) };
 }
 
 /** Loads rows of entries and lets the remote browse them. Most screens are one of these. */
@@ -49,6 +55,8 @@ export class BrowseView implements View {
   private readonly browser: RowsBrowser;
   private readonly status: HTMLElement;
   private readonly info: InfoPanel | null;
+  private readonly menu = new ActionMenu(() => this.refresh());
+  private readonly headerActions?: () => { title: string; choices: MenuChoice[][] } | null;
   /** As loaded, before `compose`. */
   private loadedRows: EntryRow[] = [];
   private rows: EntryRow[] = [];
@@ -75,6 +83,8 @@ export class BrowseView implements View {
       headerStop?: boolean;
       /** OK on the header; returns true when it was used. */
       onHeaderEnter?: () => boolean;
+      /** What holding OK on the header offers. */
+      headerActions?: () => { title: string; choices: MenuChoice[][] } | null;
       /** Where Down from the header lands. */
       enterAt?: (rows: EntryRow[]) => { row: number; col: number } | null;
       catalog?: CatalogTranslator;
@@ -88,6 +98,7 @@ export class BrowseView implements View {
     this.history = options.history;
     this.compose = options.compose ?? ((rows) => rows);
     this.enterAt = options.enterAt;
+    this.headerActions = options.headerActions;
     this.firstLoad = new Promise((resolve) => (this.settleFirstLoad = resolve));
     this.status = h("p", { class: "status", text: t("loading") });
     this.status.addEventListener("click", () => {
@@ -97,7 +108,7 @@ export class BrowseView implements View {
     const header =
       options.header ?? (options.title ? h("h1", { class: "page-title", text: options.title }) : null);
     if (header && options.title && options.svtTitle && catalog) catalog.bind(header, options.title);
-    this.info = catalog ? new InfoPanel(catalog) : null;
+    this.info = catalog ? new InfoPanel(catalog, isTouch() ? "" : t("holdForMore")) : null;
     const info = this.info;
     if (info && typeof ResizeObserver === "function") {
       new ResizeObserver(() => this.browser.relayout()).observe(info.element);
@@ -111,6 +122,7 @@ export class BrowseView implements View {
       headerStop: options.headerStop,
       onHeaderFocus: () => this.info?.show(null),
       onHeaderEnter: options.onHeaderEnter,
+      onHold: () => this.openMenu(),
     });
     this.element = h(
       "div",
@@ -118,12 +130,36 @@ export class BrowseView implements View {
       this.browser.element,
       this.status,
       this.info?.element ?? null,
+      this.menu.element,
     );
   }
 
   onShow(): void {
     if (!this.loaded) void this.reload();
-    else if (this.history && this.history.version !== this.historyVersion) this.show();
+    else this.refresh();
+  }
+
+  /** Redraws the cards if what was watched changed. */
+  private refresh(): void {
+    if (this.history && this.history.version !== this.historyVersion) this.show();
+  }
+
+  wantsHold(): boolean {
+    return !this.menu.isOpen && this.menuFor() !== null;
+  }
+
+  private menuFor(): { title: string; choices: MenuChoice[][] } | null {
+    const position = this.browser.position;
+    if (!position) return this.loaded ? (this.headerActions?.() ?? null) : null;
+    const entry = this.rows[position.row]?.entries[position.col];
+    const choices = entry?.actions?.() ?? [];
+    return choices.some((group) => group.length) ? { title: entry?.item?.title ?? entry?.card.title ?? "", choices } : null;
+  }
+
+  private openMenu(): boolean {
+    const menu = this.menuFor();
+    if (menu) this.menu.open(menu.title, menu.choices);
+    return menu !== null;
   }
 
   async reload(): Promise<void> {
@@ -194,6 +230,8 @@ export class BrowseView implements View {
   }
 
   onAction(action: Action): boolean {
+    if (this.menu.isOpen) return this.menu.onAction(action);
+    if (action === "menu") return this.openMenu();
     if (action === "enter" && !this.loaded) {
       void this.reload();
       return true;

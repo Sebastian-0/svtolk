@@ -2,6 +2,7 @@ import { ApiClient } from "./api/client";
 import type { Item, Language } from "./api/types";
 import type { AppContext } from "./app";
 import { actionFor, isTypingTarget, registerTvKeys } from "./input/keys";
+import { OkHold } from "./input/hold";
 import { backButton, bindBackGesture, detectTouch } from "./input/touch";
 import { PlayerView } from "./player/player";
 import { attachStream } from "./player/stream";
@@ -100,7 +101,7 @@ export function start(root: HTMLElement): void {
     },
     catalog: catalogFor(() => ctx.api),
     history: new WatchHistory(storage()),
-    openItem: (item: Item, following: Item[] = []) => {
+    openItem: (item: Item, following: Item[] = [], fromStart = false) => {
       const airs = airsAt(item);
       if (item.drm) {
         ctx.toast(t("drmToast"), "error");
@@ -109,7 +110,7 @@ export function start(root: HTMLElement): void {
       } else if (item.kind === "show") {
         router.push(showView(ctx, item));
       } else {
-        router.push(new PlayerView(ctx, item, attachStream, () => languages, undefined, following));
+        router.push(new PlayerView(ctx, item, attachStream, () => languages, undefined, following, fromStart));
       }
     },
   };
@@ -157,6 +158,7 @@ export function start(root: HTMLElement): void {
   }
 
   registerTvKeys();
+  const hold = new OkHold((action) => router.handle(action));
   document.addEventListener("keydown", (event) => {
     const action = actionFor(event);
     if (!action) return;
@@ -170,6 +172,13 @@ export function start(root: HTMLElement): void {
       window.clearTimeout(toastTimer);
       toastElement.hidden = true;
     }
+    if (hold.keydown(action, router.top?.wantsHold?.() ?? false)) return;
     router.handle(action);
+  });
+  window.addEventListener("blur", () => hold.cancel());
+  document.addEventListener("visibilitychange", () => hold.cancel());
+  document.addEventListener("keyup", (event) => {
+    const action = actionFor(event);
+    if (action && hold.keyup(action)) event.preventDefault();
   });
 }

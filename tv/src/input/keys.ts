@@ -11,7 +11,9 @@ export type Action =
   | "stop"
   | "forward"
   | "rewind"
-  | "subtitles";
+  | "subtitles"
+  /** Holding OK, or a menu key: what can be done with the focused item. */
+  | "menu";
 
 /** Samsung remote key codes, plus keyboard equivalents for testing in a browser. */
 const KEY_CODES: Record<number, Action> = {
@@ -31,6 +33,8 @@ const KEY_CODES: Record<number, Action> = {
   412: "rewind",
   // Yellow button: toggles subtitles in the player.
   405: "subtitles",
+  // Tools, on remotes that have it.
+  10135: "menu",
 };
 
 const KEY_NAMES: Record<string, Action> = {
@@ -49,6 +53,9 @@ const KEY_NAMES: Record<string, Action> = {
   MediaRewind: "rewind",
   s: "subtitles",
   S: "subtitles",
+  ContextMenu: "menu",
+  m: "menu",
+  M: "menu",
 };
 
 export function actionFor(event: Pick<KeyboardEvent, "keyCode" | "key">): Action | null {
@@ -72,6 +79,7 @@ export function registerTvKeys(): void {
     "MediaFastForward",
     "MediaRewind",
     "ColorF2Yellow",
+    "Tools",
   ]) {
     try {
       device.registerKey(name);

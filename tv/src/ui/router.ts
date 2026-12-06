@@ -8,6 +8,8 @@ export interface View {
   /** Returns true when the view used the action. Unused "back" closes the view. */
   onAction(action: Action): boolean;
   onShow?(): void;
+  /** Whether holding OK would open a menu here, so a press must wait for the key to be let go. */
+  wantsHold?(): boolean;
   onHide?(): void;
   destroy?(): void;
 }

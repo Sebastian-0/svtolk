@@ -23,6 +23,9 @@ export interface AppContext {
   catalog: CatalogTranslator;
   /** What was watched and how far, on this TV only. */
   history: WatchHistory;
-  /** Opens a show's page, or plays an episode, movie or clip; `following` are the episodes after it, for Next episode. */
-  openItem(item: Item, following?: Item[]): void;
+  /**
+   * Opens a show's page, or plays an episode, movie or clip; `following` are the
+   * episodes after it, for Next episode. A video resumes where it was left unless `fromStart`.
+   */
+  openItem(item: Item, following?: Item[], fromStart?: boolean): void;
 }

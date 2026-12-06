@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MIN_WATCHED_S, WatchHistory, reachedEnd } from "../src/history";
+import { MIN_WATCHED_S, WatchHistory, canWatchLater, reachedEnd } from "../src/history";
 import { item } from "./helpers";
 
 function memoryStorage(): Pick<Storage, "getItem" | "setItem"> & { data: Map<string, string> } {
@@ -85,6 +85,51 @@ describe("WatchHistory", () => {
 
     storage.data.set("svt-tv-history", "{not json");
     expect(new WatchHistory(storage).recent()).toEqual([]);
+  });
+
+  it("marks videos seen or not without watching them", () => {
+    const history = new WatchHistory(null);
+    history.setSeen([ep2, ep3], true);
+    expect(history.marks(ep2)).toEqual({ progress: undefined, seen: true });
+    expect(history.recent()).toEqual([]);
+    history.setSeen([ep2], false);
+    expect(history.progress(ep2)).toBeNull();
+  });
+
+  it("moves Recently watched on to the next episode, and a movie off Watch later, when marked seen", () => {
+    const history = new WatchHistory(null);
+    history.record(ep1, [ep2, ep3], 1000, 3000);
+    history.setSeen([ep1], true);
+    expect(history.forShow("Bron")?.item.id).toBe("e2");
+    expect(history.forShow("Bron")?.following.map((e) => e.id)).toEqual(["e3"]);
+
+    history.setLater(movie, true);
+    history.setSeen([movie], true);
+    expect(history.later()).toEqual([]);
+  });
+
+  it("keeps where a rewatch was left when marked not seen", () => {
+    const history = new WatchHistory(null);
+    history.record(ep1, [], 2950, 3000);
+    history.record(ep1, [], 1200, 3000);
+    history.setSeen([ep1], false);
+    expect(history.marks(ep1)).toEqual({ progress: 0.4, seen: undefined });
+  });
+
+  it("keeps shows and movies for later, newest first, and lets a finished movie go", () => {
+    const history = new WatchHistory(null);
+    const show = item({ id: "s1", kind: "show", video_id: null, title: "Bron" });
+    expect(canWatchLater(ep1)).toBe(false);
+    history.setLater(ep1, true);
+    history.setLater(movie, true);
+    history.setLater(show, true);
+    expect(history.later().map((i) => i.id)).toEqual(["s1", "m1"]);
+    expect(history.isLater(show)).toBe(true);
+
+    history.record(movie, [], 5990, 6000);
+    expect(history.later().map((i) => i.id)).toEqual(["s1"]);
+    history.setLater(show, false);
+    expect(history.later()).toEqual([]);
   });
 
   it("can drop a video from the list", () => {

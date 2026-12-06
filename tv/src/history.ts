@@ -29,6 +29,8 @@ export interface Marks {
 interface Saved {
   progress: Record<string, Progress>;
   recent: Recent[];
+  /** Shows and movies saved to watch later, newest first. */
+  later: Item[];
 }
 
 const KEY = "svt-tv-history";
@@ -37,6 +39,7 @@ export const MIN_WATCHED_S = 30;
 const MAX_RECENT = 30;
 const MAX_PROGRESS = 2000;
 const MAX_FOLLOWING = 25;
+const MAX_LATER = 100;
 const END_MARGIN_S = 120;
 const END_MARGIN_SHARE = 0.05;
 
@@ -50,7 +53,11 @@ function recentKey(item: Item): string {
   return item.kind === "episode" && item.show_title ? `show:${item.show_title}` : `item:${item.id}`;
 }
 
-/** What was watched and how far, kept in the TV's own storage. */
+export function canWatchLater(item: Item): boolean {
+  return item.kind === "show" || item.kind === "movie";
+}
+
+/** What was watched and how far, and what is saved for later, kept in the TV's own storage. */
 export class WatchHistory {
   private saved: Saved;
   /** Goes up with every change, so screens can tell when to redraw. */
@@ -68,12 +75,12 @@ export class WatchHistory {
       const raw = this.storage?.getItem(KEY);
       if (raw) {
         const saved = JSON.parse(raw) as Partial<Saved>;
-        return { progress: saved.progress ?? {}, recent: saved.recent ?? [] };
+        return { progress: saved.progress ?? {}, recent: saved.recent ?? [], later: saved.later ?? [] };
       }
     } catch {
       // Unreadable storage; start over.
     }
-    return { progress: {}, recent: [] };
+    return { progress: {}, recent: [], later: [] };
   }
 
   private save(): void {
@@ -121,14 +128,10 @@ export class WatchHistory {
       at,
     };
     const key = recentKey(item);
-    const next = done && !following[0]?.drm ? following[0] : undefined;
-    const entry: Recent = {
-      key,
-      item: next ?? item,
-      following: (next ? following.slice(1) : following).slice(0, MAX_FOLLOWING),
-      at,
-    };
+    const entry: Recent = { key, ...(done ? this.moveOn(item, following) : { item, following }), at };
+    entry.following = entry.following.slice(0, MAX_FOLLOWING);
     this.saved.recent = [entry, ...this.saved.recent.filter((r) => r.key !== entry.key)].slice(0, MAX_RECENT);
+    if (done) this.finished(item);
     this.prune();
     this.save();
   }
@@ -148,6 +151,55 @@ export class WatchHistory {
     const before = this.saved.recent.length;
     this.saved.recent = this.saved.recent.filter((r) => r.item.id !== item.id);
     if (this.saved.recent.length !== before) this.save();
+  }
+
+  /**
+   * Marks videos as watched to the end, or not, without watching them. Marking
+   * one seen counts as finishing it, so where it was left is forgotten.
+   */
+  setSeen(items: Item[], seen: boolean): void {
+    const at = this.now();
+    for (const item of items) {
+      const id = item.video_id;
+      if (!id) continue;
+      const previous = this.saved.progress[id];
+      if (seen) {
+        this.saved.progress[id] = { position: 0, duration: previous?.duration ?? item.duration_s ?? 0, finished: true, at };
+        this.finished(item);
+        const recent = this.saved.recent.find((r) => r.item.id === item.id);
+        if (recent) Object.assign(recent, this.moveOn(item, recent.following));
+      } else if (previous && previous.position > 0) {
+        this.saved.progress[id] = { ...previous, finished: false, at };
+      } else {
+        delete this.saved.progress[id];
+      }
+    }
+    this.prune();
+    this.save();
+  }
+
+  /** After `item` is finished: the next episode, if it can be played. */
+  private moveOn(item: Item, following: Item[]): { item: Item; following: Item[] } {
+    const next = following[0];
+    return next && !next.drm ? { item: next, following: following.slice(1) } : { item, following };
+  }
+
+  private finished(item: Item): void {
+    if (item.kind === "movie") this.saved.later = this.saved.later.filter((i) => i.id !== item.id);
+  }
+
+  later(): Item[] {
+    return [...this.saved.later];
+  }
+
+  isLater(item: Item): boolean {
+    return this.saved.later.some((i) => i.id === item.id);
+  }
+
+  setLater(item: Item, later: boolean): void {
+    const rest = this.saved.later.filter((i) => i.id !== item.id);
+    this.saved.later = later && canWatchLater(item) ? [item, ...rest].slice(0, MAX_LATER) : rest;
+    this.save();
   }
 
   private prune(): void {
