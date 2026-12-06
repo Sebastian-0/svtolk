@@ -7,7 +7,7 @@ import { normalizeServerUrl } from "../settings";
 import { LOCALES, type Locale, menuLocale, t } from "../i18n";
 import { h } from "../ui/dom";
 import { ORIGINAL } from "../player/subtitleMenu";
-import { LOOKS, lookById, type Look, type ThumbnailMode } from "../looks";
+import { LOOKS, lookById, thumbnailsFor, type Look, type ThumbnailMode } from "../looks";
 import type { View } from "../ui/router";
 
 const enum Row {
@@ -49,7 +49,7 @@ export class SettingsView implements View {
     this.language = settings.language;
     this.menuLanguage = menuLocale(settings.menuLanguage);
     this.look = lookById(settings.look);
-    this.thumbnails = settings.thumbnails;
+    this.thumbnails = thumbnailsFor(this.look, settings);
     this.serverInput = h("input", {
       class: "settings__input",
       attrs: { type: "url", placeholder: t("serverPlaceholder") },
@@ -147,6 +147,7 @@ export class SettingsView implements View {
       this.paint();
     }
     if (position.row === Row.Look) {
+      if (this.look !== LOOKS[position.col]) this.thumbnails = LOOKS[position.col].defaultThumbnails;
       this.look = LOOKS[position.col];
       this.updateRows();
     }

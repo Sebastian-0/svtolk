@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { applyLook, lookById } from "../src/looks";
+import { applyLook, lookById, thumbnailsFor } from "../src/looks";
 import { classic } from "../src/looks/classic";
 import { setLocale, teletextClock } from "../src/i18n";
 import { pageNumber, svtolk } from "../src/looks/svtolk";
@@ -12,9 +12,16 @@ const SRC = "https://www.svtstatic.se/image/custom/400/1/2";
 afterEach(() => setLocale("en"));
 
 describe("looks", () => {
-  it("falls back to SVTolk for unknown ids", () => {
-    expect(lookById("classic")).toBe(classic);
-    expect(lookById("gone")).toBe(svtolk);
+  it("falls back to Classic for unknown ids", () => {
+    expect(lookById("svtolk")).toBe(svtolk);
+    expect(lookById("gone")).toBe(classic);
+  });
+
+  it("uses each look's own thumbnail style until one it offers is picked", () => {
+    expect(thumbnailsFor(svtolk, {})).toBe("teletext");
+    expect(thumbnailsFor(svtolk, { thumbnails: "original" })).toBe("original");
+    expect(thumbnailsFor(classic, {})).toBe("original");
+    expect(thumbnailsFor(classic, { thumbnails: "teletext" })).toBe("original");
   });
 
   it("scopes the stylesheet and marks blocky thumbnails", () => {
@@ -97,7 +104,7 @@ describe("home header and start-up screen", () => {
     const brand = svtolk.brand();
     expect([...brand.querySelectorAll("h1 span")].map((s) => s.textContent)).toEqual(["S", "V", "T", "olk"]);
     expect(brand.textContent).toContain("SVT Play, interpreted. Page 100.");
-    expect(classic.brand().textContent).toBe("SVT Play");
+    expect(classic.brand().textContent).toBe("SVTolk");
   });
 
   afterEach(() => vi.useRealTimers());

@@ -7,15 +7,16 @@ export const classic: Look = {
   name: "lookClassic",
   className: "look-classic",
   thumbnailModes: [],
+  defaultThumbnails: "original",
   image: (src) => src,
   pageBar: () => null,
   categoryIcon: () => null,
-  brand: () => h("h1", { class: "page-title", text: "SVT Play" }),
+  brand: () => h("h1", { class: "page-title", text: "SVTolk" }),
   splash: () =>
     h(
       "div",
       { class: "splash" },
-      h("div", { class: "splash__name", text: "SVT Play" }),
+      h("div", { class: "splash__name", text: "SVTolk" }),
       h("div", { class: "splash__spinner", attrs: { "aria-label": t("loading") } }),
     ),
 };
