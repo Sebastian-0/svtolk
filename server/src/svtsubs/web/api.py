@@ -173,6 +173,15 @@ async def profile_state(request: Request, profile: str) -> ProfileState:
     return services(request).profiles.load(profile)
 
 
+class ProfileRevision(BaseModel):
+    revision: int
+
+
+@router.get("/profiles/{profile}/revision")
+async def profile_revision(request: Request, profile: str) -> ProfileRevision:
+    return ProfileRevision(revision=services(request).profiles.revision(profile))
+
+
 @router.put("/profiles/{profile}/state", response_model=ProfileState)
 async def save_profile_state(
     request: Request, profile: str, body: ProfileSave

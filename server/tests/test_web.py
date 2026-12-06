@@ -157,6 +157,7 @@ def test_profile_state_is_kept_and_saves_from_old_revisions_are_refused(
     assert stale.status_code == 409
     assert stale.json() == {"revision": 1, "state": {"history": {"a": 1}}}
     assert client.put(url, json={"base": 1, "state": {}}).json()["revision"] == 2
+    assert client.get("/api/profiles/default/revision").json() == {"revision": 2}
 
 
 def test_profile_names_and_sizes_are_limited(client: TestClient) -> None:

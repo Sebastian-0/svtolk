@@ -8,6 +8,7 @@ export const PROFILE = "default";
 const SAVE_AFTER_MS = 2000;
 const RETRY_AFTER_MS = 30_000;
 const MAX_CONFLICTS = 3;
+const CHECK_EVERY_MS = 10_000;
 
 /** The settings that follow the profile; the Pi's address stays with the device. */
 type SyncedSettings = Omit<Settings, "serverUrl">;
@@ -37,6 +38,9 @@ export class ProfileSync {
   private saving = false;
   private again = false;
   private merging = false;
+  private checking = false;
+  private loading = false;
+  private watching: (() => void) | null = null;
 
   constructor(
     private readonly api: () => ApiClient,
@@ -56,9 +60,45 @@ export class ProfileSync {
    * as after the first-run setup, whose choices are mostly defaults.
    */
   async load(settingsFromPi = false): Promise<void> {
-    const saved = await this.api().profileState(this.profile);
-    this.revision = saved.revision;
-    if (this.take(saved.state, settingsFromPi)) this.changed();
+    this.loading = true;
+    try {
+      const saved = await this.api().profileState(this.profile);
+      // A save that finished meanwhile knows a newer revision than this answer.
+      this.revision = Math.max(this.revision, saved.revision);
+      if (this.take(saved.state, settingsFromPi)) this.changed();
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  /** Checks the Pi every 10 s, and when the app is shown again, for what other devices changed; returns how to stop. */
+  watch(): () => void {
+    if (this.watching) return this.watching;
+    const interval = window.setInterval(() => void this.check(), CHECK_EVERY_MS);
+    const onShown = () => {
+      if (document.visibilityState === "visible") void this.check();
+    };
+    document.addEventListener("visibilitychange", onShown);
+    this.watching = () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onShown);
+      this.watching = null;
+    };
+    return this.watching;
+  }
+
+  /** Loads the Pi's copy if another device saved since, unless this device is about to save. */
+  async check(): Promise<void> {
+    if (this.checking || this.loading || this.saving || this.timer !== undefined) return;
+    this.checking = true;
+    try {
+      const { revision } = await this.api().profileRevision(this.profile);
+      if (revision !== this.revision && !this.saving && this.timer === undefined) await this.load();
+    } catch {
+      // Asked again at the next check.
+    } finally {
+      this.checking = false;
+    }
   }
 
   /** Saves to the Pi shortly, gathering changes that come close together. */
@@ -70,6 +110,7 @@ export class ProfileSync {
 
   async save(): Promise<void> {
     window.clearTimeout(this.timer);
+    this.timer = undefined;
     if (this.saving) {
       this.again = true;
       return;
@@ -114,21 +155,24 @@ export class ProfileSync {
     return { history: this.history.state(), settings };
   }
 
-  /** Merges the Pi's copy in; returns whether this device has something the Pi lacks. */
+  /**
+   * Merges the Pi's copy in; returns whether this device has something the Pi lacks.
+   * Settings stay with each device: the Pi's copy, the last one saved anywhere,
+   * only sets up a device that never saved its own, as after a reinstall.
+   */
   private take(state: Record<string, unknown> | null, settingsFromPi = false): boolean {
     const theirs = state as Partial<ProfileDocument> | null;
     this.merging = true;
     try {
       if (theirs?.history) this.history.merge(theirs.history);
       const mine = this.settings();
-      // Settings never changed on this device, or from before changes were dated, lose to the Pi's.
-      const newer = (theirs?.settings?.changedAt ?? 0) > (mine.changedAt ?? -1);
-      if (theirs?.settings && (newer || settingsFromPi)) {
-        this.applySettings({ ...theirs.settings, serverUrl: mine.serverUrl });
-      }
+      const fresh = mine.changedAt === undefined || settingsFromPi;
+      if (theirs?.settings && fresh) this.applySettings({ ...theirs.settings, serverUrl: mine.serverUrl });
     } finally {
       this.merging = false;
     }
-    return canonical(this.document()) !== canonical(theirs);
+    const historyDiffers = canonical(this.history.state()) !== canonical(theirs?.history ?? null);
+    const settingsNewer = !theirs?.settings || (this.settings().changedAt ?? 0) > (theirs.settings.changedAt ?? 0);
+    return historyDiffers || settingsNewer;
   }
 }

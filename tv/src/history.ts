@@ -146,6 +146,7 @@ export class WatchHistory {
    * one wins, and whatever either copy removed stays removed.
    */
   merge(other: Partial<HistoryState>): void {
+    const before = JSON.stringify(this.saved);
     const theirs = normalize(other);
     const deleted = { ...this.saved.deleted };
     for (const [id, at] of Object.entries(theirs.deleted)) deleted[id] = Math.max(at, deleted[id] ?? 0);
@@ -168,8 +169,8 @@ export class WatchHistory {
         .slice(0, MAX_LATER),
       deleted,
     };
-    this.prune();
-    this.save();
+    this.capProgress();
+    this.save(JSON.stringify(this.saved) !== before);
   }
 
   progress(item: Item): Progress | null {
@@ -332,9 +333,17 @@ export class WatchHistory {
     this.saved.deleted[`later:${item.id}`] = this.now();
   }
 
+  /**
+   * Only for changes made on this device: devices whose clocks differ would
+   * otherwise keep dropping and restoring each other's old removals.
+   */
   private prune(): void {
     const oldest = this.now() - KEEP_DELETED_MS;
     for (const [id, at] of Object.entries(this.saved.deleted)) if (at < oldest) delete this.saved.deleted[id];
+    this.capProgress();
+  }
+
+  private capProgress(): void {
     const entries = Object.entries(this.saved.progress);
     if (entries.length <= MAX_PROGRESS) return;
     entries.sort(([, a], [, b]) => b.at - a.at);

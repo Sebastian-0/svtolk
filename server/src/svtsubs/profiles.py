@@ -35,6 +35,8 @@ class StateTooLarge(ValueError):
 class ProfileStore:
     def __init__(self, directory: Path) -> None:
         self._dir = directory
+        self._revisions: dict[str, tuple[int, int]] = {}
+        """Per profile, the file's change time and its revision."""
 
     def _path(self, profile: str) -> Path:
         if not _PROFILE_ID.fullmatch(profile):
@@ -51,6 +53,19 @@ class ProfileStore:
             # Starting over lets the devices save their copies again.
             log.warning("profile %s is unreadable, starting it over: %s", profile, e)
             return ProfileState(revision=0, state=None)
+
+    def revision(self, profile: str) -> int:
+        """Without reading the file again while it is unchanged."""
+        path = self._path(profile)
+        if not path.exists():
+            return 0
+        changed = path.stat().st_mtime_ns
+        known = self._revisions.get(profile)
+        if known and known[0] == changed:
+            return known[1]
+        revision = self.load(profile).revision
+        self._revisions[profile] = (changed, revision)
+        return revision
 
     def save(self, profile: str, base: int, state: dict[str, Any]) -> ProfileState:
         """Raises ProfileConflict unless `base` is the revision saved now."""
