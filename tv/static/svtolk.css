@@ -70,7 +70,7 @@
 .look-svtolk .chip, .look-svtolk .button { border-radius: 0; font-family: var(--tt-font); font-size: 1.7rem; }
 .look-svtolk .chip.is-selected { background: var(--tt-green); color: #000; }
 .look-svtolk .button { background: var(--tt-yellow); color: #000; }
-.look-svtolk .button.is-focused, .look-svtolk .chip.is-focused { border-color: #fff; outline: 0.2rem solid #000; }
+.look-svtolk .button.is-focused, .look-svtolk .chip.is-focused { outline: 0.25rem solid #fff; outline-offset: 0.3rem; }
 
 /* Subtitles keep the plain face: pixel text over video is tiring to read. */
 .look-svtolk .player__osd { font-family: var(--tt-font); }

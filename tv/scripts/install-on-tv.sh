@@ -48,7 +48,7 @@ main() {
 	fi
 
 	"$tizen" install --name "$(basename "$package")" --target "$target" -- "$here/dist"
-	echo "Installed on $target. Find 'SVT Subtitles' under Apps on the TV."
+	echo "Installed on $target. Find 'SVTolk' under Apps on the TV."
 }
 
 main "$@"

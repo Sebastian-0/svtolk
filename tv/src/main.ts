@@ -55,7 +55,7 @@ export function start(root: HTMLElement): void {
     language: "en",
     subtitlesOn: true,
     look: "svtolk",
-    thumbnails: "pixel",
+    thumbnails: "original",
   });
   let settings: Settings = store.load();
   applyLocale(settings);

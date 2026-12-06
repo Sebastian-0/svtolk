@@ -149,3 +149,22 @@ async def test_the_latest_request_sets_the_order(tmp_path: Path) -> None:
 
     order = [call[0][0] for call in translator.calls]
     assert order[:2] == ["D", "B"]
+
+
+async def test_retries_texts_an_older_prompt_left_untranslated(tmp_path: Path) -> None:
+    (tmp_path / "zh-Hans.jsonl").write_text(
+        '{"sv": "Din hjärna", "text": "Din hjärna"}\n'
+        '{"sv": "Rapport", "text": "Rapport", "v": 2}\n'
+        '{"sv": "Serier", "text": "Series"}\n',
+        encoding="utf-8",
+    )
+    service = CatalogTextService(FakeTranslator(), tmp_path, prompt_version=2)
+
+    result = service.lookup(["Din hjärna", "Rapport", "Serier"], ZH)
+
+    assert result.translations == {"Rapport": "Rapport", "Serier": "Series"}
+    assert result.pending == 1
+    await service.wait_idle()
+    assert service.lookup(["Din hjärna"], ZH).translations == {
+        "Din hjärna": "[zh-Hans] DIN HJÄRNA"
+    }

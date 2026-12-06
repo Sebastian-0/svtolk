@@ -43,6 +43,17 @@ docker compose up -d --build
 
 Check it's up at `http://<pi-address>:8000/` (or the port you set as `SVTSUBS_PORT` in `.env`, if 8000 is taken). Then try the TV app in a browser at `http://<pi-address>:8000/tv/` (arrow keys, Enter and Escape act as the remote), and install it on the TV with [`tv/README.md`](tv/README.md).
 
+### Updating
+
+```sh
+cd tv-app
+git pull
+cd deploy
+docker compose up -d --build
+```
+
+Use `up -d --build` rather than `docker compose restart`: restart reuses the old image and doesn't reload `.env`. If the branch you run was rewritten on GitHub, `git pull` refuses; `git fetch origin && git reset --hard origin/<branch>` instead (it discards local changes to tracked files; `deploy/.env` and `deploy/data` are untracked and kept).
+
 ### Translation backends and cost
 
 Set in `deploy/.env`:

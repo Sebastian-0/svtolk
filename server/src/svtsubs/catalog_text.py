@@ -57,12 +57,14 @@ class CatalogTextService:
         batch_size: int = 60,
         concurrency: int = 3,
         clock: Clock = time.monotonic,
+        prompt_version: int = 1,
     ) -> None:
         self._translator = translator
         self._cache_dir = cache_dir
         self._batch_size = batch_size
         self._concurrency = concurrency
         self._clock = clock
+        self._prompt_version = prompt_version
         self._languages: dict[str, _LanguageState] = {}
 
     def lookup(self, texts: list[str], target: Language) -> CatalogTranslations:
@@ -185,7 +187,11 @@ class CatalogTextService:
         for line in lines:
             try:
                 entry = json.loads(line)
-                done[str(entry["sv"])] = str(entry["text"])
+                source, text = str(entry["sv"]), str(entry["text"])
+                # Left untranslated under an older prompt: ask again with this one.
+                if text == source and int(entry.get("v", 1)) < self._prompt_version:
+                    continue
+                done[source] = text
             except (ValueError, KeyError, TypeError):
                 continue
         return done
@@ -195,5 +201,6 @@ class CatalogTextService:
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as f:
             for source, text in new.items():
-                f.write(json.dumps({"sv": source, "text": text}, ensure_ascii=False))
+                entry = {"sv": source, "text": text, "v": self._prompt_version}
+                f.write(json.dumps(entry, ensure_ascii=False))
                 f.write("\n")

@@ -302,8 +302,32 @@ describe("SearchView", () => {
     view.onAction("right");
     view.onAction("enter");
     expect(ctx.opened.map((i) => i.id)).toEqual(["e2"]);
+
+    view.onShow();
+    expect(view.input.classList.contains("is-focused")).toBe(false);
+    expect(document.activeElement).not.toBe(view.input);
     view.onAction("up");
     expect(view.input.classList.contains("is-focused")).toBe(true);
+    view.element.remove();
+  });
+
+  it("moves to the first result on Enter instead of searching again", async () => {
+    const { api, calls } = fakeApi({ "/api/catalog/search?q=bron": [item(), item({ id: "e2", title: "Avsnitt 2" })] });
+    const ctx = context(api);
+    const view = new SearchView(ctx, 0);
+    document.body.append(view.element);
+    view.onShow();
+    view.input.value = "bron";
+    view.input.dispatchEvent(new Event("input"));
+    await flush();
+
+    view.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    await flush();
+
+    expect(calls).toEqual(["GET /api/catalog/search?q=bron"]);
+    expect(view.input.classList.contains("is-focused")).toBe(false);
+    view.onAction("enter");
+    expect(ctx.opened.map((i) => i.id)).toEqual(["e1"]);
     view.element.remove();
   });
 
@@ -420,7 +444,7 @@ describe("SettingsView", () => {
     view.onAction("enter");
     await flush();
 
-    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "teletext" });
+    expect(ctx.settings()).toMatchObject({ look: "svtolk", thumbnails: "pixel" });
   });
 
   it("refuses to save when the server doesn't answer", async () => {
