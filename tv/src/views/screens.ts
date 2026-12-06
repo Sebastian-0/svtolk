@@ -5,6 +5,8 @@ import { categoryCard, menuCard } from "../ui/card";
 import { h } from "../ui/dom";
 import { BrowseView, type EntryRow, episodeEntry, itemEntry } from "./browse";
 import { t } from "../i18n";
+import { keyIcon } from "../player/keyIcons";
+import { isTouch } from "../input/touch";
 
 export interface Screens {
   search(): void;
@@ -67,6 +69,7 @@ export function fillDetailsHeader(
   details: Details,
   image: string | null,
   catalog?: CatalogTranslator,
+  hint: HTMLElement | null = null,
 ): void {
   const item = details.item;
   const kicker = details.kicker ? h("p", { class: "details__kicker", text: details.kicker }) : null;
@@ -91,6 +94,7 @@ export function fillDetailsHeader(
       translatedTitle,
       item.drm ? h("p", { class: "details__drm", text: t("drmDetails") }) : null,
       description,
+      hint,
     ),
   );
 }
@@ -107,12 +111,20 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
-      fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog);
+      const episodes = details.seasons.some((season) => season.episodes.length > 0);
+      const hint = episodes && !isTouch() ? h("p", { class: "details__hint" }, keyIcon("down"), t("episodesBelow")) : null;
+      fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, hint);
       return details.seasons.map((season) => ({
         title: season.name,
         entries: season.episodes.map((episode, i) => episodeEntry(ctx, episode, nextEpisodes(season.episodes, i))),
       }));
     },
-    { header, className: "view--details", page: { kind: "show", title: show.title, id: show.id }, catalog: ctx.catalog },
+    {
+      header,
+      className: "view--details",
+      page: { kind: "show", title: show.title, id: show.id },
+      catalog: ctx.catalog,
+      headerStop: true,
+    },
   );
 }

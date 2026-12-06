@@ -83,6 +83,12 @@ html, body {
 .details__kicker { margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--muted); }
 .details__description { font-size: 1.2rem; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 .details__drm { color: var(--blocked); font-size: 1.2rem; font-weight: 600; }
+.details.is-focused .details__image { outline: 0.3rem solid var(--focus); outline-offset: 0.3rem; }
+.details.is-focused .page-title { text-decoration: underline 0.2rem var(--focus); text-underline-offset: 0.4rem; }
+/* Hidden rather than removed, so the header keeps its height as focus comes and goes. */
+.details__hint { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0; font-size: 1.1rem; color: var(--muted); visibility: hidden; }
+.details__hint .osd__icon { height: 0.7em; }
+.details.is-focused .details__hint { visibility: visible; }
 
 /* Search and settings */
 .search__input, .settings__input {

@@ -61,6 +61,8 @@ export class BrowseView implements View {
       className?: string;
       page?: Page;
       grid?: boolean;
+      /** The header is focused first and can be returned to, as on a show's page. */
+      headerStop?: boolean;
       catalog?: CatalogTranslator;
     } = {},
   ) {
@@ -85,6 +87,8 @@ export class BrowseView implements View {
       onFocus: catalog ? (row, col) => this.describe(catalog, row, col) : undefined,
       opensOnFirstTap: (row, col) => !this.rows[row]?.entries[col]?.item,
       coveredBelow: () => this.coveredByInfo(),
+      headerStop: options.headerStop,
+      onHeaderFocus: () => this.info?.show(null),
     });
     this.element = h(
       "div",

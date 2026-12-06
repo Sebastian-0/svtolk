@@ -28,6 +28,13 @@ export interface RowsOptions {
   coveredBelow?: () => number;
   /** Cards with nothing to show before opening (menu buttons, categories) open on the first tap. */
   opensOnFirstTap?: (row: number, col: number) => boolean;
+  /**
+   * The header is a focus stop above the first row, and focused first, so the page
+   * opens at its top. Down or OK moves to the rows; up from the first row comes back.
+   */
+  headerStop?: boolean;
+  /** Told whenever focus lands on the header. */
+  onHeaderFocus?: () => void;
 }
 
 interface RenderedRow {
@@ -51,12 +58,14 @@ export class RowsBrowser {
   private wantedColumn = 0;
   /** The card focused by the last tap; tapping it again opens it. */
   private tapped: { row: number; col: number } | null = null;
+  private onHeader: boolean;
 
   constructor(
     private readonly onSelect: (row: number, col: number) => void,
-    header: HTMLElement | null = null,
+    private readonly header: HTMLElement | null = null,
     private readonly options: RowsOptions = {},
   ) {
+    this.onHeader = this.headerStops;
     this.content = h("div", { class: "rows__content" });
     this.body = h("div", { class: "rows__body" }, header, this.content);
     this.element = h("div", { class: "rows" }, this.body);
@@ -102,6 +111,11 @@ export class RowsBrowser {
     this.paint();
   }
 
+  /** Touch screens scroll natively and are tapped, so the header is never a stop there. */
+  private get headerStops(): boolean {
+    return Boolean(this.options.headerStop && this.header && !isTouch());
+  }
+
   /** The next tap on a card only focuses it, even if it was the last one tapped. */
   forgetTap(): void {
     this.tapped = null;
@@ -110,26 +124,39 @@ export class RowsBrowser {
   /** Scrolls again to the focused card, e.g. after what covers the rows changed size. */
   relayout(): void {
     const position = this.grid.position;
-    if (!position || isTouch()) return;
+    if (!position || this.onHeader || isTouch()) return;
     const row = this.rows[position.row];
     this.slideTo(row, row.cards[position.col], position.row);
   }
 
+  /** The focused card, or null while nothing or the header is focused. */
   get position(): { row: number; col: number } | null {
-    return this.grid.position;
+    return this.onHeader ? null : this.grid.position;
   }
 
   focus(row: number, col: number): void {
     this.tapped = null;
+    this.onHeader = false;
     this.grid.focus(row, col);
     this.wantedColumn = this.grid.position?.col ?? 0;
     this.paint();
   }
 
   onAction(action: Action): boolean {
+    if (this.onHeader) {
+      if ((action !== "down" && action !== "enter") || !this.grid.position) return false;
+      this.onHeader = false;
+      this.paint();
+      return true;
+    }
     if (action === "up" || action === "down" || action === "left" || action === "right") {
       this.tapped = null;
       const moved = this.grid.move(action);
+      if (!moved && action === "up" && this.headerStops) {
+        this.onHeader = true;
+        this.paint();
+        return true;
+      }
       const position = this.grid.position;
       if (moved && position) {
         const vertical = action === "up" || action === "down";
@@ -158,6 +185,15 @@ export class RowsBrowser {
 
   private paint(): void {
     for (const row of this.rows) for (const card of row.cards) card.classList.remove("is-focused");
+    const wasOnHeader = this.header?.classList.contains("is-focused") ?? false;
+    this.header?.classList.toggle("is-focused", this.onHeader);
+    if (this.onHeader) {
+      for (const r of this.rows) r.element.classList.remove("is-active");
+      this.scrollTop = 0;
+      this.body.style.transform = "translateY(0px)";
+      if (!wasOnHeader) this.options.onHeaderFocus?.();
+      return;
+    }
     const position = this.grid.position;
     if (!position) return;
     const row = this.rows[position.row];
