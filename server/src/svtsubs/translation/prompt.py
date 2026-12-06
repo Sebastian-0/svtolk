@@ -44,9 +44,29 @@ def system_prompt(target: Language) -> str:
         "The input is a JSON object with `lines`, a list of {id, text}, and `context`, "
         "the subtitles just before them. Translate every entry in `lines` on its own: "
         "never merge, split, drop or reorder entries. `context` is for reference only; "
-        "do not translate it.\n\n"
+        "do not translate it. When there is a `glossary`, it lists how this series "
+        "translates its names and recurring words; follow it every time, so the "
+        "series reads the same from line to line and episode to episode.\n\n"
         'Reply with JSON only: {"translations": [{"id": <same id>, "text": "..."}]}, '
         "one entry per input id."
+    )
+
+
+def glossary_prompt(target: Language) -> str:
+    return (
+        f"You keep the translation glossary for a Swedish TV series being subtitled in "
+        f"{target.name}.{_SCRIPT_NOTES.get(target.code, '')}\n\n"
+        "The input is a JSON object with `lines`, holding one entry whose text is a "
+        "JSON object with `series` (its title), `glossary` (the glossary so far, maybe "
+        "empty) and `subtitles` (all of one episode's Swedish subtitles).\n\n"
+        "Return the updated glossary: every entry already in it, unchanged, plus the "
+        "names and recurring words in these subtitles that a translator could render in "
+        "different ways, such as characters' names and titles, invented or culture-bound "
+        "words (for example tomte, nisse, fika), nicknames and forms of address. Choose "
+        "the rendering that fits the series as a whole. Leave out ordinary words with "
+        "one obvious translation. One entry per line, as `Swedish → translation`; "
+        "keep it to the words that matter, as the glossary grows with every episode.\n\n"
+        'Reply with JSON only: {"translations": [{"id": 1, "text": "<the glossary>"}]}.'
     )
 
 
@@ -78,11 +98,15 @@ def catalogue_prompt(target: Language) -> str:
     )
 
 
-def user_message(lines: Sequence[str], context: Sequence[str]) -> str:
-    payload = {
+def user_message(
+    lines: Sequence[str], context: Sequence[str], glossary: str = ""
+) -> str:
+    payload: dict[str, Any] = {
         "context": list(context),
         "lines": [{"id": i, "text": text} for i, text in enumerate(lines, start=1)],
     }
+    if glossary:
+        payload["glossary"] = glossary
     return json.dumps(payload, ensure_ascii=False)
 
 

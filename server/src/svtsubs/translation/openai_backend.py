@@ -15,22 +15,34 @@ class OpenAICompatibleTranslator:
         client: openai.AsyncOpenAI,
         model: str,
         prompt_for: prompt.PromptFor = prompt.system_prompt,
+        reasoning_effort: str = "",
     ) -> None:
         self._client = client
         self._model = model
         self._prompt_for = prompt_for
+        self._extra_body = (
+            {"reasoning": {"effort": reasoning_effort}} if reasoning_effort else None
+        )
 
     async def translate_batch(
-        self, lines: Sequence[str], target: Language, context: Sequence[str]
+        self,
+        lines: Sequence[str],
+        target: Language,
+        context: Sequence[str],
+        glossary: str = "",
     ) -> list[str]:
         try:
             response = await self._client.chat.completions.create(
                 model=self._model,
                 messages=[
                     {"role": "system", "content": self._prompt_for(target)},
-                    {"role": "user", "content": prompt.user_message(lines, context)},
+                    {
+                        "role": "user",
+                        "content": prompt.user_message(lines, context, glossary),
+                    },
                 ],
                 response_format={"type": "json_object"},
+                extra_body=self._extra_body,
             )
         except openai.AuthenticationError as e:
             raise TranslationConfigError("API key is missing or invalid") from e

@@ -134,6 +134,14 @@ async def subtitle_file(request: Request, video_id: str, language: str) -> Respo
     return Response(content=to_webvtt(cues), media_type="text/vtt; charset=utf-8")
 
 
+@router.delete("/subtitles/{video_id}/{language}")
+async def forget_subtitles(
+    request: Request, video_id: str, language: str
+) -> SubtitleStatus:
+    """Drops a translation so it can be made again, e.g. with an updated glossary."""
+    return services(request).subtitles.forget(video_id, get_language(language))
+
+
 @router.post("/subtitles/{video_id}/{language}")
 async def start_subtitles(
     request: Request, video_id: str, language: str

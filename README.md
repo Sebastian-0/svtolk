@@ -59,9 +59,11 @@ Use `up -d --build` rather than `docker compose restart`: restart reuses the old
 Set in `deploy/.env`:
 
 - **Anthropic** (default): `ANTHROPIC_API_KEY` from console.anthropic.com. The default model is `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper and usually good enough for subtitles (`SVTSUBS_ANTHROPIC_MODEL`).
-- **OpenRouter or another OpenAI-compatible API:** `SVTSUBS_TRANSLATOR=openai`, plus `SVTSUBS_OPENAI_API_KEY` and `SVTSUBS_OPENAI_MODEL`. `SVTSUBS_OPENAI_BASE_URL` points elsewhere, e.g. a local Ollama at `http://host:11434/v1`.
+- **OpenRouter or another OpenAI-compatible API:** `SVTSUBS_TRANSLATOR=openai`, plus `SVTSUBS_OPENAI_API_KEY` and `SVTSUBS_OPENAI_MODEL`. `SVTSUBS_OPENAI_BASE_URL` points elsewhere, e.g. a local Ollama at `http://host:11434/v1`. `SVTSUBS_OPENAI_REASONING_EFFORT` (`none`, `low`, `medium` or `high`) is sent as OpenRouter's reasoning effort; left empty, the model uses its default, which thinks more than subtitles need.
 
 An hour of TV is roughly 600–900 subtitle lines. Each video and language is translated once and cached in `deploy/data/subtitles`, so rewatching costs nothing.
+
+Each series also gets a glossary per language, kept in `deploy/data/glossaries`: before an episode is translated, the model reads all of its subtitles and notes how the series' names and recurring words should be translated (for example *tomte → Santa*), extending what earlier episodes noted. Every batch of every episode follows it, so terms stay the same throughout. This costs one extra request per new episode, reading its subtitles once more (each episode contributes once, also when translated again), so a new episode costs up to about twice what it did. The first subtitles don't wait for it: early batches use the glossary so far and later ones pick up the update. Episodes translated before a glossary existed keep their old wording; *Translate again* in the TV app's subtitle menu redoes the current episode.
 
 When the TV app's menus are in English or Chinese, it also has SVT's row headings, descriptions and show pages translated, a screen at a time as you browse. Each text is translated once and kept in `deploy/data/catalog`. The first visit to the start page sends roughly 800 short texts; after that only new programmes cost anything. This uses a cheaper model, `claude-haiku-5-5` by default with Anthropic, or your OpenAI-compatible model; set `SVTSUBS_CATALOG_MODEL` to change it.
 

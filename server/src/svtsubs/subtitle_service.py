@@ -22,6 +22,7 @@ from svtsubs.translation import (
     Translator,
     translate_cues,
 )
+from svtsubs.translation.glossary import GlossaryService
 
 log = logging.getLogger(__name__)
 
@@ -77,6 +78,11 @@ def validate_video_id(video_id: str) -> str:
     return video_id
 
 
+def _ignore_failure(task: "asyncio.Task[str]") -> None:
+    if not task.cancelled() and task.exception() is not None:
+        log.warning("glossary update failed: %s", task.exception())
+
+
 def _consume_exception(task: "asyncio.Task[list[Cue]]") -> None:
     if not task.cancelled():
         task.exception()
@@ -89,6 +95,7 @@ class _Progress:
         self.error: str | None = None
         self.error_kind: ErrorKind | None = None
         self.unavailable = False
+        self.glossary = ""
 
 
 class SubtitleService:
@@ -100,8 +107,10 @@ class SubtitleService:
         *,
         batch_size: int = 40,
         concurrency: int = 4,
+        glossaries: GlossaryService | None = None,
     ) -> None:
         self._svt = svt
+        self._glossaries = glossaries
         self._translator = translator
         self._cache_dir = cache_dir
         self._batch_size = batch_size
@@ -168,9 +177,20 @@ class SubtitleService:
             self._progress[key] = _Progress()
             if previous is not None:
                 self._progress[key].cues = dict(previous.cues)
+                self._progress[key].glossary = previous.glossary
             task = asyncio.create_task(self._run(video_id, language))
             task.add_done_callback(_consume_exception)
             self._tasks[key] = task
+        return self.status(video_id, language)
+
+    def forget(self, video_id: str, language: Language) -> SubtitleStatus:
+        """Drops a translation, finished or running, so the next start translates afresh."""
+        key = (validate_video_id(video_id), language.code)
+        # A running translation may have other waiters in translated(): it is left to
+        # finish for them, and _run doesn't save it once it is forgotten.
+        self._tasks.pop(key, None)
+        self._progress.pop(key, None)
+        self._path(video_id, language.code).unlink(missing_ok=True)
         return self.status(video_id, language)
 
     async def translated(self, video_id: str, language: Language) -> list[Cue]:
@@ -228,11 +248,43 @@ class SubtitleService:
             ],
         )
 
+    async def _start_glossary(
+        self, video_id: str, language: Language, source: list[Cue], progress: _Progress
+    ) -> "asyncio.Task[str] | None":
+        """Starts extending the series' glossary with this episode. Until it is done,
+        batches use the glossary so far, so the first subtitles aren't held up."""
+        if self._glossaries is None:
+            return None
+        try:
+            title = (await self._svt.video(video_id)).title
+        except SvtError as e:
+            log.warning("no series title for %s, so no glossary: %s", video_id, e)
+            return None
+        if not progress.cues:
+            progress.glossary = self._glossaries.get(title, language)
+        else:
+            return None
+        task = asyncio.create_task(
+            self._glossaries.for_episode(
+                title, language, [cue.text for cue in source], video_id
+            )
+        )
+        task.add_done_callback(_ignore_failure)
+        return task
+
     async def _run(self, video_id: str, language: Language) -> list[Cue]:
-        progress = self._progress[(video_id, language.code)]
+        key = (video_id, language.code)
+        progress = self._progress[key]
         try:
             source = await self.source(video_id)
             progress.total = len(source)
+            update = await self._start_glossary(video_id, language, source, progress)
+
+            def glossary() -> str:
+                if update is not None and update.done() and not update.cancelled():
+                    if update.exception() is None:
+                        progress.glossary = update.result()
+                return progress.glossary
 
             async def on_batch(start: int, cues: list[Cue]) -> None:
                 for offset, cue in enumerate(cues):
@@ -246,8 +298,10 @@ class SubtitleService:
                 concurrency=self._concurrency,
                 on_batch=on_batch,
                 done=dict(progress.cues),
+                glossary=glossary,
             )
-            self._write(self._path(video_id, language.code), result)
+            if self._tasks.get(key) is asyncio.current_task():
+                self._write(self._path(video_id, language.code), result)
             return result
         except NoSubtitlesError as e:
             progress.unavailable = True

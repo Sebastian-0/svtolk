@@ -6,6 +6,8 @@ import { indexOfTapped } from "../input/touch";
 
 /** Language code for SVT's own Swedish subtitles. */
 export const ORIGINAL = "sv";
+/** Menu choice that translates the current language again. */
+export const RETRANSLATE = "retranslate";
 
 export interface SubtitleChoice {
   /** null turns subtitles off. */
@@ -13,14 +15,15 @@ export interface SubtitleChoice {
   label: string;
 }
 
-/** `current` is always offered, even if the language list hasn't loaded. */
-export function subtitleChoices(languages: Language[], current: string): SubtitleChoice[] {
+/** `current` is always offered, even if the language list hasn't loaded; `retranslate` adds Translate again. */
+export function subtitleChoices(languages: Language[], current: string, retranslate = false): SubtitleChoice[] {
   const choices: SubtitleChoice[] = [
     { code: null, label: t("off") },
     { code: ORIGINAL, label: t("swedishOriginal") },
     ...languages.map((language) => ({ code: language.code, label: language.native_name })),
   ];
   if (!choices.some((choice) => choice.code === current)) choices.push({ code: current, label: current });
+  if (retranslate && current !== ORIGINAL) choices.push({ code: RETRANSLATE, label: t("translateAgain") });
   return choices;
 }
 

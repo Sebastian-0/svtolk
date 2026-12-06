@@ -277,9 +277,23 @@ describe("subtitle menu", () => {
 
     player.onAction("down");
 
-    expect(menuItems(player)).toEqual(["Off", "Svenska (original)", "English", "简体中文"]);
+    expect(menuItems(player)).toEqual(["Off", "Svenska (original)", "English", "简体中文", "Translate again"]);
     expect(player.element.querySelector(".is-selected")?.textContent).toBe("English");
     expect(player.element.querySelector(".menu__item.is-focused")?.textContent).toBe("English");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("translates the current language again on request", async () => {
+    const { player, calls } = await playing();
+    calls.length = 0;
+
+    player.onAction("down");
+    for (let i = 0; i < 2; i++) player.onAction("down");
+    player.onAction("enter");
+    await flush();
+
+    expect(calls.slice(0, 2)).toEqual(["DELETE /api/subtitles/v1/en", "POST /api/subtitles/v1/en"]);
     player.onHide();
     player.destroy();
   });

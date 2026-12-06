@@ -8,9 +8,10 @@ import httpx2
 import openai
 import pytest
 
-from svtsubs.languages import get_language
+from svtsubs.languages import Language, get_language
 from svtsubs.subtitles import Cue
 from svtsubs.translation import TranslationConfigError, TranslationError, translate_cues
+from svtsubs.translation.pipeline import untranslated
 from svtsubs.translation import prompt
 from svtsubs.translation.anthropic_backend import FALLBACK_BETA, AnthropicTranslator
 from svtsubs.translation.openai_backend import OpenAICompatibleTranslator
@@ -62,7 +63,11 @@ async def test_pipeline_gives_up_after_attempts() -> None:
 async def test_pipeline_rejects_wrong_count_and_keeps_source_for_blank() -> None:
     class Short:
         async def translate_batch(
-            self, lines: Sequence[str], target: object, context: Sequence[str]
+            self,
+            lines: Sequence[str],
+            target: object,
+            context: Sequence[str],
+            glossary: str = "",
         ) -> list[str]:
             return ["only one"]
 
@@ -71,7 +76,11 @@ async def test_pipeline_rejects_wrong_count_and_keeps_source_for_blank() -> None
 
     class Blank:
         async def translate_batch(
-            self, lines: Sequence[str], target: object, context: Sequence[str]
+            self,
+            lines: Sequence[str],
+            target: object,
+            context: Sequence[str],
+            glossary: str = "",
         ) -> list[str]:
             return ["  " for _ in lines]
 
@@ -208,7 +217,7 @@ async def test_catalogue_translator_uses_its_own_prompt_and_haiku(
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     recorder = Recorder(anthropic_reply(ONE))
     settings = Settings(_env_file=None, translator="anthropic", catalog_model="")  # type: ignore[call-arg]
-    translator = build_translator(settings, catalogue=True)
+    translator = build_translator(settings, "catalogue")
     assert isinstance(translator, AnthropicTranslator)
     translator._client = anthropic.AsyncAnthropic(
         api_key="test", max_retries=0, http_client=recorder.client()
@@ -257,14 +266,18 @@ def openai_reply(content: str, finish_reason: str = "stop") -> httpx2.Response:
     )
 
 
-def openai_translator(recorder: Recorder) -> OpenAICompatibleTranslator:
+def openai_translator(
+    recorder: Recorder, reasoning_effort: str = ""
+) -> OpenAICompatibleTranslator:
     client = openai.AsyncOpenAI(
         api_key="k",
         base_url="https://router.test/v1",
         max_retries=0,
         http_client=recorder.client(),
     )
-    return OpenAICompatibleTranslator(client, "some/model")
+    return OpenAICompatibleTranslator(
+        client, "some/model", reasoning_effort=reasoning_effort
+    )
 
 
 async def test_openai_compatible_backend() -> None:
@@ -280,6 +293,15 @@ async def test_openai_compatible_backend() -> None:
     assert request.headers["authorization"] == "Bearer k"
     assert recorder.body()["model"] == "some/model"
     assert recorder.body()["response_format"] == {"type": "json_object"}
+    assert "reasoning" not in recorder.body()
+
+
+async def test_openai_compatible_backend_can_set_the_reasoning_effort() -> None:
+    recorder = Recorder(openai_reply('{"translations": [{"id": 1, "text": "Hi"}]}'))
+
+    await openai_translator(recorder, "low").translate_batch(["Hej"], EN, [])
+
+    assert recorder.body()["reasoning"] == {"effort": "low"}
 
 
 @pytest.mark.parametrize(
@@ -351,3 +373,32 @@ async def test_pipeline_reuses_finished_batches() -> None:
     assert [call[0] for call in translator.calls] == [
         ["rad 4", "rad 5", "rad 6", "rad 7"]
     ]
+
+
+async def test_a_batch_that_comes_back_in_swedish_is_asked_again() -> None:
+    class EchoesFirst(FakeTranslator):
+        async def translate_batch(
+            self,
+            lines: Sequence[str],
+            target: Language,
+            context: Sequence[str],
+            glossary: str = "",
+        ) -> list[str]:
+            translated = await super().translate_batch(lines, target, context, glossary)
+            return list(lines) if len(self.calls) == 1 else translated
+
+    cues = [
+        Cue(i * 1000, i * 1000 + 900, f"Det här är rad nummer {i}") for i in range(8)
+    ]
+    translator = EchoesFirst()
+
+    result = await translate_cues(translator, cues, EN, batch_size=8)
+
+    assert len(translator.calls) == 2
+    assert result[0].text == "[en] DET HÄR ÄR RAD NUMMER 0"
+
+
+def test_short_lines_and_names_may_stay_as_they_are() -> None:
+    lines = ["Per!", "♪", "Ho ho!", "Vad ska tomten säga?"]
+    assert untranslated(lines, ["Per!", "♪", "Ho ho!", "What will Santa say?"]) == 0
+    assert untranslated(lines, lines) == 1

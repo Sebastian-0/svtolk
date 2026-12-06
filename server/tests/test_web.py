@@ -141,3 +141,19 @@ def test_catalog_translate_returns_ready_texts_and_counts_the_rest(
 def test_large_responses_are_compressed(client: TestClient) -> None:
     response = client.get("/api/catalog/start", headers={"Accept-Encoding": "gzip"})
     assert response.headers.get("content-encoding") == "gzip"
+
+
+def test_a_translation_can_be_forgotten_and_made_again(client: TestClient) -> None:
+    client.post("/api/subtitles/abc/en")
+    deadline = time.time() + 5
+    while client.get("/api/subtitles/abc/en").json()["state"] != "done":
+        assert time.time() < deadline
+        time.sleep(0.01)
+
+    forgotten = client.delete("/api/subtitles/abc/en").json()
+    assert forgotten["state"] == "idle"
+    assert client.get("/api/subtitles/abc/en.vtt").status_code == 404
+    assert client.post("/api/subtitles/abc/en").json()["state"] in {
+        "translating",
+        "done",
+    }
