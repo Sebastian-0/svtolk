@@ -6,7 +6,8 @@ export interface Settings {
   language: string;
   subtitlesOn: boolean;
   look: string;
-  thumbnails: ThumbnailMode;
+  /** Unset means the look's own default. */
+  thumbnails?: ThumbnailMode;
   /** Set on its own, separately from the subtitle language; English when unset. */
   menuLanguage?: Locale;
 }

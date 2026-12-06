@@ -31,6 +31,8 @@ export interface Look {
   className: string;
   /** Thumbnail styles this look offers in Settings; empty means it only shows originals. */
   thumbnailModes: Choice<ThumbnailMode>[];
+  /** Used until another of its thumbnail styles is picked in Settings. */
+  defaultThumbnails: ThumbnailMode;
   /** The picture to show for an SVT image, possibly transformed by the Pi. */
   image(src: string | null, ctx: LookContext): string | null;
   /** A bar drawn above a screen, or null for none. */
@@ -41,4 +43,10 @@ export interface Look {
   brand(): HTMLElement;
   /** Shown over everything while the home screen loads at start-up. */
   splash(): HTMLElement;
+}
+
+/** The thumbnail style in use: the one picked in Settings if the look offers it, else the look's default. */
+export function thumbnailsFor(look: Look, settings: Pick<Settings, "thumbnails">): ThumbnailMode {
+  const picked = settings.thumbnails;
+  return picked && look.thumbnailModes.some((mode) => mode.value === picked) ? picked : look.defaultThumbnails;
 }

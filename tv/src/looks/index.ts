@@ -5,7 +5,7 @@ import { svtolk } from "./svtolk";
 export const LOOKS: Look[] = [classic, svtolk];
 
 export function lookById(id: string): Look {
-  return LOOKS.find((look) => look.id === id) ?? svtolk;
+  return LOOKS.find((look) => look.id === id) ?? classic;
 }
 
 /** Sets the look's stylesheet scope, plus `thumbs-blocky` when its pictures are mosaics. */
@@ -16,3 +16,4 @@ export function applyLook(look: Look, thumbnails: ThumbnailMode, root: HTMLEleme
 }
 
 export type { Look, Page, PageKind, ThumbnailMode } from "./look";
+export { thumbnailsFor } from "./look";

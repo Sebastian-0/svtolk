@@ -1,6 +1,6 @@
 import { t, teletextClock } from "../i18n";
 import { h } from "../ui/dom";
-import type { Look, Page, PageKind } from "./look";
+import { type Look, type Page, type PageKind, thumbnailsFor } from "./look";
 import { iconDataUri, iconFor } from "./teletextIcons";
 
 const FIRST_PAGE: Record<PageKind, number> = {
@@ -85,8 +85,9 @@ export const svtolk: Look = {
     { value: "pixel", label: "thumbPixel" },
     { value: "teletext", label: "thumbTeletext" },
   ],
+  defaultThumbnails: "teletext",
   image(src, ctx) {
-    const mode = ctx.settings().thumbnails;
+    const mode = thumbnailsFor(svtolk, ctx.settings());
     if (!src || mode === "original") return src;
     return ctx.api.thumbnailUrl(src, mode);
   },

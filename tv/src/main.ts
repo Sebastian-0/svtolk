@@ -13,7 +13,7 @@ import { WatchHistory } from "./history";
 import { formatAirTime, locale, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
-import { applyLook, lookById } from "./looks";
+import { applyLook, lookById, thumbnailsFor } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
 import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
@@ -60,13 +60,12 @@ export function start(root: HTMLElement): void {
     serverUrl: defaultServerUrl(window.location, typeof __PI_ADDRESS__ === "string" ? __PI_ADDRESS__ : ""),
     language: "en",
     subtitlesOn: true,
-    look: "svtolk",
-    thumbnails: "original",
+    look: "classic",
   });
   let settings: Settings = store.load();
   applyLocale(settings);
   const look = lookById(settings.look);
-  applyLook(look, settings.thumbnails);
+  applyLook(look, thumbnailsFor(look, settings));
   let languages: Language[] = [];
   const toastElement = h("div", { class: "toast" });
   toastElement.hidden = true;
