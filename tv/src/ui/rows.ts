@@ -6,10 +6,20 @@ import { h } from "./dom";
 export interface RowModel {
   title?: string;
   cards: CardModel[];
+  /** A short row that always fits on screen, so it never slides sideways. */
+  fixed?: boolean;
 }
 
 const RENDER_AHEAD = 12;
 const INITIAL_CARDS = 16;
+
+export interface RowsOptions {
+  /**
+   * Short rows that always fit: they never slide sideways, up and down keep the
+   * column, and the page only scrolls if it is taller than the screen.
+   */
+  grid?: boolean;
+}
 
 interface RenderedRow {
   element: HTMLElement;
@@ -28,10 +38,13 @@ export class RowsBrowser {
   private readonly content: HTMLElement;
   private readonly grid = new FocusGrid();
   private rows: RenderedRow[] = [];
+  private scrollTop = 0;
+  private wantedColumn = 0;
 
   constructor(
     private readonly onSelect: (row: number, col: number) => void,
     header: HTMLElement | null = null,
+    private readonly options: RowsOptions = {},
   ) {
     this.content = h("div", { class: "rows__content" });
     this.body = h("div", { class: "rows__body" }, header, this.content);
@@ -63,13 +76,20 @@ export class RowsBrowser {
 
   focus(row: number, col: number): void {
     this.grid.focus(row, col);
+    this.wantedColumn = this.grid.position?.col ?? 0;
     this.paint();
   }
 
   onAction(action: Action): boolean {
     if (action === "up" || action === "down" || action === "left" || action === "right") {
       const moved = this.grid.move(action);
-      if (moved) this.paint();
+      const position = this.grid.position;
+      if (moved && position) {
+        const vertical = action === "up" || action === "down";
+        if (!vertical) this.wantedColumn = position.col;
+        else if (this.options.grid) this.grid.focus(position.row, this.wantedColumn);
+        this.paint();
+      }
       return moved;
     }
     if (action === "enter") {
@@ -97,9 +117,36 @@ export class RowsBrowser {
     this.renderUpTo(row, position.col + RENDER_AHEAD);
     const card = row.cards[position.col];
     card.classList.add("is-focused");
-    row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
-    const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
-    this.body.style.transform = `translateY(${-top}px)`;
+    if (this.options.grid) {
+      this.body.style.transform = `translateY(${-this.scrollToShow(position.row)}px)`;
+    } else {
+      if (!row.model.fixed) {
+        row.track.style.transform = `translateX(${-(card.offsetLeft - row.cards[0].offsetLeft)}px)`;
+      }
+      const top = row.element.offsetTop - (this.rows[0]?.element.offsetTop ?? 0);
+      this.body.style.transform = `translateY(${-top}px)`;
+    }
     for (const r of this.rows) r.element.classList.toggle("is-active", r === row);
   }
+
+  /** Scrolls as little as possible to show the row, and not at all while the page fits. */
+  private scrollToShow(index: number): number {
+    if (index === 0) return (this.scrollTop = 0);
+    const row = this.rows[index].element.getBoundingClientRect();
+    const body = this.body.getBoundingClientRect();
+    const top = row.top - body.top;
+    const bottom = row.bottom - body.top + marginBelow(this.rows[index].element);
+    const visible = this.element.clientHeight;
+    if (bottom > this.scrollTop + visible) this.scrollTop = bottom - visible;
+    if (top < this.scrollTop) this.scrollTop = top;
+    // The last row's bottom margin isn't part of the body's measured height.
+    const last = this.rows[this.rows.length - 1].element;
+    const max = Math.max(0, body.height + marginBelow(last) - visible);
+    this.scrollTop = Math.min(Math.max(this.scrollTop, 0), max);
+    return Math.round(this.scrollTop);
+  }
+}
+
+function marginBelow(element: HTMLElement): number {
+  return parseFloat(getComputedStyle(element).marginBottom) || 0;
 }

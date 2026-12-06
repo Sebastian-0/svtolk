@@ -92,6 +92,89 @@ describe("RowsBrowser", () => {
     browser.setRows([{ cards: [{ title: "a" }] }]);
     expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
   });
+
+  it("never slides a fixed row sideways", () => {
+    const browser = new RowsBrowser(() => undefined);
+    browser.setRows([{ cards: [{ title: "a" }, { title: "b" }, { title: "c" }], fixed: true }]);
+    const track = browser.element.querySelector<HTMLElement>(".row__track")!;
+    Object.defineProperty(track.children[2], "offsetLeft", { value: 600 });
+
+    browser.onAction("right");
+    browser.onAction("right");
+
+    expect(browser.position).toEqual({ row: 0, col: 2 });
+    expect(track.style.transform).toBe("");
+  });
+
+  describe("as a grid", () => {
+    const layout = (element: Element, box: { top: number; height: number }) => {
+      const rect = { top: box.top, height: box.height, bottom: box.top + box.height } as DOMRect;
+      Object.defineProperty(element, "getBoundingClientRect", { value: () => rect });
+    };
+    const screen = (browser: RowsBrowser, height: number) =>
+      Object.defineProperty(browser.element, "clientHeight", { value: height });
+    const fiveWide = () => Array.from({ length: 5 }, (_, i) => ({ title: `#${i}` }));
+    const transform = (element: Element | null) => (element as HTMLElement | null)?.style.transform ?? "";
+
+    it("never slides rows sideways and stays put while everything fits", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 1000);
+      layout(browser.element.querySelector(".rows__body")!, { top: 50, height: 600 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => layout(row, { top: 50 + i * 300, height: 280 }));
+
+      for (const key of ["right", "right", "right", "down", "right"] as const) browser.onAction(key);
+
+      expect(browser.position).toEqual({ row: 1, col: 4 });
+      for (const track of browser.element.querySelectorAll(".row__track")) expect(transform(track)).toBe("");
+      expect(transform(browser.element.querySelector(".rows__body"))).toBe("translateY(0px)");
+    });
+
+    it("scrolls just enough to show a row that is off screen", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 500);
+      const body = browser.element.querySelector(".rows__body")!;
+      layout(body, { top: 50, height: 880 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => layout(row, { top: 50 + i * 300, height: 280 }));
+      const steps: string[] = [];
+
+      for (const key of ["down", "down", "up", "up"] as const) {
+        browser.onAction(key);
+        steps.push(transform(body));
+      }
+
+      expect(steps).toEqual(["translateY(-80px)", "translateY(-380px)", "translateY(-300px)", "translateY(0px)"]);
+    });
+
+    it("leaves room for the last row's bottom margin", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide() }]);
+      screen(browser, 500);
+      layout(browser.element.querySelector(".rows__body")!, { top: 0, height: 580 });
+      browser.element.querySelectorAll(".row").forEach((row, i) => {
+        layout(row, { top: i * 300, height: 280 });
+        (row as HTMLElement).style.marginBottom = "20px";
+      });
+
+      browser.onAction("down");
+
+      expect(transform(browser.element.querySelector(".rows__body"))).toBe("translateY(-100px)");
+    });
+
+    it("returns to the wanted column after passing through a shorter row", () => {
+      const browser = new RowsBrowser(() => undefined, null, { grid: true });
+      browser.setRows([{ cards: fiveWide() }, { cards: fiveWide().slice(0, 2) }, { cards: fiveWide() }]);
+
+      for (const key of ["right", "right", "right", "right", "down"] as const) browser.onAction(key);
+      expect(browser.position).toEqual({ row: 1, col: 1 });
+      browser.onAction("down");
+      expect(browser.position).toEqual({ row: 2, col: 4 });
+      browser.onAction("up");
+      browser.onAction("up");
+      expect(browser.position).toEqual({ row: 0, col: 4 });
+    });
+  });
 });
 
 describe("screens", () => {
