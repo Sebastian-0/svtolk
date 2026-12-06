@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlayerView } from "../src/player/player";
-import type { AttachStream } from "../src/player/stream";
+import { type AttachStream, playsHlsNatively } from "../src/player/stream";
 import type { Timers } from "../src/subtitles/loader";
 import { context, fakeApi, flush, item, status } from "./helpers";
 
@@ -773,5 +773,17 @@ describe("Watch history", () => {
     await flush();
     expect(ctx.history.recent()).toEqual([]);
     player.destroy();
+  });
+});
+
+describe("playsHlsNatively", () => {
+  it("uses the TV's own player on Samsung TVs that can play HLS, and hls.js elsewhere", () => {
+    const video = document.createElement("video");
+    const tizen = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 9.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.5/9.0 TV Safari/537.36";
+    vi.spyOn(video, "canPlayType").mockReturnValue("maybe");
+    expect(playsHlsNatively(video, tizen)).toBe(true);
+    expect(playsHlsNatively(video, "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0")).toBe(false);
+    vi.spyOn(video, "canPlayType").mockReturnValue("");
+    expect(playsHlsNatively(video, tizen)).toBe(false);
   });
 });

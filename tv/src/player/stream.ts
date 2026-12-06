@@ -14,9 +14,18 @@ export type AttachStream = (
   startAt?: number,
 ) => StreamHandle;
 
-/** Plays SVT's HLS streams with hls.js, or natively where the browser can. */
+/**
+ * Samsung TVs play HLS themselves. Their newer browsers (Tizen 9) also refuse
+ * hls.js's stream in the installed app, failing with "Media load rejected by URL
+ * safety check", so the TV's own player is used there.
+ */
+export function playsHlsNatively(video: HTMLVideoElement, userAgent = navigator.userAgent): boolean {
+  return /Tizen/i.test(userAgent) && video.canPlayType("application/vnd.apple.mpegurl") !== "";
+}
+
+/** Plays SVT's HLS streams with hls.js, or natively on Samsung TVs and where hls.js can't run. */
 export const attachStream: AttachStream = (video, url, onFatal, startAt = 0) => {
-  if (Hls.isSupported()) {
+  if (Hls.isSupported() && !playsHlsNatively(video)) {
     const hls = new Hls({
       enableWorker: true,
       capLevelToPlayerSize: false,
