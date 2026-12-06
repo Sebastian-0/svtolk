@@ -1,0 +1,40 @@
+"""Any OpenAI-compatible chat API: OpenRouter, Ollama, vLLM and others."""
+
+from collections.abc import Sequence
+
+import openai
+
+from svtsubs.languages import Language
+from svtsubs.translation import prompt
+from svtsubs.translation.base import TranslationError
+
+
+class OpenAICompatibleTranslator:
+    def __init__(self, client: openai.AsyncOpenAI, model: str) -> None:
+        self._client = client
+        self._model = model
+
+    async def translate_batch(
+        self, lines: Sequence[str], target: Language, context: Sequence[str]
+    ) -> list[str]:
+        try:
+            response = await self._client.chat.completions.create(
+                model=self._model,
+                messages=[
+                    {"role": "system", "content": prompt.system_prompt(target)},
+                    {"role": "user", "content": prompt.user_message(lines, context)},
+                ],
+                response_format={"type": "json_object"},
+            )
+        except openai.AuthenticationError as e:
+            raise TranslationError("API key is missing or invalid") from e
+        except openai.APIStatusError as e:
+            raise TranslationError(f"API error {e.status_code}: {e.message}") from e
+        except openai.APIConnectionError as e:
+            raise TranslationError(f"cannot reach the translation API: {e}") from e
+        if not response.choices:
+            raise TranslationError("translation API returned no choices")
+        choice = response.choices[0]
+        if choice.finish_reason == "length":
+            raise TranslationError("translation was cut off; use a smaller batch size")
+        return prompt.parse_response(choice.message.content or "", len(lines))

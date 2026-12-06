@@ -1,0 +1,66 @@
+from collections.abc import Sequence
+from typing import Literal
+
+import anthropic
+from anthropic.types.beta import BetaOutputConfigParam, BetaUserMessageParam
+
+from svtsubs.languages import Language
+from svtsubs.translation import prompt
+from svtsubs.translation.base import TranslationError
+
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+
+Effort = Literal["low", "medium", "high", "xhigh", "max"]
+
+
+class AnthropicTranslator:
+    def __init__(
+        self,
+        client: anthropic.AsyncAnthropic,
+        model: str,
+        effort: Effort = "low",
+        fallbacks: bool = True,
+    ) -> None:
+        self._client = client
+        self._model = model
+        self._effort = effort
+        # Haiku models reject the server-side fallback parameter.
+        self._fallbacks = fallbacks and not model.startswith("claude-haiku")
+
+    async def translate_batch(
+        self, lines: Sequence[str], target: Language, context: Sequence[str]
+    ) -> list[str]:
+        output_config: BetaOutputConfigParam = {
+            "effort": self._effort,
+            "format": {"type": "json_schema", "schema": prompt.RESPONSE_SCHEMA},
+        }
+        message: BetaUserMessageParam = {
+            "role": "user",
+            "content": prompt.user_message(lines, context),
+        }
+        try:
+            response = await self._client.beta.messages.create(
+                model=self._model,
+                max_tokens=16000,
+                system=prompt.system_prompt(target),
+                messages=[message],
+                output_config=output_config,
+                betas=[FALLBACK_BETA] if self._fallbacks else anthropic.omit,
+                fallbacks="default" if self._fallbacks else anthropic.omit,
+            )
+        except anthropic.AuthenticationError as e:
+            raise TranslationError("Anthropic API key is missing or invalid") from e
+        except anthropic.NotFoundError as e:
+            raise TranslationError(f"unknown Anthropic model {self._model}") from e
+        except anthropic.APIStatusError as e:
+            raise TranslationError(
+                f"Anthropic API error {e.status_code}: {e.message}"
+            ) from e
+        except anthropic.APIConnectionError as e:
+            raise TranslationError(f"cannot reach the Anthropic API: {e}") from e
+        if response.stop_reason == "refusal":
+            raise TranslationError("the model declined to translate this batch")
+        if response.stop_reason == "max_tokens":
+            raise TranslationError("translation was cut off; use a smaller batch size")
+        text = "".join(block.text for block in response.content if block.type == "text")
+        return prompt.parse_response(text, len(lines))
