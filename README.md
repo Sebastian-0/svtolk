@@ -7,7 +7,7 @@ This is an independent hobby project, not affiliated with or endorsed by SVT.
 It has two parts:
 
 1. **Backend** – runs on a Raspberry Pi; reads SVT Play's catalogue, translates subtitles and caches them.
-2. **TV app** – a Samsung (Tizen) app for browsing SVT Play that streams straight from SVT and overlays translated subtitles fetched from the Pi. *(See `tv/`.)*
+2. **TV app** – a Samsung (Tizen) app for browsing SVT Play (start page, categories, search) that streams straight from SVT and overlays translated subtitles fetched from the Pi. See [`tv/README.md`](tv/README.md) for installing it on the TV.
 
 Copy-protected (DRM) titles can't be played; they are marked as such. In practice these are mostly bought-in foreign films, which are usually in English anyway.
 
@@ -17,7 +17,7 @@ Copy-protected (DRM) titles can't be played; they are marked as such. In practic
 |---|---|
 | `server/` | Python backend (`svtsubs`): SVT client, subtitle translation and the HTTP API |
 | `deploy/` | Docker Compose for the Pi |
-| `tv/` | The Samsung TV app |
+| `tv/` | The Samsung TV app (TypeScript, no framework) |
 
 ### Backend components
 
@@ -41,7 +41,7 @@ mkdir -p data
 docker compose up -d --build
 ```
 
-Check it's up at `http://<pi-address>:8000/`.
+Check it's up at `http://<pi-address>:8000/`. Then try the TV app in a browser at `http://<pi-address>:8000/tv/` (arrow keys, Enter and Escape act as the remote), and install it on the TV with [`tv/README.md`](tv/README.md).
 
 ### Translation backends and cost
 

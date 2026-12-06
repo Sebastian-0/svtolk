@@ -1,0 +1,237 @@
+import { describe, expect, it, vi } from "vitest";
+import { itemCard, renderCard } from "../src/ui/card";
+import { RowsBrowser } from "../src/ui/rows";
+import { Router, type View } from "../src/ui/router";
+import { BrowseView } from "../src/views/browse";
+import { categoriesView, homeView, showView } from "../src/views/screens";
+import { SearchView } from "../src/views/search";
+import { SettingsView } from "../src/views/settings";
+import { context, fakeApi, flush, item, rows } from "./helpers";
+
+function fakeView(name: string, handles = false): View & { events: string[] } {
+  const events: string[] = [];
+  return {
+    element: Object.assign(document.createElement("div"), { id: name }),
+    events,
+    onAction: (action) => {
+      events.push(action);
+      return handles;
+    },
+    onShow: () => events.push("show"),
+    onHide: () => events.push("hide"),
+    destroy: () => events.push("destroy"),
+  };
+}
+
+describe("Router", () => {
+  it("shows only the top view and pops on unhandled back", () => {
+    const root = document.createElement("div");
+    const exit = vi.fn();
+    const router = new Router(root, exit);
+    const a = fakeView("a");
+    const b = fakeView("b");
+    router.push(a);
+    router.push(b);
+    expect(a.element.hidden).toBe(true);
+
+    router.handle("back");
+    expect(b.events).toEqual(["show", "back", "hide", "destroy"]);
+    expect(root.contains(b.element)).toBe(false);
+    expect(a.element.hidden).toBe(false);
+
+    router.handle("back");
+    expect(exit).toHaveBeenCalledOnce();
+  });
+
+  it("leaves back to views that handle it", () => {
+    const router = new Router(document.createElement("div"), vi.fn());
+    router.push(fakeView("a"));
+    router.push(fakeView("b", true));
+    router.handle("back");
+    expect(router.depth).toBe(2);
+  });
+});
+
+describe("cards", () => {
+  it("greys out DRM items with a badge", () => {
+    const card = renderCard(itemCard(item({ drm: true })));
+    expect(card.classList.contains("card--blocked")).toBe(true);
+    expect(card.getAttribute("aria-disabled")).toBe("true");
+    expect(card.querySelector(".card__badge")?.textContent).toBe("DRM");
+  });
+
+  it("shows subtitle and duration for normal items", () => {
+    const card = renderCard(itemCard(item()));
+    expect(card.classList.contains("card--blocked")).toBe(false);
+    expect(card.querySelector(".card__subtitle")?.textContent).toBe("Bron · Säsong 1 — Avsnitt 1 · 50 min");
+  });
+});
+
+describe("RowsBrowser", () => {
+  it("renders long rows lazily and selects the focused card", () => {
+    const selected: [number, number][] = [];
+    const browser = new RowsBrowser((r, c) => selected.push([r, c]));
+    const many = Array.from({ length: 100 }, (_, i) => ({ title: `#${i}` }));
+    browser.setRows([{ title: "A", cards: many }, { cards: [{ title: "x" }] }]);
+
+    const firstTrack = browser.element.querySelector(".row__track")!;
+    expect(firstTrack.children.length).toBe(16);
+    for (let i = 0; i < 20; i++) browser.onAction("right");
+    expect(firstTrack.children.length).toBeGreaterThanOrEqual(32);
+    expect(firstTrack.querySelector(".is-focused")?.textContent).toBe("#20");
+
+    browser.onAction("down");
+    browser.onAction("enter");
+    expect(selected).toEqual([[1, 0]]);
+    expect(browser.onAction("down")).toBe(false);
+  });
+
+  it("scrolls the header away with the rows", () => {
+    const header = document.createElement("header");
+    const browser = new RowsBrowser(() => undefined, header);
+    browser.setRows([{ cards: [{ title: "a" }] }]);
+    expect(header.parentElement?.classList.contains("rows__body")).toBe(true);
+  });
+});
+
+describe("screens", () => {
+  it("home shows a menu row then SVT's rows, and opens items", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": rows() });
+    const ctx = context(api);
+    const screens = { search: vi.fn(), categories: vi.fn(), settings: vi.fn() };
+    const view = homeView(ctx, screens);
+    view.onShow();
+    await flush();
+
+    const titles = [...view.element.querySelectorAll(".row__title")].map((e) => e.textContent);
+    expect(titles).toEqual(["Populärt", "Nytt"]);
+    expect(view.element.querySelectorAll(".card--blocked").length).toBe(1);
+
+    view.onAction("right");
+    view.onAction("enter");
+    expect(screens.categories).toHaveBeenCalled();
+
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    expect(ctx.opened.map((i) => i.title)).toEqual(["Die Hard"]);
+  });
+
+  it("shows an error and retries on OK", async () => {
+    let fail = true;
+    const { api } = fakeApi({ "/api/catalog/start": () => (fail ? new TypeError("x") : rows()) });
+    const view = new BrowseView(async () => (await api.start()).map((r) => ({ title: r.name, entries: [] })));
+    view.onShow();
+    await flush();
+    expect(view.element.textContent).toContain("Could not load");
+
+    fail = false;
+    view.onAction("enter");
+    await flush();
+    expect(view.element.textContent).not.toContain("Could not load");
+  });
+
+  it("show page lists seasons and marks DRM", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Torpeden", path: "/torpeden", drm: true, video_id: null });
+    const details = { item: show, seasons: [{ name: "Säsong 1", episodes: [item({ drm: true })] }] };
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Ftorpeden": details });
+    const view = showView(context(api), show);
+    view.onShow();
+    await flush();
+
+    expect(view.element.querySelector(".details__drm")).not.toBeNull();
+    expect(view.element.querySelector(".row__title")?.textContent).toBe("Säsong 1");
+  });
+
+  it("categories open a category page", async () => {
+    const { api } = fakeApi({
+      "/api/catalog/categories": [{ id: "serier", name: "Serier", image_url: null }],
+      "/api/catalog/categories/serier": rows(),
+    });
+    const ctx = context(api);
+    ctx.router.push(categoriesView(ctx));
+    await flush();
+    ctx.router.handle("enter");
+    await flush();
+
+    expect(ctx.router.depth).toBe(2);
+    expect(ctx.router.top?.element.textContent).toContain("Populärt");
+  });
+});
+
+describe("SearchView", () => {
+  it("searches after typing and moves into results", async () => {
+    const { api, calls } = fakeApi({ "/api/catalog/search?q=bron": [item(), item({ id: "e2", title: "Avsnitt 2" })] });
+    const ctx = context(api);
+    const view = new SearchView(ctx, 0);
+    document.body.append(view.element);
+    view.onShow();
+
+    view.input.value = "bron";
+    view.input.dispatchEvent(new Event("input"));
+    await flush();
+    expect(calls).toEqual(["GET /api/catalog/search?q=bron"]);
+
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("enter");
+    expect(ctx.opened.map((i) => i.id)).toEqual(["e2"]);
+    view.onAction("up");
+    expect(view.input.classList.contains("is-focused")).toBe(true);
+    view.element.remove();
+  });
+
+  it("ignores stale results and reports empty searches", async () => {
+    let resolveFirst: (value: unknown) => void = () => undefined;
+    const { api } = fakeApi({
+      "/api/catalog/search?q=a": () => new Promise((r) => (resolveFirst = r)),
+      "/api/catalog/search?q=ab": [],
+    });
+    const view = new SearchView(context(api), 0);
+    view.input.value = "a";
+    const first = view.search();
+    view.input.value = "ab";
+    await view.search();
+    resolveFirst([item()]);
+    await first.catch(() => undefined);
+
+    expect(view.element.textContent).toContain("Nothing found for “ab”");
+  });
+});
+
+describe("SettingsView", () => {
+  it("checks the server, then saves address and language", async () => {
+    const config = { default_language: "en", languages: [{ code: "en", name: "English", native_name: "English" }, { code: "zh-Hans", name: "Chinese", native_name: "简体中文" }] };
+    const { api } = fakeApi({ "/api/config": config });
+    const ctx = context(api, { serverUrl: "" });
+    const saved = vi.fn();
+    const view = new SettingsView(ctx, saved, () => api);
+    view.serverInput.value = "pi";
+    view.onShow();
+    view.serverInput.dispatchEvent(new Event("change"));
+    await flush();
+
+    view.onAction("down");
+    view.onAction("right");
+    view.onAction("right");
+    view.onAction("enter");
+    view.onAction("down");
+    view.onAction("enter");
+    await flush();
+
+    expect(saved).toHaveBeenCalledOnce();
+    expect(ctx.settings()).toMatchObject({ serverUrl: "http://pi:8000", language: "zh-Hans" });
+  });
+
+  it("refuses to save when the server doesn't answer", async () => {
+    const { api } = fakeApi({});
+    const ctx = context(api, { serverUrl: "" });
+    const saved = vi.fn();
+    const view = new SettingsView(ctx, saved, () => api);
+    view.serverInput.value = "10.0.0.5";
+    await view.save();
+
+    expect(saved).not.toHaveBeenCalled();
+    expect(view.element.textContent).toContain("Cannot reach http://10.0.0.5:8000");
+  });
+});

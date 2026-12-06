@@ -1,0 +1,80 @@
+/** Mirrors the JSON returned by the Pi backend's /api endpoints. */
+
+export type ItemKind = "show" | "episode" | "movie" | "clip";
+
+export interface Item {
+  kind: ItemKind;
+  id: string;
+  video_id: string | null;
+  title: string;
+  subtitle: string;
+  description: string;
+  image_url: string | null;
+  drm: boolean;
+  path: string;
+  duration_s: number | null;
+  season: number | null;
+  episode: number | null;
+  show_title: string | null;
+}
+
+export interface Row {
+  name: string;
+  items: Item[];
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  image_url: string | null;
+}
+
+export interface Season {
+  name: string;
+  episodes: Item[];
+}
+
+export interface Details {
+  item: Item;
+  seasons: Season[];
+}
+
+export interface Language {
+  code: string;
+  name: string;
+  native_name: string;
+}
+
+export interface ServerConfig {
+  default_language: string;
+  languages: Language[];
+}
+
+export interface Playback {
+  video_id: string;
+  title: string;
+  episode_title: string;
+  stream_url: string | null;
+  drm: boolean;
+  live: boolean;
+  has_subtitles: boolean;
+  duration_s: number;
+}
+
+export type SubtitleState = "idle" | "translating" | "done" | "failed" | "unavailable";
+
+export interface Cue {
+  start_ms: number;
+  end_ms: number;
+  text: string;
+}
+
+export interface SubtitleStatus {
+  video_id: string;
+  language: string;
+  state: SubtitleState;
+  total: number;
+  translated: number;
+  error: string | null;
+  cues: Cue[];
+}

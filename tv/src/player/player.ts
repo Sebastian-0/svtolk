@@ -1,0 +1,285 @@
+import type { AppContext } from "../app";
+import type { Item, Language, SubtitleStatus } from "../api/types";
+import type { Action } from "../input/keys";
+import { CueTrack } from "../subtitles/track";
+import { SubtitleLoader } from "../subtitles/loader";
+import { formatClock, h } from "../ui/dom";
+import type { View } from "../ui/router";
+import type { AttachStream, StreamHandle } from "./stream";
+import { ORIGINAL, SubtitleMenu, subtitleChoices } from "./subtitleMenu";
+
+const SEEK_SMALL_S = 10;
+const SEEK_LARGE_S = 30;
+const OSD_MS = 4000;
+const TICK_MS = 200;
+
+export function subtitleNotice(status: SubtitleStatus | null, languageName: string): string {
+  if (!status) return `Preparing ${languageName} subtitles…`;
+  switch (status.state) {
+    case "translating": {
+      const percent = status.total ? Math.floor((100 * status.translated) / status.total) : 0;
+      return `Translating subtitles… ${percent}%`;
+    }
+    case "unavailable":
+      return "SVT has no subtitles for this video";
+    case "failed":
+      return `Subtitles failed: ${status.error ?? "unknown error"}`;
+    default:
+      return "";
+  }
+}
+
+/** Streams a video from SVT with translated subtitles drawn on top. */
+export class PlayerView implements View {
+  readonly element: HTMLElement;
+  readonly video: HTMLVideoElement;
+  readonly subtitleBox: HTMLElement;
+  private readonly notice: HTMLElement;
+  private readonly osd: HTMLElement;
+  private readonly osdTime: HTMLElement;
+  private readonly osdBar: HTMLElement;
+  private readonly track = new CueTrack();
+  private stream: StreamHandle | null = null;
+  private loader: SubtitleLoader | null = null;
+  private ticker: number | undefined;
+  private osdTimer: number | undefined;
+  private subtitlesOn: boolean;
+  private language: string;
+  private hasSubtitles = false;
+  private readonly menu: SubtitleMenu;
+  private status: SubtitleStatus | null = null;
+  private failed = false;
+  private destroyed = false;
+  private noticeTimer: number | undefined;
+
+  constructor(
+    private readonly ctx: AppContext,
+    private readonly item: Item,
+    private readonly attach: AttachStream,
+    private readonly languages: () => Language[],
+  ) {
+    this.subtitlesOn = ctx.settings().subtitlesOn;
+    this.language = ctx.settings().language;
+    this.menu = new SubtitleMenu((code) => this.choose(code));
+    this.video = h("video", { class: "player__video" });
+    this.video.autoplay = true;
+    this.subtitleBox = h("div", { class: "player__subtitles" });
+    this.notice = h("div", { class: "player__notice" });
+    this.osdTime = h("span", { class: "osd__time" });
+    this.osdBar = h("div", { class: "osd__fill" });
+    this.osd = h(
+      "div",
+      { class: "player__osd" },
+      h("div", { class: "osd__title", text: this.title() }),
+      h("div", { class: "osd__bar" }, this.osdBar),
+      this.osdTime,
+      h("div", { class: "osd__hint", text: "Up/Down: subtitle menu · Left/Right: 10 s · Rewind/Forward: 30 s · Yellow (S): subtitles on/off" }),
+    );
+    this.element = h(
+      "div",
+      { class: "view view--player" },
+      this.video,
+      this.osd,
+      this.subtitleBox,
+      this.notice,
+      this.menu.element,
+    );
+  }
+
+  private title(): string {
+    const item = this.item;
+    return item.kind === "episode" && item.show_title ? `${item.show_title} – ${item.title}` : item.title;
+  }
+
+  onShow(): void {
+    if (!this.stream && !this.failed) void this.begin();
+    this.ticker = window.setInterval(() => this.render(), TICK_MS);
+  }
+
+  onHide(): void {
+    window.clearInterval(this.ticker);
+    this.video.pause();
+  }
+
+  destroy(): void {
+    this.destroyed = true;
+    window.clearTimeout(this.osdTimer);
+    window.clearTimeout(this.noticeTimer);
+    this.loader?.stop();
+    this.stream?.destroy();
+  }
+
+  private async begin(): Promise<void> {
+    const videoId = this.item.video_id;
+    if (!videoId) return this.fail("Nothing to play here.");
+    this.setNotice("Loading…");
+    let playback;
+    try {
+      playback = await this.ctx.api.playback(videoId);
+    } catch (e) {
+      if (this.destroyed) return;
+      return this.fail(`Could not load the video: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (playback.drm) return this.fail("This video is copy-protected (DRM) and can't be played here.");
+    if (!playback.stream_url) return this.fail("SVT has no stream for this video right now.");
+    if (this.destroyed) return;
+    this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
+    this.showOsd();
+    this.hasSubtitles = playback.has_subtitles;
+    if (!this.hasSubtitles) {
+      this.setNotice("SVT has no subtitles for this video", 6000);
+      return;
+    }
+    if (this.subtitlesOn) await this.load(this.language);
+  }
+
+  private languageName(code: string): string {
+    if (code === ORIGINAL) return "Swedish";
+    return this.languages().find((language) => language.code === code)?.name ?? code;
+  }
+
+  /** Replaces the subtitles on screen with `code`'s, translating them if needed. */
+  private async load(code: string): Promise<void> {
+    const videoId = this.item.video_id;
+    if (!videoId || this.destroyed || this.failed) return;
+    this.loader?.stop();
+    this.language = code;
+    this.status = null;
+    this.track.set([]);
+    this.render();
+    this.loader = new SubtitleLoader(
+      this.ctx.api,
+      videoId,
+      code,
+      (status) => this.onSubtitles(status),
+      (message) => this.setNotice(`Subtitles unavailable: ${message}`, 8000),
+    );
+    this.setNotice(subtitleNotice(null, this.languageName(code)));
+    await this.loader.start();
+  }
+
+  private choose(code: string | null): void {
+    if (code === null) {
+      this.setSubtitlesOn(false);
+      return;
+    }
+    this.subtitlesOn = true;
+    this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: true, language: code });
+    const stuck = this.status?.state === "failed" || this.status?.state === "unavailable";
+    if (code !== this.language || this.loader === null || stuck) void this.load(code);
+    else this.render();
+  }
+
+  private setSubtitlesOn(on: boolean): void {
+    this.subtitlesOn = on;
+    this.ctx.saveSettings({ ...this.ctx.settings(), subtitlesOn: on });
+    this.setNotice(on ? "Subtitles on" : "Subtitles off", 2000);
+    if (!on) {
+      this.loader?.stop();
+      this.loader = null;
+    }
+    if (on && this.loader === null && this.hasSubtitles) void this.load(this.language);
+    this.render();
+  }
+
+  onSubtitles(status: SubtitleStatus): void {
+    if (this.failed) return;
+    this.status = status;
+    this.track.set(status.cues);
+    const notice = subtitleNotice(status, this.languageName(this.language));
+    this.setNotice(notice, status.state === "translating" ? undefined : 8000);
+    this.render();
+  }
+
+  private fail(message: string): void {
+    this.failed = true;
+    this.loader?.stop();
+    this.stream?.destroy();
+    this.stream = null;
+    this.setNotice(`${message} Press Back to return.`);
+  }
+
+  private setNotice(text: string, hideAfterMs?: number): void {
+    window.clearTimeout(this.noticeTimer);
+    this.notice.textContent = text;
+    this.notice.hidden = !text;
+    if (hideAfterMs) {
+      this.noticeTimer = window.setTimeout(() => (this.notice.hidden = true), hideAfterMs);
+    }
+  }
+
+  render(): void {
+    const text = this.subtitlesOn ? this.track.textAt(this.video.currentTime * 1000) : "";
+    if (this.subtitleBox.textContent !== text) this.subtitleBox.textContent = text;
+    this.subtitleBox.hidden = !text;
+    const duration = Number.isFinite(this.video.duration) ? this.video.duration : 0;
+    this.osdTime.textContent = `${formatClock(this.video.currentTime)} / ${formatClock(duration)}`;
+    this.osdBar.style.width = duration ? `${(100 * this.video.currentTime) / duration}%` : "0%";
+  }
+
+  private showOsd(): void {
+    this.osd.hidden = false;
+    window.clearTimeout(this.osdTimer);
+    this.osdTimer = window.setTimeout(() => {
+      if (!this.video.paused) this.osd.hidden = true;
+    }, OSD_MS);
+  }
+
+  private seek(seconds: number): void {
+    const duration = Number.isFinite(this.video.duration) ? this.video.duration : Infinity;
+    this.video.currentTime = Math.max(0, Math.min(this.video.currentTime + seconds, duration - 1));
+  }
+
+  onAction(action: Action): boolean {
+    if (this.menu.isOpen && this.menu.onAction(action)) return true;
+    if (action === "back") return false;
+    if (this.failed) return true;
+    switch (action) {
+      case "up":
+      case "down":
+        if (this.hasSubtitles) {
+          this.menu.open(subtitleChoices(this.languages(), this.language), this.subtitlesOn ? this.language : null);
+          return true;
+        }
+        break;
+      case "enter":
+      case "playPause":
+        if (this.video.paused) void this.video.play();
+        else this.video.pause();
+        break;
+      case "play":
+        void this.video.play();
+        break;
+      case "pause":
+        this.video.pause();
+        break;
+      case "left":
+        this.seek(-SEEK_SMALL_S);
+        break;
+      case "right":
+        this.seek(SEEK_SMALL_S);
+        break;
+      case "rewind":
+        this.seek(-SEEK_LARGE_S);
+        break;
+      case "forward":
+        this.seek(SEEK_LARGE_S);
+        break;
+      case "subtitles":
+        this.setSubtitlesOn(!this.subtitlesOn);
+        break;
+      case "stop":
+        this.ctx.router.back();
+        return true;
+      default:
+        break;
+    }
+    this.showOsd();
+    this.render();
+    return true;
+  }
+
+  get subtitleStatus(): SubtitleStatus | null {
+    return this.status;
+  }
+}

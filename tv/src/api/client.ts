@@ -1,0 +1,93 @@
+import type {
+  Category,
+  Details,
+  Item,
+  Playback,
+  Row,
+  ServerConfig,
+  SubtitleStatus,
+} from "./types";
+
+export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/** Talks to the svtsubs backend on the Raspberry Pi. */
+export class ApiClient {
+  private readonly baseUrl: string;
+
+  constructor(
+    baseUrl: string,
+    private readonly fetchFn: FetchFn = (url, init) => fetch(url, init),
+  ) {
+    this.baseUrl = baseUrl.replace(/\/+$/, "");
+  }
+
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    let response: Response;
+    try {
+      response = await this.fetchFn(this.baseUrl + path, init);
+    } catch (e) {
+      throw new ApiError(`Cannot reach the server at ${this.baseUrl}`, 0);
+    }
+    if (!response.ok) {
+      let detail = response.statusText || `HTTP ${response.status}`;
+      try {
+        const body = (await response.json()) as { detail?: unknown };
+        if (typeof body.detail === "string") detail = body.detail;
+      } catch {
+        // Not JSON; keep the status text.
+      }
+      throw new ApiError(detail, response.status);
+    }
+    return (await response.json()) as T;
+  }
+
+  config(): Promise<ServerConfig> {
+    return this.request("/api/config");
+  }
+
+  start(): Promise<Row[]> {
+    return this.request("/api/catalog/start");
+  }
+
+  categories(): Promise<Category[]> {
+    return this.request("/api/catalog/categories");
+  }
+
+  category(id: string): Promise<Row[]> {
+    return this.request(`/api/catalog/categories/${encodeURIComponent(id)}`);
+  }
+
+  search(query: string): Promise<Item[]> {
+    return this.request(`/api/catalog/search?q=${encodeURIComponent(query)}`);
+  }
+
+  details(path: string): Promise<Details> {
+    return this.request(`/api/catalog/details?path=${encodeURIComponent(path)}`);
+  }
+
+  playback(videoId: string): Promise<Playback> {
+    return this.request(`/api/playback/${encodeURIComponent(videoId)}`);
+  }
+
+  startSubtitles(videoId: string, language: string): Promise<SubtitleStatus> {
+    return this.request(this.subtitlePath(videoId, language), { method: "POST" });
+  }
+
+  subtitleStatus(videoId: string, language: string): Promise<SubtitleStatus> {
+    return this.request(this.subtitlePath(videoId, language));
+  }
+
+  private subtitlePath(videoId: string, language: string): string {
+    return `/api/subtitles/${encodeURIComponent(videoId)}/${encodeURIComponent(language)}`;
+  }
+}

@@ -1,0 +1,15 @@
+import type { ApiClient } from "./api/client";
+import type { Item } from "./api/types";
+import type { Settings } from "./settings";
+import type { Router } from "./ui/router";
+
+/** What every view may use; built once in main.ts. */
+export interface AppContext {
+  api: ApiClient;
+  router: Router;
+  settings(): Settings;
+  saveSettings(settings: Settings): void;
+  toast(message: string): void;
+  /** Opens a show's page, or plays an episode, movie or clip. */
+  openItem(item: Item): void;
+}

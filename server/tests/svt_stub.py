@@ -40,6 +40,8 @@ def handler(request: httpx.Request) -> httpx.Response:
                 "Search": "search_bron.json",
             }[name]
         return httpx.Response(200, json=load_json(fixture))
+    if url == "https://api.svt.se/video/gone404":
+        return httpx.Response(503)
     if url.startswith("https://api.svt.se/video/"):
         return httpx.Response(200, json=video_json(url.rsplit("/", 1)[1]))
     if url.endswith(".vtt"):

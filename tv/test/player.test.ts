@@ -1,0 +1,344 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PlayerView, subtitleNotice } from "../src/player/player";
+import type { AttachStream } from "../src/player/stream";
+import { context, fakeApi, flush, item, status } from "./helpers";
+
+const LANGS = [
+  { code: "en", name: "English", native_name: "English" },
+  { code: "zh-Hans", name: "Chinese", native_name: "简体中文" },
+];
+
+const playback = {
+  video_id: "v1",
+  title: "Bron",
+  episode_title: "Avsnitt 1",
+  stream_url: "https://cdn/v1.m3u8",
+  drm: false,
+  live: false,
+  has_subtitles: true,
+  duration_s: 3000,
+};
+
+interface FakeAttach {
+  attach: AttachStream;
+  urls: string[];
+  destroyed: number;
+  fatal?: (message: string) => void;
+}
+
+function fakeAttach(): FakeAttach {
+  const fake: FakeAttach = {
+    urls: [],
+    destroyed: 0,
+    attach: (_video, url, onFatal) => {
+      fake.urls.push(url);
+      fake.fatal = onFatal;
+      return { destroy: () => void (fake.destroyed += 1) };
+    },
+  };
+  return fake;
+}
+
+function setTime(video: HTMLVideoElement, seconds: number, duration = 3000): void {
+  Object.defineProperty(video, "currentTime", { value: seconds, writable: true, configurable: true });
+  Object.defineProperty(video, "duration", { value: duration, configurable: true });
+}
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => undefined);
+});
+afterEach(() => vi.restoreAllMocks());
+
+describe("PlayerView", () => {
+  it("streams from SVT and draws translated subtitles at the current time", async () => {
+    const { api, calls } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/zh-Hans": status() });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api, { language: "zh-Hans" }), item(), attach.attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    expect(attach.urls).toEqual(["https://cdn/v1.m3u8"]);
+    expect(calls).toContain("POST /api/subtitles/v1/zh-Hans");
+    setTime(player.video, 3.5);
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Goodbye\nfor now");
+    setTime(player.video, 2.5);
+    player.render();
+    expect(player.subtitleBox.hidden).toBe(true);
+
+    player.onHide();
+    player.destroy();
+    expect(attach.destroyed).toBe(1);
+  });
+
+  it("refuses DRM videos without attaching a stream", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, drm: true } });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    expect(attach.urls).toEqual([]);
+    expect(player.element.textContent).toContain("copy-protected");
+    expect(player.onAction("back")).toBe(false);
+    player.onHide();
+  });
+
+  it("plays without subtitles when SVT has none", async () => {
+    const { api, calls } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+    expect(player.element.textContent).toContain("SVT has no subtitles");
+    player.onHide();
+  });
+
+  it("seeks, toggles play and subtitles from the remote", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
+    const ctx = context(api);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    setTime(player.video, 100);
+    const play = vi.spyOn(player.video, "play").mockResolvedValue();
+    const pause = vi.spyOn(player.video, "pause").mockImplementation(() => undefined);
+
+    player.onAction("right");
+    expect(player.video.currentTime).toBe(110);
+    player.onAction("rewind");
+    expect(player.video.currentTime).toBe(80);
+    player.onAction("left");
+    player.onAction("left");
+    player.onAction("rewind");
+    player.onAction("rewind");
+    expect(player.video.currentTime).toBe(0);
+
+    Object.defineProperty(player.video, "paused", { value: true, configurable: true });
+    player.onAction("enter");
+    expect(play).toHaveBeenCalled();
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    player.onAction("playPause");
+    expect(pause).toHaveBeenCalled();
+
+    setTime(player.video, 1.5);
+    player.onAction("subtitles");
+    expect(player.subtitleBox.textContent).toBe("");
+    expect(ctx.settings().subtitlesOn).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("shows partial translations as they arrive", async () => {
+    const partial = status({ state: "translating", total: 10, translated: 1, cues: status().cues.slice(0, 1) });
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": partial });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    expect(player.element.textContent).toContain("Translating subtitles… 10%");
+    setTime(player.video, 1.2);
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("reports fatal stream errors", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
+    player.onShow();
+    await flush();
+
+    attach.fatal?.("Playback failed (manifestLoadError)");
+    expect(player.element.textContent).toContain("manifestLoadError");
+    expect(attach.destroyed).toBe(1);
+    player.onHide();
+  });
+});
+
+describe("PlayerView teardown", () => {
+  it("does not start a stream when closed while loading", async () => {
+    let release: (value: unknown) => void = () => undefined;
+    const { api, calls } = fakeApi({ "/api/playback/v1": () => new Promise((r) => (release = r)) });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
+    player.onShow();
+    await flush();
+    player.onHide();
+    player.destroy();
+    release(playback);
+    await flush();
+
+    expect(attach.urls).toEqual([]);
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+  });
+
+  it("keeps the failure message once playback fails", async () => {
+    const { api } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": status({ state: "translating", total: 10, translated: 1 }),
+    });
+    const attach = fakeAttach();
+    const player = new PlayerView(context(api), item(), attach.attach, () => LANGS);
+    player.onShow();
+    await flush();
+    attach.fatal?.("Playback failed (bufferAppendError)");
+    player.onSubtitles(status({ state: "translating", total: 10, translated: 5 }));
+
+    expect(player.element.textContent).toContain("bufferAppendError");
+    expect(player.element.textContent).not.toContain("50%");
+    player.onHide();
+    player.destroy();
+  });
+});
+
+describe("subtitle menu", () => {
+  async function playing(settings = {}) {
+    const { api, calls } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": status(),
+      "/api/subtitles/v1/zh-Hans": status({ language: "zh-Hans", cues: [{ start_ms: 1000, end_ms: 2000, text: "你好" }] }),
+      "/api/subtitles/v1/sv": status({ language: "sv", cues: [{ start_ms: 1000, end_ms: 2000, text: "Hej" }] }),
+    });
+    const ctx = context(api, settings);
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    setTime(player.video, 1.5);
+    return { player, ctx, calls };
+  }
+
+  const menuItems = (player: PlayerView) =>
+    [...player.element.querySelectorAll(".menu__item")].map((e) => e.textContent);
+
+  it("lists off, original and the translation languages, marking the current one", async () => {
+    const { player } = await playing();
+
+    player.onAction("down");
+
+    expect(menuItems(player)).toEqual(["Off", "Svenska (original)", "English", "简体中文"]);
+    expect(player.element.querySelector(".is-selected")?.textContent).toBe("English");
+    expect(player.element.querySelector(".menu__item.is-focused")?.textContent).toBe("English");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("switches language mid-video and remembers it", async () => {
+    const { player, ctx, calls } = await playing();
+
+    player.onAction("down");
+    player.onAction("down");
+    player.onAction("enter");
+    await flush();
+    player.render();
+
+    expect(calls).toContain("POST /api/subtitles/v1/zh-Hans");
+    expect(player.subtitleBox.textContent).toBe("你好");
+    expect(ctx.settings().language).toBe("zh-Hans");
+    expect(player.element.querySelector(".player__menu")?.hasAttribute("hidden")).toBe(true);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("can show SVT's original Swedish or turn subtitles off", async () => {
+    const { player, ctx } = await playing();
+
+    player.onAction("up");
+    player.onAction("up");
+    player.onAction("enter");
+    await flush();
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("Hej");
+
+    player.onAction("up");
+    player.onAction("up");
+    player.onAction("enter");
+    player.render();
+    expect(player.subtitleBox.textContent).toBe("");
+    expect(ctx.settings().subtitlesOn).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("closes with Back without leaving the player, and swallows keys while open", async () => {
+    const { player } = await playing();
+    const seekBefore = player.video.currentTime;
+
+    player.onAction("down");
+    expect(player.onAction("left")).toBe(true);
+    expect(player.video.currentTime).toBe(seekBefore);
+    expect(player.onAction("back")).toBe(true);
+    expect(player.onAction("back")).toBe(false);
+    player.onHide();
+    player.destroy();
+  });
+
+  it("retries a failed translation when the same language is picked again", async () => {
+    let fail = true;
+    const { api, calls } = fakeApi({
+      "/api/playback/v1": playback,
+      "/api/subtitles/v1/en": () => (fail ? status({ state: "failed", cues: [], error: "bad key" }) : status()),
+    });
+    const player = new PlayerView(context(api), item(), fakeAttach().attach, () => LANGS);
+    player.onShow();
+    await flush();
+    expect(player.element.textContent).toContain("bad key");
+
+    fail = false;
+    player.onAction("down");
+    player.onAction("enter");
+    await flush();
+    setTime(player.video, 1.5);
+    player.render();
+
+    expect(calls.filter((c) => c === "POST /api/subtitles/v1/en")).toHaveLength(2);
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    player.onHide();
+    player.destroy();
+  });
+
+  it("offers the current language even before the list has loaded, and lets Stop through", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": playback, "/api/subtitles/v1/en": status() });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back");
+    const player = new PlayerView(ctx, item(), fakeAttach().attach, () => []);
+    player.onShow();
+    await flush();
+
+    player.onAction("down");
+    expect(player.element.querySelector(".menu__item.is-focused")?.textContent).toBe("en");
+    player.onAction("stop");
+    expect(back).toHaveBeenCalled();
+    player.onHide();
+    player.destroy();
+  });
+
+  it("doesn't translate while subtitles are off until they are turned on", async () => {
+    const { player, calls } = await playing({ subtitlesOn: false });
+    expect(calls.some((c) => c.includes("/api/subtitles"))).toBe(false);
+
+    player.onAction("subtitles");
+    await flush();
+    player.render();
+
+    expect(calls).toContain("POST /api/subtitles/v1/en");
+    expect(player.subtitleBox.textContent).toBe("Hello");
+    player.onHide();
+    player.destroy();
+  });
+});
+
+describe("subtitleNotice", () => {
+  it.each([
+    [null, "Preparing English subtitles…"],
+    [status({ state: "translating", total: 0, translated: 0 }), "Translating subtitles… 0%"],
+    [status({ state: "unavailable" }), "SVT has no subtitles for this video"],
+    [status({ state: "failed", error: "bad key" }), "Subtitles failed: bad key"],
+    [status(), ""],
+  ])("%#", (value, expected) => {
+    expect(subtitleNotice(value, "English")).toBe(expected);
+  });
+});

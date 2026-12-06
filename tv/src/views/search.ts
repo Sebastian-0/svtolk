@@ -1,0 +1,124 @@
+import type { AppContext } from "../app";
+import type { Item } from "../api/types";
+import type { Action } from "../input/keys";
+import { itemCard } from "../ui/card";
+import { h } from "../ui/dom";
+import { RowsBrowser } from "../ui/rows";
+import type { View } from "../ui/router";
+
+const COLUMNS = 5;
+const DEBOUNCE_MS = 600;
+
+/** A text field (the TV shows its own keyboard) above a grid of results. */
+export class SearchView implements View {
+  readonly element: HTMLElement;
+  readonly input: HTMLInputElement;
+  private readonly results: RowsBrowser;
+  private readonly status: HTMLElement;
+  private items: Item[] = [];
+  private inResults = false;
+  private timer: number | undefined;
+  private generation = 0;
+
+  constructor(
+    private readonly ctx: AppContext,
+    private readonly debounceMs = DEBOUNCE_MS,
+  ) {
+    this.input = h("input", { class: "search__input", attrs: { type: "search", placeholder: "Search SVT Play" } });
+    this.status = h("p", { class: "status", text: "Type to search." });
+    this.results = new RowsBrowser((row, col) => {
+      const item = this.items[row * COLUMNS + col];
+      if (item) this.ctx.openItem(item);
+    });
+    this.element = h(
+      "div",
+      { class: "view view--search" },
+      h("h1", { class: "page-title", text: "Search" }),
+      this.input,
+      this.status,
+      this.results.element,
+    );
+    this.input.addEventListener("input", () => this.scheduleSearch());
+    this.input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        this.input.blur();
+        void this.search();
+      }
+    });
+  }
+
+  onShow(): void {
+    this.setFocusOnInput(true);
+  }
+
+  destroy(): void {
+    window.clearTimeout(this.timer);
+  }
+
+  onAction(action: Action): boolean {
+    if (!this.inResults) {
+      if (action === "back" && document.activeElement === this.input) {
+        this.input.blur();
+        return true;
+      }
+      if (action === "enter") {
+        this.input.focus();
+        return true;
+      }
+      if (action === "down" && this.items.length) {
+        this.setFocusOnInput(false);
+        return true;
+      }
+      return action !== "back" && document.activeElement === this.input;
+    }
+    if (action === "up" && this.results.position?.row === 0) {
+      this.setFocusOnInput(true);
+      return true;
+    }
+    return this.results.onAction(action);
+  }
+
+  async search(): Promise<void> {
+    window.clearTimeout(this.timer);
+    const query = this.input.value.trim();
+    const generation = ++this.generation;
+    if (!query) {
+      this.show([], "Type to search.");
+      return;
+    }
+    this.status.textContent = "Searching…";
+    this.status.hidden = false;
+    try {
+      const items = await this.ctx.api.search(query);
+      if (generation !== this.generation) return;
+      this.show(items, items.length ? "" : `Nothing found for “${query}”.`);
+    } catch (e) {
+      if (generation !== this.generation) return;
+      this.show([], `Search failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  private scheduleSearch(): void {
+    window.clearTimeout(this.timer);
+    this.timer = window.setTimeout(() => void this.search(), this.debounceMs);
+  }
+
+  private show(items: Item[], message: string): void {
+    this.items = items;
+    const rows = [];
+    for (let i = 0; i < items.length; i += COLUMNS) {
+      rows.push({ cards: items.slice(i, i + COLUMNS).map(itemCard) });
+    }
+    this.results.setRows(rows);
+    this.status.textContent = message;
+    this.status.hidden = !message;
+    if (!items.length) this.setFocusOnInput(true);
+  }
+
+  private setFocusOnInput(onInput: boolean): void {
+    this.inResults = !onInput;
+    this.input.classList.toggle("is-focused", onInput);
+    this.results.element.classList.toggle("is-inactive", onInput);
+    if (!onInput) this.input.blur();
+  }
+}

@@ -1,0 +1,49 @@
+export interface Settings {
+  serverUrl: string;
+  language: string;
+  subtitlesOn: boolean;
+}
+
+const KEY = "svt-tv-settings";
+
+export class SettingsStore {
+  constructor(
+    private readonly storage: Pick<Storage, "getItem" | "setItem"> | null,
+    private readonly defaults: Settings,
+  ) {}
+
+  load(): Settings {
+    try {
+      const raw = this.storage?.getItem(KEY);
+      if (raw) return { ...this.defaults, ...(JSON.parse(raw) as Partial<Settings>) };
+    } catch {
+      // Unreadable storage; fall back to defaults.
+    }
+    return { ...this.defaults };
+  }
+
+  save(settings: Settings): void {
+    try {
+      this.storage?.setItem(KEY, JSON.stringify(settings));
+    } catch {
+      // Storage full or blocked; settings last until the app closes.
+    }
+  }
+}
+
+/**
+ * When the app is served by the Pi (browser testing), the Pi is its own origin.
+ * Installed on the TV it runs from local files and must be told the address.
+ */
+export function defaultServerUrl(location: Pick<Location, "protocol" | "origin">): string {
+  return location.protocol.startsWith("http") ? location.origin : "";
+}
+
+export function normalizeServerUrl(input: string): string {
+  let value = input.trim().replace(/\/+$/, "");
+  if (!value) return "";
+  if (!/^https?:\/\//i.test(value)) value = `http://${value}`;
+  const url = new URL(value);
+  if (!/^https?:\/\/[^/]+:\d+/i.test(value)) url.port = "8000";
+  return url.origin;
+}
