@@ -1,4 +1,5 @@
 import type { AppContext } from "../app";
+import { ApiError } from "../api/client";
 import type { Item, Language, SubtitleStatus } from "../api/types";
 import type { Action } from "../input/keys";
 import type { Page } from "../looks/look";
@@ -14,6 +15,7 @@ import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
 import { type KeyIcon, keyIcon } from "./keyIcons";
 import { languageName, t } from "../i18n";
+import { nextEpisodes } from "../views/screens";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -25,6 +27,9 @@ const AUTO_RETRY_AFTER_S = 15;
 const MAX_AUTO_RETRIES = 2;
 const FAILURE_CLOSE_S = 15;
 const NO_SUBTITLES_CLOSE_S = 8;
+const SAVE_EVERY_MS = 10_000;
+/** How long Start over is offered after resuming, and how long it can then be undone. */
+const RESTART_OFFER_S = 10;
 
 /** Streams a video from SVT with translated subtitles drawn on top. */
 export class PlayerView implements View {
@@ -34,7 +39,16 @@ export class PlayerView implements View {
   readonly subtitleBox: HTMLElement;
   private readonly notice: HTMLElement;
   private readonly skip: HTMLElement;
-  private skipAction: "intro" | "next" | null = null;
+  private skipAction: "intro" | "next" | "restart" | "undoRestart" | null = null;
+  /** Where playback resumed, while Start over is offered. */
+  private resumedFrom: number | null = null;
+  /** Where Start over jumped from, while it can be undone. */
+  private restartedFrom: number | null = null;
+  private live = false;
+  private lastSaved = 0;
+  private startAt = 0;
+  /** Playback has reached where it started; until then the video's time is 0, not that. */
+  private arrived = false;
   private readonly osd: HTMLElement;
   private readonly osdTime: HTMLElement;
   private readonly osdBar: HTMLElement;
@@ -64,7 +78,7 @@ export class PlayerView implements View {
     private readonly attach: AttachStream,
     private readonly languages: () => Language[],
     dialogTimers?: Timers,
-    private readonly following: Item[] = [],
+    private following: Item[] = [],
   ) {
     this.page = { kind: "player", title: this.title() };
     this.subtitlesOn = ctx.settings().subtitlesOn;
@@ -157,6 +171,7 @@ export class PlayerView implements View {
   onHide(): void {
     window.clearInterval(this.ticker);
     this.video.pause();
+    this.saveProgress();
   }
 
   destroy(): void {
@@ -178,12 +193,18 @@ export class PlayerView implements View {
       playback = await this.ctx.api.playback(videoId);
     } catch (e) {
       if (this.destroyed) return;
+      if (e instanceof ApiError && e.status === 404) this.ctx.history.forget(this.item);
       return this.fail(t("videoLoadFailed", { error: e instanceof Error ? e.message : String(e) }));
     }
     if (playback.drm) return this.fail(t("videoDrm"));
     if (!playback.stream_url) return this.fail(t("noStream"));
     if (this.destroyed) return;
-    this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message));
+    this.live = playback.live;
+    this.startAt = this.live ? 0 : this.ctx.history.resumeAt(this.item);
+    if (this.startAt > 0) this.resumedFrom = this.startAt;
+    this.stream = this.attach(this.video, playback.stream_url, (message) => this.fail(message), this.startAt);
+    this.lastSaved = Date.now();
+    if (this.following.length === 0) void this.findFollowing();
     this.setNotice("");
     this.showOsd();
     this.hasSubtitles = playback.has_subtitles;
@@ -339,12 +360,38 @@ export class PlayerView implements View {
     }
   }
 
+  /** Started where the next episodes weren't known, such as the start page: looks them up on the show's page. */
+  private async findFollowing(): Promise<void> {
+    const showPath = this.item.kind === "episode" ? this.item.show_path : null;
+    if (!showPath) return;
+    try {
+      const details = await this.ctx.api.details(showPath);
+      for (const season of details.seasons) {
+        const index = season.episodes.findIndex((e) => e.id === this.item.id);
+        if (index >= 0 && this.following.length === 0) this.following = nextEpisodes(season.episodes, index);
+      }
+    } catch {
+      // Without them there is just no Next episode.
+    }
+  }
+
   private next(): Item | null {
     const next = this.following[0];
     return next && !next.drm && !airsAt(next) ? next : null;
   }
 
-  /** Offers Skip intro during a marked intro, and Next episode once the credits start. */
+  /** Remembers how far this got, so it can be resumed and shows as watched. */
+  private saveProgress(finished = false): void {
+    if (this.stream === null || this.failed || this.live || !this.arrived) return;
+    const duration = Number.isFinite(this.video.duration) && this.video.duration > 0 ? this.video.duration : (this.item.duration_s ?? 0);
+    this.ctx.history.record(this.item, this.following, this.video.currentTime, duration, finished);
+    this.lastSaved = Date.now();
+  }
+
+  /**
+   * Offers Start over just after resuming, then a way back in case it was pressed
+   * by mistake; Skip intro during a marked intro; and Next episode once the credits start.
+   */
   private updateSkip(): void {
     const now = this.video.currentTime;
     const item = this.item;
@@ -352,7 +399,19 @@ export class PlayerView implements View {
     this.skipAction = null;
     const busy = this.menu.isOpen || this.dialog.isOpen || this.message.isOpen;
     const playing = this.stream !== null && !this.failed;
-    if (playing && item.intro_end && now >= (item.intro_start ?? 0) && now < item.intro_end - 1) {
+    if (!this.arrived && this.video.readyState >= HTMLMediaElement.HAVE_METADATA && now >= this.startAt - 1) {
+      this.arrived = true;
+    }
+    const offset = this.resumedFrom === null ? 0 : now - this.resumedFrom;
+    if (this.arrived && (offset < -1 || offset >= RESTART_OFFER_S)) this.resumedFrom = null;
+    if (this.restartedFrom !== null && now >= RESTART_OFFER_S) this.restartedFrom = null;
+    if (playing && this.arrived && this.resumedFrom !== null) {
+      this.skipAction = "restart";
+      label = t("startOver");
+    } else if (playing && this.restartedFrom !== null) {
+      this.skipAction = "undoRestart";
+      label = t("backTo", { time: formatClock(this.restartedFrom) });
+    } else if (playing && item.intro_end && now >= (item.intro_start ?? 0) && now < item.intro_end - 1) {
       this.skipAction = "intro";
       label = t("skipIntro");
     } else if (playing && item.credits_at && now >= item.credits_at && this.next()) {
@@ -369,7 +428,16 @@ export class PlayerView implements View {
   }
 
   private useSkip(): void {
-    if (this.skipAction === "intro" && this.item.intro_end) {
+    if (this.skipAction === "restart" && this.resumedFrom !== null) {
+      this.restartedFrom = this.resumedFrom;
+      this.resumedFrom = null;
+      this.video.currentTime = 0;
+      this.render();
+    } else if (this.skipAction === "undoRestart" && this.restartedFrom !== null) {
+      this.video.currentTime = this.restartedFrom;
+      this.restartedFrom = null;
+      this.render();
+    } else if (this.skipAction === "intro" && this.item.intro_end) {
       this.video.currentTime = this.item.intro_end;
       this.render();
     } else if (this.skipAction === "next") {
@@ -378,8 +446,10 @@ export class PlayerView implements View {
   }
 
   private playNext(): void {
+    if (this.destroyed) return;
+    this.saveProgress(true);
     const next = this.next();
-    if (!next || this.destroyed) return;
+    if (!next) return;
     this.ctx.router.replace(new PlayerView(this.ctx, next, this.attach, this.languages, undefined, this.following.slice(1)));
   }
 
@@ -391,6 +461,7 @@ export class PlayerView implements View {
     this.osdTime.textContent = `${formatClock(this.video.currentTime)} / ${formatClock(duration)}`;
     this.osdBar.style.width = duration ? `${(100 * this.video.currentTime) / duration}%` : "0%";
     this.updateSkip();
+    if (!this.video.paused && Date.now() - this.lastSaved >= SAVE_EVERY_MS) this.saveProgress();
   }
 
   /** The top bar shows along with the controls, so it doesn't cover the picture while watching. */

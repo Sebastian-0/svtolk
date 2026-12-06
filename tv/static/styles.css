@@ -67,6 +67,13 @@ html, body {
 .card--blocked .card__image img { filter: grayscale(1) brightness(0.45); }
 .card--blocked .card__title, .card--blocked .card__subtitle { color: var(--muted); }
 .card--upcoming .card__badge { background: #3d7bd9; }
+.card__seen {
+  position: absolute; top: 0.5rem; left: 0.5rem;
+  padding: 0.15rem 0.5rem; border-radius: 0.3rem;
+  background: rgba(15, 18, 21, 0.85); color: var(--accent); font-size: 0.85rem; font-weight: 700;
+}
+.card__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 0.35rem; background: rgba(255, 255, 255, 0.3); }
+.card__progress-fill { height: 100%; background: var(--accent); }
 .card__badge {
   position: absolute; top: 0.5rem; right: 0.5rem;
   padding: 0.15rem 0.5rem; border-radius: 0.3rem;
@@ -86,7 +93,9 @@ html, body {
 .details.is-focused .details__image { outline: 0.3rem solid var(--focus); outline-offset: 0.3rem; }
 .details.is-focused .page-title { text-decoration: underline 0.2rem var(--focus); text-underline-offset: 0.4rem; }
 /* Hidden rather than removed, so the header keeps its height as focus comes and goes. */
-.details__hint { display: flex; align-items: center; gap: 0.5rem; margin: 1rem 0 0; font-size: 1.1rem; color: var(--muted); visibility: hidden; }
+.details__hint { display: flex; align-items: center; gap: 2rem; margin: 1rem 0 0; font-size: 1.1rem; color: var(--muted); visibility: hidden; }
+.details__hint-item { display: inline-flex; align-items: center; gap: 0.5rem; }
+.details__hint-play { color: var(--text); font-weight: 600; }
 .details__hint .osd__icon { height: 0.7em; }
 .details.is-focused .details__hint { visibility: visible; }
 

@@ -6,6 +6,8 @@ import { indexOfTapped, isTouch } from "../input/touch";
 
 export interface RowModel {
   title?: string;
+  /** The title is the app's own text, already in the menu language, rather than SVT's. */
+  ownTitle?: boolean;
   cards: CardModel[];
   /** A short row that always fits on screen, so it never slides sideways. */
   fixed?: boolean;
@@ -35,6 +37,8 @@ export interface RowsOptions {
   headerStop?: boolean;
   /** Told whenever focus lands on the header. */
   onHeaderFocus?: () => void;
+  /** OK on the header; returns true when it was used, otherwise OK moves to the rows. */
+  onHeaderEnter?: () => boolean;
 }
 
 interface RenderedRow {
@@ -93,7 +97,7 @@ export class RowsBrowser {
       let title: HTMLElement | null = null;
       if (model.title) {
         title = h("h2", { class: "row__title" });
-        (this.options.svtText ?? plainText)(title, model.title);
+        (model.ownTitle ? plainText : (this.options.svtText ?? plainText))(title, model.title);
       }
       const viewport = h("div", { class: "row__viewport" }, track);
       const element = h("section", { class: model.fixed ? "row row--fixed" : "row" }, title, viewport);
@@ -134,6 +138,11 @@ export class RowsBrowser {
     return this.onHeader ? null : this.grid.position;
   }
 
+  /** The card the rows are entered at from the header, while the header is focused. */
+  enterAt(row: number, col: number): void {
+    if (this.onHeader) this.grid.focus(row, col);
+  }
+
   focus(row: number, col: number): void {
     this.tapped = null;
     this.onHeader = false;
@@ -144,6 +153,7 @@ export class RowsBrowser {
 
   onAction(action: Action): boolean {
     if (this.onHeader) {
+      if (action === "enter" && this.options.onHeaderEnter?.()) return true;
       if ((action !== "down" && action !== "enter") || !this.grid.position) return false;
       this.onHeader = false;
       this.paint();

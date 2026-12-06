@@ -7,6 +7,7 @@ import { Router } from "../src/ui/router";
 import { classic } from "../src/looks/classic";
 import type { Look } from "../src/looks/look";
 import { CatalogTranslator } from "../src/catalog/translator";
+import { WatchHistory } from "../src/history";
 
 export function item(overrides: Partial<Item> = {}): Item {
   return {
@@ -92,6 +93,7 @@ export function context(
     saveSettings: (next) => (current = next),
     toast: (message) => toasts.push(message),
     catalog: new CatalogTranslator(() => api, null),
+    history: new WatchHistory(null),
     openItem: (value) => opened.push(value),
     toasts,
     opened,

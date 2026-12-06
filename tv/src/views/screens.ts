@@ -18,6 +18,17 @@ function itemRows(ctx: AppContext, rows: Row[]): EntryRow[] {
   return rows.map((row) => ({ title: row.name, entries: row.items.map((item) => itemEntry(ctx, item)) }));
 }
 
+function recentRow(ctx: AppContext): EntryRow {
+  return {
+    title: t("recentlyWatched"),
+    ownTitle: true,
+    entries: ctx.history.recent().map((recent) => ({
+      ...itemEntry(ctx, recent.item),
+      select: () => ctx.openItem(recent.item, recent.following),
+    })),
+  };
+}
+
 export function homeView(ctx: AppContext, screens: Screens): BrowseView {
   const menu: EntryRow = {
     fixed: true,
@@ -27,11 +38,13 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
       { card: menuCard(t("settings")), select: screens.settings },
     ],
   };
-  return new BrowseView(async () => [menu, ...itemRows(ctx, await ctx.api.start())], {
+  return new BrowseView(async () => itemRows(ctx, await ctx.api.start()), {
     header: ctx.look.brand(),
     className: "view--home",
     page: { kind: "home", title: t("start") },
     catalog: ctx.catalog,
+    history: ctx.history,
+    compose: (rows) => [menu, recentRow(ctx), ...rows],
   });
 }
 
@@ -61,6 +74,7 @@ export function categoryView(ctx: AppContext, category: Category): BrowseView {
     svtTitle: true,
     page: { kind: "category", title: category.name, id: category.id },
     catalog: ctx.catalog,
+    history: ctx.history,
   });
 }
 
@@ -105,15 +119,34 @@ export function nextEpisodes(episodes: Item[], index: number): Item[] {
   return inOrder ? episodes.slice(index + 1) : [];
 }
 
-/** A show's page: its description and one row of episodes per season. */
+function continueLabel(ctx: AppContext, item: Item): string {
+  if (ctx.history.resumeAt(item) > 0) return t("continueTitle", { title: item.title });
+  if (ctx.history.progress(item)?.finished) return t("watchAgain", { title: item.title });
+  return t("upNext", { title: item.title });
+}
+
+function findEntry(rows: EntryRow[], item: Item): { row: number; col: number } | null {
+  for (const [row, { entries }] of rows.entries()) {
+    const col = entries.findIndex((e) => e.item?.id === item.id);
+    if (col >= 0) return { row, col };
+  }
+  return null;
+}
+
+/**
+ * A show's page: its description and one row of episodes per season. When the
+ * show was watched before, OK on the header continues it.
+ */
 export function showView(ctx: AppContext, show: Item): BrowseView {
   const header = h("header", { class: "details" }, h("h1", { class: "page-title", text: show.title }));
+  const hint = h("p", { class: "details__hint" });
+  let rows: EntryRow[] = [];
+  const continuing = () => (isTouch() ? null : ctx.history.forShow(show.title));
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
       const episodes = details.seasons.some((season) => season.episodes.length > 0);
-      const hint = episodes && !isTouch() ? h("p", { class: "details__hint" }, keyIcon("down"), t("episodesBelow")) : null;
-      fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, hint);
+      fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, episodes && !isTouch() ? hint : null);
       return details.seasons.map((season) => ({
         title: season.name,
         entries: season.episodes.map((episode, i) => episodeEntry(ctx, episode, nextEpisodes(season.episodes, i))),
@@ -125,6 +158,29 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
       page: { kind: "show", title: show.title, id: show.id },
       catalog: ctx.catalog,
       headerStop: true,
+      history: ctx.history,
+      compose: (loaded) => {
+        rows = loaded;
+        const recent = continuing();
+        const below = h("span", { class: "details__hint-item" }, keyIcon("down"), t("episodesBelow"));
+        hint.replaceChildren(
+          ...(recent ? [h("span", { class: "details__hint-item details__hint-play" }, keyIcon("play"), continueLabel(ctx, recent.item))] : []),
+          below,
+        );
+        return loaded;
+      },
+      enterAt: (shown) => {
+        const recent = continuing();
+        return recent ? findEntry(shown, recent.item) : null;
+      },
+      onHeaderEnter: () => {
+        const recent = continuing();
+        if (!recent) return false;
+        const at = findEntry(rows, recent.item);
+        if (at) rows[at.row].entries[at.col].select();
+        else ctx.openItem(recent.item, recent.following);
+        return true;
+      },
     },
   );
 }

@@ -222,6 +222,17 @@ describe("RowsBrowser", () => {
     });
   });
 
+  it("passes SVT's row titles to be translated, but not the app's own", () => {
+    const svtText = vi.fn((element: HTMLElement, text: string) => void (element.textContent = text));
+    const browser = new RowsBrowser(() => undefined, null, { svtText });
+    browser.setRows([
+      { title: "Populärt", cards: [] },
+      { title: "Recently watched", ownTitle: true, cards: [] },
+    ]);
+    expect(svtText.mock.calls.map((c) => c[1])).toEqual(["Populärt"]);
+    expect(browser.element.textContent).toContain("Recently watched");
+  });
+
   it("never slides a fixed row sideways", () => {
     const browser = new RowsBrowser(() => undefined);
     browser.setRows([{ cards: [{ title: "a" }, { title: "b" }, { title: "c" }], fixed: true }]);
@@ -433,6 +444,84 @@ describe("screens", () => {
     await flush();
 
     expect(view.element.querySelector(".details__hint")).toBeNull();
+  });
+
+  it("home lists what was watched after the menu, and updates it on coming back", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": rows() });
+    const ctx = context(api);
+    const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+    ctx.history.record(item(), [item({ id: "e2", video_id: "v2", title: "Avsnitt 2" })], 1500, 3000);
+    view.onShow();
+    await flush();
+    const titles = () => [...view.element.querySelectorAll(".row__title")].map((e) => e.textContent);
+    const progress = () => view.element.querySelector<HTMLElement>(".row:nth-child(2) .card__progress-fill");
+
+    expect(titles()).toEqual(["Recently watched", "Populärt", "Nytt"]);
+    expect(progress()?.style.width).toBe("50%");
+    view.onAction("down");
+    view.onAction("enter");
+    expect(ctx.opened.map((i) => i.id)).toEqual(["e1"]);
+
+    ctx.history.record(item(), [item({ id: "e2", video_id: "v2", title: "Avsnitt 2" })], 2990, 3000);
+    view.onShow();
+    const recent = view.element.querySelector(".row:nth-child(2) .card");
+    expect(recent?.querySelector(".card__title")?.textContent).toBe("Avsnitt 2");
+    expect(recent?.classList.contains("is-focused")).toBe(true);
+    const popular = view.element.querySelectorAll(".row")[2].querySelector(".card");
+    expect(popular?.querySelector(".card__seen")?.textContent).toBe("✓ Seen");
+  });
+
+  it("home keeps focus on the same card when the recent row first appears above it", async () => {
+    const { api } = fakeApi({ "/api/catalog/start": rows() });
+    const ctx = context(api);
+    const view = homeView(ctx, { search: vi.fn(), categories: vi.fn(), settings: vi.fn() });
+    view.onShow();
+    await flush();
+    view.onAction("down");
+    view.onAction("down");
+    expect(view.element.querySelector(".card.is-focused .card__title")?.textContent).toBe("Bron");
+
+    ctx.history.record(item(), [], 1500, 3000);
+    view.onShow();
+    const focused = view.element.querySelector(".card.is-focused");
+    expect(focused?.closest(".row")?.querySelector(".row__title")?.textContent).toBe("Nytt");
+  });
+
+  it("show page continues the show on OK, and enters the episodes at the one to watch", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+    const episodes = [1, 2, 3].map((n) => item({ id: `e${n}`, video_id: `v${n}`, title: `Avsnitt ${n}`, episode: n }));
+    const details = { item: show, seasons: [{ name: "Säsong 1", episodes }], kicker: null };
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Fbron": details });
+    const ctx = context(api);
+    ctx.history.record(episodes[1], [episodes[2]], 600, 3000);
+    const view = showView(ctx, show);
+    view.onShow();
+    await flush();
+
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Continue Avsnitt 2Episodes");
+    view.onAction("enter");
+    expect(ctx.opened.map((i) => i.id)).toEqual(["e2"]);
+
+    view.onAction("down");
+    expect(view.element.querySelector(".card.is-focused .card__title")?.textContent).toBe("Avsnitt 2");
+  });
+
+  it("show page offers the next episode once one is finished", async () => {
+    const show = item({ id: "s1", kind: "show", title: "Bron", path: "/bron", video_id: null });
+    const episodes = [1, 2].map((n) => item({ id: `e${n}`, video_id: `v${n}`, title: `Avsnitt ${n}`, episode: n }));
+    const { api } = fakeApi({ "/api/catalog/details?path=%2Fbron": { item: show, seasons: [{ name: "S1", episodes }], kicker: null } });
+    const ctx = context(api);
+    const view = showView(ctx, show);
+    view.onShow();
+    await flush();
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Episodes");
+    view.onAction("enter");
+    expect(ctx.opened).toEqual([]);
+
+    view.onAction("up");
+    ctx.history.record(episodes[0], [episodes[1]], 2990, 3000);
+    view.onShow();
+    expect(view.element.querySelector(".details__hint")?.textContent).toBe("Next: Avsnitt 2Episodes");
   });
 
   it("categories open a category page", async () => {
