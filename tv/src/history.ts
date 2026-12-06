@@ -1,4 +1,5 @@
-import type { Item } from "./api/types";
+import type { Item, Season } from "./api/types";
+import { nextEpisodes } from "./episodes";
 
 /** How far one video was watched. */
 export interface Progress {
@@ -18,6 +19,8 @@ export interface Recent {
   /** The episodes after `item`, for Next episode. */
   following: Item[];
   at: number;
+  /** When its show's page was last asked for a next episode. */
+  checked?: number;
 }
 
 export interface Marks {
@@ -83,8 +86,9 @@ export class WatchHistory {
     return { progress: {}, recent: [], later: [] };
   }
 
-  private save(): void {
-    this.version += 1;
+  /** `changed` is false when nothing shown is affected, so screens needn't redraw. */
+  private save(changed = true): void {
+    if (changed) this.version += 1;
     try {
       this.storage?.setItem(KEY, JSON.stringify(this.saved));
     } catch {
@@ -144,6 +148,43 @@ export class WatchHistory {
   /** What to continue with on a show's page. */
   forShow(showTitle: string): Recent | null {
     return this.saved.recent.find((r) => r.key === `show:${showTitle}`) ?? null;
+  }
+
+  /** Shows waiting for an episode after one that is finished, which only the show's page can tell. */
+  waiting(): Recent[] {
+    return this.saved.recent
+      .filter((r) => r.item.kind === "episode" && r.item.show_path && r.following.length === 0 && this.isDone(r.item))
+      .sort((a, b) => (a.checked ?? 0) - (b.checked ?? 0));
+  }
+
+  /** Notes that a show's page was asked, so the others get their turn. */
+  checked(key: string): void {
+    const recent = this.saved.recent.find((r) => r.key === key);
+    if (!recent) return;
+    recent.checked = this.now();
+    this.save(false);
+  }
+
+  /**
+   * Brings a show's entry up to date with its page, which may list episodes that
+   * weren't out when it was watched: moves on past a finished one, and learns
+   * what follows.
+   */
+  updateShow(showTitle: string, seasons: Season[]): void {
+    const recent = this.forShow(showTitle);
+    if (!recent || !seasons.some((s) => s.episodes.some((e) => e.id === recent.item.id))) return;
+    const following = nextEpisodes(seasons, recent.item);
+    const next = this.isDone(recent.item) ? this.moveOn(recent.item, following) : { item: recent.item, following };
+    const ids = (r: { item: Item; following: Item[] }) => [r.item.id, ...r.following.map((e) => e.id)].join();
+    next.following = next.following.slice(0, MAX_FOLLOWING);
+    if (ids(next) === ids(recent)) return;
+    Object.assign(recent, next);
+    this.save();
+  }
+
+  /** Finished and not being watched again. */
+  private isDone(item: Item): boolean {
+    return (this.progress(item)?.finished ?? false) && this.resumeAt(item) === 0;
   }
 
   /** Takes `item` off the recent list, e.g. after SVT removed it. */

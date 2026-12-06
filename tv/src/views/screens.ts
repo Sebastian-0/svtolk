@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import { keyIcon } from "../player/keyIcons";
 import { isTouch } from "../input/touch";
 import { itemActions } from "./itemActions";
+import { nextEpisodes } from "../episodes";
 
 export interface Screens {
   search(): void;
@@ -23,16 +24,33 @@ function recentRow(ctx: AppContext): EntryRow {
   return {
     title: t("recentlyWatched"),
     ownTitle: true,
-    entries: ctx.history.recent().map((recent) => ({
-      ...itemEntry(ctx, recent.item),
-      select: () => ctx.openItem(recent.item, recent.following),
+    entries: ctx.history.recent().map(({ key, item, following }) => ({
+      ...itemEntry(ctx, item),
+      select: () => ctx.openItem(item, following),
       actions: () =>
-        itemActions(ctx, recent.item, {
+        itemActions(ctx, item, {
           inRecent: true,
-          open: (fromStart) => ctx.openItem(recent.item, recent.following, fromStart),
+          open: (fromStart) => ctx.openItem(item, following, fromStart),
         }),
+      key,
     })),
   };
+}
+
+const MAX_SHOW_UPDATES = 5;
+
+/** Asks the pages of shows waiting for a next episode whether one has come out, least recently asked first. */
+async function updateWaitingShows(ctx: AppContext, updated: () => void): Promise<void> {
+  for (const recent of ctx.history.waiting().slice(0, MAX_SHOW_UPDATES)) {
+    const { show_path: path, show_title: title } = recent.item;
+    try {
+      if (path && title) ctx.history.updateShow(title, (await ctx.api.details(path)).seasons);
+    } catch {
+      // Asked again on a later start.
+    }
+    ctx.history.checked(recent.key);
+    updated();
+  }
 }
 
 function laterRow(ctx: AppContext): EntryRow {
@@ -48,14 +66,19 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
       { card: menuCard(t("settings")), select: screens.settings },
     ],
   };
-  return new BrowseView(async () => itemRows(ctx, await ctx.api.start()), {
-    header: ctx.look.brand(),
-    className: "view--home",
-    page: { kind: "home", title: t("start") },
-    catalog: ctx.catalog,
-    history: ctx.history,
-    compose: (rows) => [menu, recentRow(ctx), laterRow(ctx), ...rows],
-  });
+  const view = new BrowseView(
+    async () => itemRows(ctx, await ctx.api.start()),
+    {
+      header: ctx.look.brand(),
+      className: "view--home",
+      page: { kind: "home", title: t("start") },
+      catalog: ctx.catalog,
+      history: ctx.history,
+      compose: (rows) => [menu, recentRow(ctx), laterRow(ctx), ...rows],
+    },
+  );
+  void view.firstLoad.then(() => updateWaitingShows(ctx, () => view.refresh()));
+  return view;
 }
 
 function chunk<T>(values: T[], size: number): T[][] {
@@ -123,12 +146,6 @@ export function fillDetailsHeader(
   );
 }
 
-/** The episodes after `index`, when the season is in watching order (numbered, first episode first). */
-export function nextEpisodes(episodes: Item[], index: number): Item[] {
-  const inOrder = episodes.every((e, i) => e.episode !== null && (i === 0 || e.episode > (episodes[i - 1].episode ?? 0)));
-  return inOrder ? episodes.slice(index + 1) : [];
-}
-
 function continueLabel(ctx: AppContext, item: Item): string {
   if (ctx.history.resumeAt(item) > 0) return t("continueTitle", { title: item.title });
   if (ctx.history.progress(item)?.finished) return t("watchAgain", { title: item.title });
@@ -158,11 +175,12 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
     async () => {
       const details = await ctx.api.details(show.path);
       full = details.item;
+      ctx.history.updateShow(show.title, details.seasons);
       const episodes = details.seasons.some((season) => season.episodes.length > 0);
       fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, episodes && !isTouch() ? hint : null);
       return details.seasons.map((season) => ({
         title: season.name,
-        entries: season.episodes.map((episode, i) => episodeEntry(ctx, episode, nextEpisodes(season.episodes, i))),
+        entries: season.episodes.map((episode) => episodeEntry(ctx, episode, () => nextEpisodes(details.seasons, episode))),
       }));
     },
     {

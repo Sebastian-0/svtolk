@@ -15,7 +15,7 @@ import { MessageDialog } from "./messageDialog";
 import { TranslationProgress } from "./progress";
 import { type KeyIcon, keyIcon } from "./keyIcons";
 import { languageName, t } from "../i18n";
-import { nextEpisodes } from "../views/screens";
+import { nextEpisodes } from "../episodes";
 
 const SEEK_SMALL_S = 10;
 const SEEK_LARGE_S = 30;
@@ -367,10 +367,7 @@ export class PlayerView implements View {
     if (!showPath) return;
     try {
       const details = await this.ctx.api.details(showPath);
-      for (const season of details.seasons) {
-        const index = season.episodes.findIndex((e) => e.id === this.item.id);
-        if (index >= 0 && this.following.length === 0) this.following = nextEpisodes(season.episodes, index);
-      }
+      if (this.following.length === 0) this.following = nextEpisodes(details.seasons, this.item);
     } catch {
       // Without them there is just no Next episode.
     }
