@@ -107,6 +107,10 @@ export class ApiClient {
     return this.request(`/api/profiles/${encodeURIComponent(profile)}/state`);
   }
 
+  profileRevision(profile: string): Promise<{ revision: number }> {
+    return this.request(`/api/profiles/${encodeURIComponent(profile)}/revision`);
+  }
+
   /** Fails with status 409, and the current state as its body, when `base` is no longer the latest revision. */
   saveProfileState(profile: string, base: number, state: object): Promise<ProfileState> {
     return this.request(`/api/profiles/${encodeURIComponent(profile)}/state`, {

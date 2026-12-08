@@ -181,6 +181,14 @@ describe("WatchHistory", () => {
     expect(mine.isLater(movie)).toBe(true);
   });
 
+  it("doesn't count merging a copy that adds nothing as a change", () => {
+    const history = new WatchHistory(null);
+    history.record(ep1, [], 1200, 3000);
+    const version = history.version;
+    history.merge(history.state());
+    expect(history.version).toBe(version);
+  });
+
   it("reads Watch later saved before entries had a time", () => {
     const storage = memoryStorage();
     storage.data.set("svt-tv-history", JSON.stringify({ progress: {}, recent: [], later: [movie] }));

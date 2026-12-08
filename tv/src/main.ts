@@ -75,12 +75,13 @@ export function start(root: HTMLElement): void {
     settingsArrived: (next) => store.save(next),
   };
   if (!store.load().serverUrl) {
-    show(root, app);
+    show(root, app, null);
     return;
   }
   const loading = sync.load().catch(() => undefined);
   const waited = new Promise<void>((resolve) => window.setTimeout(resolve, PROFILE_WAIT_MS));
-  void Promise.race([loading, waited]).then(() => show(root, app));
+  void Promise.race([loading, waited]).then(() => show(root, app, loading));
+  sync.watch();
 }
 
 /** What start-up sets up before the screens, so the Pi's profile can be loaded first. */
@@ -95,17 +96,22 @@ interface Boot {
 
 /** Settings that are applied when the app starts, so changing them needs a restart. */
 function needsRestart(a: Settings, b: Settings): boolean {
-  return a.language !== b.language || a.menuLanguage !== b.menuLanguage || a.look !== b.look || a.thumbnails !== b.thumbnails;
+  return a.menuLanguage !== b.menuLanguage || a.look !== b.look || a.thumbnails !== b.thumbnails;
 }
 
-function show(root: HTMLElement, app: Boot): void {
+/** `loading` is the Pi's profile at start-up, which may arrive after the first screen. */
+function show(root: HTMLElement, app: Boot, loading: Promise<void> | null): void {
   const { store, history, sync } = app;
   let settings: Settings = store.load();
+  const started = settings;
+  // Only the start-up copy restarts the app; another device's later changes apply at the next start.
+  let starting = loading !== null;
+  void loading?.then(() => (starting = false));
   app.settingsArrived = (next) => {
     store.save(next);
     const before = settings;
     settings = next;
-    if (needsRestart(before, next)) window.location.reload();
+    if (starting && needsRestart(before, next)) window.location.reload();
   };
   applyLocale(settings);
   const look = lookById(settings.look);
@@ -129,7 +135,8 @@ function show(root: HTMLElement, app: Boot): void {
     router,
     settings: () => settings,
     look,
-    image: (src) => look.image(src, { api: ctx.api, settings: () => settings }),
+    // Pictures keep the thumbnail style the app started with, which its stylesheet is set up for.
+    image: (src) => look.image(src, { api: ctx.api, settings: () => started }),
     saveSettings: (next) => {
       settings = { ...next, changedAt: Date.now() };
       store.save(settings);
@@ -194,7 +201,12 @@ function show(root: HTMLElement, app: Boot): void {
         }
         ctx.api = client;
         app.api = client;
-        void sync.load(true).catch(() => undefined);
+        starting = true;
+        void sync
+          .load(true)
+          .catch(() => undefined)
+          .then(() => (starting = false));
+        sync.watch();
         applyLocale(settings);
         ctx.catalog = catalogFor(() => ctx.api);
         void loadLanguages();

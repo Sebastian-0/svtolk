@@ -139,6 +139,58 @@ describe("ProfileSync", () => {
     expect(phone.history.isLater(movie)).toBe(true);
   });
 
+  it("picks up what another device saved at the next check, and doesn't fetch it again when nothing changed", async () => {
+    const pi = fakePi();
+    const calls: string[] = [];
+    const counted = new ApiClient("http://pi:8000", async (url, init) => {
+      calls.push(`${init?.method ?? "GET"} ${url.replace("http://pi:8000", "")}`);
+      return pi.fetchFn(url, init);
+    });
+    const tv = new Device(counted, now);
+    const phone = new Device(pi.api, now);
+    await tv.sync.load();
+    phone.history.setLater(movie, true);
+    await phone.sync.save();
+
+    const stop = tv.sync.watch();
+    expect(tv.sync.watch()).toBe(stop);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(tv.history.isLater(movie)).toBe(true);
+    calls.length = 0;
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(calls).toEqual(["GET /api/profiles/default/revision"]);
+    stop();
+  });
+
+  it("keeps each device's own settings, and settles instead of saving back and forth", async () => {
+    const pi = fakePi();
+    const tv = new Device(pi.api, now, { look: "svtolk", changedAt: 10 });
+    const laptop = new Device(pi.api, now, { look: "classic", changedAt: 20 });
+    await tv.sync.save();
+    await laptop.sync.load();
+    await vi.advanceTimersByTimeAsync(3000);
+    laptop.settings = { ...laptop.settings, language: "zh-Hans", changedAt: 30 };
+    await laptop.sync.save();
+
+    await tv.sync.load();
+    expect(tv.settings).toMatchObject({ look: "svtolk", language: "en" });
+    await vi.advanceTimersByTimeAsync(3000);
+    const settled = pi.saved().revision;
+    await laptop.sync.check();
+    await tv.sync.check();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(pi.saved().revision).toBe(settled);
+  });
+
+  it("waits with checking while its own changes are on their way", async () => {
+    const pi = fakePi();
+    const tv = new Device(pi.api, now);
+    const load = vi.spyOn(tv.sync, "load");
+    tv.history.setLater(movie, true);
+    await tv.sync.check();
+    expect(load).not.toHaveBeenCalled();
+  });
+
   it("keeps working on the device when the Pi can't be reached, and tries again later", async () => {
     let up = false;
     const pi = fakePi();
