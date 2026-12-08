@@ -763,7 +763,7 @@ describe("Watch history", () => {
     player.onAction("enter");
 
     expect(ctx.history.progress(item())?.finished).toBe(true);
-    expect(ctx.history.forShow("Bron")?.item.id).toBe("e2");
+    expect(ctx.history.forShow({ id: "s-bron", title: "Bron" })?.item.id).toBe("e2");
     player.onHide();
   });
 
@@ -783,7 +783,7 @@ describe("Watch history", () => {
     player.video.dispatchEvent(new Event("ended"));
 
     expect((replace.mock.calls[0][0] as PlayerView).page.title).toContain("Avsnitt 2");
-    expect(ctx.history.forShow("Bron")?.item.id).toBe("e2");
+    expect(ctx.history.forShow({ id: "s-bron", title: "Bron" })?.item.id).toBe("e2");
   });
 
   it("doesn't remember live broadcasts", async () => {

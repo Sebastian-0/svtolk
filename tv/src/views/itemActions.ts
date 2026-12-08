@@ -19,7 +19,7 @@ export function showOf(episode: Item): Item | null {
   if (!episode.show_path) return null;
   return {
     kind: "show",
-    id: episode.show_path,
+    id: episode.show_id ?? episode.show_path,
     video_id: null,
     title: episode.show_title ?? "",
     subtitle: "",

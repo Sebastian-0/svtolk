@@ -567,7 +567,7 @@ describe("screens", () => {
   it("home asks the pages of shows waiting for an episode whether one has come out", async () => {
     const ep2 = item({ id: "e2", video_id: "v2", title: "Avsnitt 2", episode: 2, show_path: "/bron" });
     const ep3 = item({ id: "e3", video_id: "v3", title: "Avsnitt 3", episode: 3, show_path: "/bron" });
-    const details = { item: item({ kind: "show", id: "s1", video_id: null }), seasons: [{ name: "Säsong 1", episodes: [ep2, ep3] }] };
+    const details = { item: item({ kind: "show", id: "s1", title: "Bron", video_id: null }), seasons: [{ name: "Säsong 1", episodes: [ep2, ep3] }] };
     const { api, calls } = fakeApi({ "/api/catalog/start": rows(), "/api/catalog/details?path=%2Fbron": details });
     const ctx = context(api);
     ctx.history.record(ep2, [], 2990, 3000);

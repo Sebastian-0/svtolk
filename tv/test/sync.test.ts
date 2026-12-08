@@ -83,7 +83,7 @@ describe("ProfileSync", () => {
 
     tv.history.setSeen([ep1], true);
     tv.history.merge(stale);
-    expect(tv.history.forShow("Bron")?.item.id).toBe("e2");
+    expect(tv.history.forShow({ id: "s-bron", title: "Bron" })?.item.id).toBe("e2");
   });
 
   it("saves what only the device had, a moment after it changes", async () => {
@@ -180,6 +180,31 @@ describe("ProfileSync", () => {
     await tv.sync.check();
     await vi.advanceTimersByTimeAsync(3000);
     expect(pi.saved().revision).toBe(settled);
+  });
+
+  it("settles when both devices bring the same saved item up to date", async () => {
+    const pi = fakePi();
+    const tv = new Device(pi.api, now);
+    const laptop = new Device(pi.api, now);
+    tv.history.setLater(movie, true);
+    await tv.sync.save();
+    await laptop.sync.load();
+
+    const fresh = { ...movie, title: "Jagten (restaurerad)" };
+    tv.history.refreshItem(fresh);
+    tv.history.checked("later:m1");
+    laptop.history.refreshItem(fresh);
+    laptop.history.checked("later:m1");
+    await tv.sync.save();
+    await laptop.sync.save();
+    await tv.sync.load();
+    await vi.advanceTimersByTimeAsync(3000);
+    const settled = pi.saved().revision;
+    await tv.sync.check();
+    await laptop.sync.check();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(pi.saved().revision).toBe(settled);
+    expect(tv.history.later()[0].title).toBe("Jagten (restaurerad)");
   });
 
   it("waits with checking while its own changes are on their way", async () => {
