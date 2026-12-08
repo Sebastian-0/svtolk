@@ -1,85 +1,58 @@
-# tv-app
+# SVTolk
 
-Watch SVT Play with subtitles in a language you can read. SVT publishes Swedish subtitles as text; this project translates them with an LLM and shows them with the video.
+Watch SVT Play on your TV with subtitles in a language you can read.
+
+SVT publishes Swedish subtitles for most of its programmes. SVTolk translates them with an LLM, such as Claude, and shows them with the video.
+
+![An SVT drama playing with English subtitles](docs/images/player.jpg)
 
 This is an independent hobby project, not affiliated with or endorsed by SVT.
 
-It has two parts:
+## What you get
 
-1. **Backend** – runs on a Raspberry Pi; reads SVT Play's catalogue, translates subtitles and caches them.
-2. **TV app** – a Samsung (Tizen) app for browsing SVT Play (start page, categories, search) that streams straight from SVT and overlays translated subtitles fetched from the Pi. See [`tv/README.md`](tv/README.md) for installing it on the TV.
+- **SVT Play's start page, categories, search and show pages**, browsed with the TV remote.
+- **Subtitles in English, Chinese, Spanish, German, French, Arabic, Persian, Ukrainian, Polish or Japanese.** The first minutes of an episode are ready within seconds, and the rest is translated while you watch.
+- **Menus in English, Swedish or Chinese.** With English or Chinese, SVT's row headings and programme descriptions are translated too.
+- **Recently watched, resume where you stopped, and a Watch later list.** These are shared between your TVs, browsers and phones.
+- **Two looks:** a plain streaming-app look, or one styled after SVT's Text-TV.
 
-Copy-protected (DRM) titles can't be played; they are marked as such. In practice these are mostly bought-in foreign films, which are usually in English anyway.
-
-## Layout
-
-| Path | What |
+| Start page | Text-TV look |
 |---|---|
-| `server/` | Python backend (`svtsubs`): SVT client, subtitle translation and the HTTP API |
-| `deploy/` | Docker Compose for the Pi |
-| `tv/` | The Samsung TV app (TypeScript, no framework) |
+| ![The start page with Recently watched](docs/images/start-page.jpg) | ![The Text-TV look](docs/images/text-tv.jpg) |
 
-### Backend components
+Copy-protected (DRM) titles can't be played and are marked as such. In practice these are mostly bought-in foreign films and series, which are usually in English anyway.
 
-| Module | Responsibility |
-|---|---|
-| `svt/` | Reads SVT Play's catalogue (GraphQL) and video API into plain models; knows nothing about translation |
-| `subtitles/` | WebVTT parsing and output |
-| `translation/` | `Translator` interface, the batch pipeline, and two backends: Anthropic and any OpenAI-compatible API (OpenRouter, Ollama, …) |
-| `subtitle_service.py` | Fetches, translates and caches subtitles per video and language; reports progress while running |
-| `web/` | FastAPI app: the API under `/api` |
+## How it works
 
-## Running on the Raspberry Pi
+There are two parts:
 
-Needs a 64-bit Raspberry Pi OS with Docker.
+1. **A server** on any always-on computer at home, such as a Raspberry Pi, a NAS or an old laptop. It reads SVT Play's catalogue, sends the subtitles to the translation service, and keeps every translation, so each episode is translated only once.
+2. **The TV app.** It streams video straight from SVT and shows the subtitles it gets from the server.
 
-```sh
-git clone https://github.com/Sebastian-0/tv-app.git
-cd tv-app/deploy
-cp .env.example .env        # fill in an API key
-mkdir -p data
-docker compose up -d --build
-```
+The app runs on **Samsung TVs** (Tizen, 2023 models onwards). Android TV and Google TV will follow if anyone needs them. In the meantime, the app also works in any browser on your network, including on a phone.
 
-Check it's up at `http://<pi-address>:8000/` (or the port you set as `SVTSUBS_PORT` in `.env`, if 8000 is taken). Then try the TV app in a browser at `http://<pi-address>:8000/tv/` (arrow keys, Enter and Escape act as the remote), and install it on the TV with [`tv/README.md`](tv/README.md).
+For translation you need an API key from [Anthropic](https://console.anthropic.com), [OpenRouter](https://openrouter.ai) or another OpenAI-compatible service, or a local [Ollama](https://ollama.com). A cheap model such as Claude Haiku is usually good enough, and since each episode is translated once, rewatching costs nothing.
 
-### Updating
+## Getting started
 
-```sh
-cd tv-app
-git pull
-cd deploy
-docker compose up -d --build
-```
+1. **Start the server.** With Docker installed:
 
-Use `up -d --build` rather than `docker compose restart`: restart reuses the old image and doesn't reload `.env`. If the branch you run was rewritten on GitHub, `git pull` refuses; `git fetch origin && git reset --hard origin/<branch>` instead (it discards local changes to tracked files; `deploy/.env` and `deploy/data` are untracked and kept).
+   ```sh
+   git clone https://github.com/Sebastian-0/tv-app.git
+   cd tv-app/deploy
+   cp .env.example .env        # add your API key
+   mkdir -p data
+   docker compose up -d --build
+   ```
 
-### Translation backends and cost
+   Then open `http://<server-address>:8000/tv/` in a browser to try the app. The arrow keys, Enter and Escape work as the remote. [`deploy/README.md`](deploy/README.md) covers the settings, translation services, costs and updating.
 
-Set in `deploy/.env`:
-
-- **Anthropic** (default): `ANTHROPIC_API_KEY` from console.anthropic.com. The default model is `claude-opus-5-5`; `claude-haiku-5-5` is much cheaper and usually good enough for subtitles (`SVTSUBS_ANTHROPIC_MODEL`).
-- **OpenRouter or another OpenAI-compatible API:** `SVTSUBS_TRANSLATOR=openai`, plus `SVTSUBS_OPENAI_API_KEY` and `SVTSUBS_OPENAI_MODEL`. `SVTSUBS_OPENAI_BASE_URL` points elsewhere, e.g. a local Ollama at `http://host:11434/v1`.
-
-An hour of TV is roughly 600–900 subtitle lines. Each video and language is translated once and cached in `deploy/data/subtitles`, so rewatching costs nothing.
-
-The TV app's watch history, Watch later list and settings are kept in `deploy/data/profiles` as well as on the TV, since reinstalling the app clears what it saved on the TV. There is one shared profile for now, so everyone using the app on your network shares a history.
-
-When the TV app's menus are in English or Chinese, it also has SVT's row headings, descriptions and show pages translated, a screen at a time as you browse. Each text is translated once and kept in `deploy/data/catalog`. The first visit to the start page sends roughly 800 short texts; after that only new programmes cost anything. This uses a cheaper model, `claude-haiku-5-5` by default with Anthropic, or your OpenAI-compatible model; set `SVTSUBS_CATALOG_MODEL` to change it.
-
-When SVT offers both, the subtitles that cover all speech ("Svenska (allt tal)") are used rather than the ones that only translate foreign speech, since a non-Swedish speaker needs all of it.
+2. **Install the app on your Samsung TV** with [`tv/README.md`](tv/README.md). This is the fiddly part: the TV needs Developer Mode, and the app must be signed with your own (free) Samsung certificate.
 
 ## Development
 
-```sh
-cd server
-python3 -m venv venv && . venv/bin/activate
-pip install -e '.[dev]'
-pytest                 # offline tests against recorded SVT responses
-pytest -m live         # also checks the real SVT API still looks the same
-mypy && black --check src tests
-SVTSUBS_TRANSLATOR=anthropic svtsubs --port 8000
-```
+- Server: [`server/README.md`](server/README.md)
+- TV app: [`tv/README.md#development`](tv/README.md#development)
 
 ## License
 
