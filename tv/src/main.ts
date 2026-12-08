@@ -10,6 +10,7 @@ import { type Settings, SettingsStore, defaultServerUrl } from "./settings";
 import { airsAt } from "./ui/card";
 import { CatalogTranslator } from "./catalog/translator";
 import { WatchHistory } from "./history";
+import { ProfileSync } from "./sync";
 import { formatAirTime, locale, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
@@ -19,6 +20,8 @@ import { SearchView } from "./views/search";
 import { SettingsView } from "./views/settings";
 
 const SPLASH_MAX_MS = 10_000;
+/** How long start-up waits for the Pi's copy of the profile, which sets the languages and look. */
+const PROFILE_WAIT_MS = 3000;
 
 /** Set at build time from the PI_ADDRESS environment variable; see build.mjs. */
 declare const __PI_ADDRESS__: string;
@@ -62,7 +65,48 @@ export function start(root: HTMLElement): void {
     subtitlesOn: true,
     look: "classic",
   });
+  const history = new WatchHistory(storage());
+  const sync = new ProfileSync(() => app.api, history, () => store.load(), (next) => app.settingsArrived(next));
+  const app: Boot = {
+    store,
+    api: new ApiClient(store.load().serverUrl),
+    history,
+    sync,
+    settingsArrived: (next) => store.save(next),
+  };
+  if (!store.load().serverUrl) {
+    show(root, app);
+    return;
+  }
+  const loading = sync.load().catch(() => undefined);
+  const waited = new Promise<void>((resolve) => window.setTimeout(resolve, PROFILE_WAIT_MS));
+  void Promise.race([loading, waited]).then(() => show(root, app));
+}
+
+/** What start-up sets up before the screens, so the Pi's profile can be loaded first. */
+interface Boot {
+  store: SettingsStore;
+  api: ApiClient;
+  history: WatchHistory;
+  sync: ProfileSync;
+  /** Settings taken from the Pi; replaced once the screens are up. */
+  settingsArrived: (settings: Settings) => void;
+}
+
+/** Settings that are applied when the app starts, so changing them needs a restart. */
+function needsRestart(a: Settings, b: Settings): boolean {
+  return a.language !== b.language || a.menuLanguage !== b.menuLanguage || a.look !== b.look || a.thumbnails !== b.thumbnails;
+}
+
+function show(root: HTMLElement, app: Boot): void {
+  const { store, history, sync } = app;
   let settings: Settings = store.load();
+  app.settingsArrived = (next) => {
+    store.save(next);
+    const before = settings;
+    settings = next;
+    if (needsRestart(before, next)) window.location.reload();
+  };
   applyLocale(settings);
   const look = lookById(settings.look);
   applyLook(look, thumbnailsFor(look, settings));
@@ -87,8 +131,9 @@ export function start(root: HTMLElement): void {
     look,
     image: (src) => look.image(src, { api: ctx.api, settings: () => settings }),
     saveSettings: (next) => {
-      settings = next;
-      store.save(next);
+      settings = { ...next, changedAt: Date.now() };
+      store.save(settings);
+      sync.changed();
     },
     toast: (message, tone = "info") => {
       toastElement.textContent = message;
@@ -99,7 +144,7 @@ export function start(root: HTMLElement): void {
       toastTimer = window.setTimeout(() => (toastElement.hidden = true), 3500);
     },
     catalog: catalogFor(() => ctx.api),
-    history: new WatchHistory(storage()),
+    history,
     openItem: (item: Item, following: Item[] = [], fromStart = false) => {
       const airs = airsAt(item);
       if (item.drm) {
@@ -148,6 +193,8 @@ export function start(root: HTMLElement): void {
           return;
         }
         ctx.api = client;
+        app.api = client;
+        void sync.load(true).catch(() => undefined);
         applyLocale(settings);
         ctx.catalog = catalogFor(() => ctx.api);
         void loadLanguages();
@@ -156,6 +203,7 @@ export function start(root: HTMLElement): void {
     );
   }
 
+  history.onChange(() => router.top?.refresh?.());
   registerTvKeys();
   const hold = new OkHold((action) => router.handle(action));
   document.addEventListener("keydown", (event) => {

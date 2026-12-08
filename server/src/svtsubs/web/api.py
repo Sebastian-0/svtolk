@@ -1,9 +1,13 @@
 """HTTP API used by the TV app."""
 
+from typing import Any
+
 from fastapi import APIRouter, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from svtsubs.languages import LANGUAGES, get_language
+from svtsubs.profiles import ProfileConflict, ProfileState
 from svtsubs.services import Services
 from svtsubs.subtitle_service import ORIGINAL, SubtitleState, SubtitleStatus
 from svtsubs.subtitles import Cue, to_webvtt
@@ -38,6 +42,12 @@ class Playback(BaseModel):
     live: bool
     has_subtitles: bool
     duration_s: int
+
+
+class ProfileSave(BaseModel):
+    base: int
+    """The revision the state was based on; a save from an older one is refused."""
+    state: dict[str, Any]
 
 
 class TranslateIn(BaseModel):
@@ -156,3 +166,19 @@ async def thumbnail(request: Request, src: str, style: ThumbnailStyle) -> Respon
         media_type="image/png",
         headers={"Cache-Control": "public, max-age=604800, immutable"},
     )
+
+
+@router.get("/profiles/{profile}/state")
+async def profile_state(request: Request, profile: str) -> ProfileState:
+    return services(request).profiles.load(profile)
+
+
+@router.put("/profiles/{profile}/state", response_model=ProfileState)
+async def save_profile_state(
+    request: Request, profile: str, body: ProfileSave
+) -> ProfileState | JSONResponse:
+    """409 with the current state when `base` is out of date."""
+    try:
+        return services(request).profiles.save(profile, body.base, body.state)
+    except ProfileConflict as conflict:
+        return JSONResponse(status_code=409, content=conflict.current.model_dump())

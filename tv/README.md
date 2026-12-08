@@ -93,7 +93,7 @@ npm ci
 PI_ADDRESS=192.168.1.20:8765 npm run build     # your Pi's IP and port
 ```
 
-`PI_ADDRESS` builds the Pi's address into the app, so a fresh install connects without asking; it can be left out, and the app then asks on first start. Installing clears the app's saved settings on the TV, so with it set, only the languages and look need choosing again after an update.
+`PI_ADDRESS` builds the Pi's address into the app, so a fresh install connects without asking; it can be left out, and the app then asks on first start. Installing clears everything the app saved on the TV, but the watch history, Watch later and settings are kept on the Pi too (under `data/profiles/`), so with `PI_ADDRESS` set an update comes back as it was.
 
 Open the `tv/dist` folder in VS Code (the folder holding `config.xml`, not `tv`) and choose **Run Project** in the Tizen sidebar. It packages and signs the app with your certificate profile, installs it and starts **SVTolk**.
 
@@ -114,7 +114,7 @@ Which changes need what:
 - **Changes under `server/`** (translation, catalogue, subtitles, thumbnails): update the Pi with `docker compose up -d --build` (see the main README). The installed TV app uses them straight away.
 - **Changes under `tv/`** (screens, menus, the info panel): reinstall on the TV. The installed app runs from its own copy of these files. Browsers and phones get the new version from the Pi at `/tv/` without reinstalling.
 
-To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5, with `PI_ADDRESS` set. Run Project replaces the existing app and clears its saved settings: with `PI_ADDRESS` the Pi's address comes back by itself, and the languages and look need choosing again. The TV only accepts the update when it is signed with the same author key as before.
+To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5, with `PI_ADDRESS` set. Run Project replaces the existing app and clears what it saved on the TV: with `PI_ADDRESS` the Pi's address comes back by itself, and the history and settings come back from the Pi. The TV only accepts the update when it is signed with the same author key as before.
 
 ## Development
 

@@ -10,6 +10,8 @@ export interface Settings {
   thumbnails?: ThumbnailMode;
   /** Set on its own, separately from the subtitle language; English when unset. */
   menuLanguage?: Locale;
+  /** When the settings were last changed on any device, to tell the newer copy when syncing. */
+  changedAt?: number;
 }
 
 const KEY = "svt-tv-settings";

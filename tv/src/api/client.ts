@@ -5,6 +5,7 @@ import type {
   Details,
   Item,
   Playback,
+  ProfileState,
   Row,
   ServerConfig,
   SubtitleStatus,
@@ -18,6 +19,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** The response's JSON, when there was one. */
+    readonly body?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
@@ -54,13 +57,15 @@ export class ApiClient {
     }
     if (!response.ok) {
       let detail = response.statusText || `HTTP ${response.status}`;
+      let body: unknown;
       try {
-        const body = (await response.json()) as { detail?: unknown };
-        if (typeof body.detail === "string") detail = body.detail;
+        body = await response.json();
+        const message = (body as { detail?: unknown } | null)?.detail;
+        if (typeof message === "string") detail = message;
       } catch {
         // Not JSON; keep the status text.
       }
-      throw new ApiError(detail, response.status);
+      throw new ApiError(detail, response.status, body);
     }
     return (await response.json()) as T;
   }
@@ -95,6 +100,19 @@ export class ApiClient {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ language, texts }),
+    });
+  }
+
+  profileState(profile: string): Promise<ProfileState> {
+    return this.request(`/api/profiles/${encodeURIComponent(profile)}/state`);
+  }
+
+  /** Fails with status 409, and the current state as its body, when `base` is no longer the latest revision. */
+  saveProfileState(profile: string, base: number, state: object): Promise<ProfileState> {
+    return this.request(`/api/profiles/${encodeURIComponent(profile)}/state`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base, state }),
     });
   }
 

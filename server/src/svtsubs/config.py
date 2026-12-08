@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
 
     data_dir: Path = Path("data")
-    """Subtitle cache."""
+    """Translations, thumbnails, and the TV app's watch history and settings."""
     tv_app_dir: Path | None = None
     """Built TV app to serve at /tv/ for testing in a browser."""
     default_language: str = "en"

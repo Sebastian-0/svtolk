@@ -104,3 +104,10 @@ export interface SubtitleStatus {
   error_kind?: ErrorKind | null;
   cues: Cue[];
 }
+
+/** A profile's saved state on the Pi; the app's own document, kept with a revision number. */
+export interface ProfileState {
+  /** 0 until first saved. */
+  revision: number;
+  state: Record<string, unknown> | null;
+}
