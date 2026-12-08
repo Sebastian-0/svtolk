@@ -12,7 +12,7 @@ fragment Listable on Listable {
   urls { svtplay }
   ... on Playable { duration productionYear }
   ... on Episode {
-    number positionInSeason validFrom parent { name urls { svtplay } }
+    number positionInSeason validFrom parent { name svtId urls { svtplay } }
     endCreditStart intro { startSeconds endSeconds }
   }
   ... on TvSeries { numberOfActiveEpisodes nextEpisodeAvailable }

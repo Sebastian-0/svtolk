@@ -90,6 +90,7 @@ def test_parse_series_details_has_numbered_seasons() -> None:
     assert episode.video_id == "jgWYJva"
     assert episode.show_title == "Charles Dickens: Lilla Dorrit"
     assert episode.show_path == details.item.path
+    assert episode.show_id == details.item.id
 
 
 def test_parse_episode_details_reads_season_from_position() -> None:

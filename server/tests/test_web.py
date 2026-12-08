@@ -163,7 +163,7 @@ def test_profile_state_is_kept_and_saves_from_old_revisions_are_refused(
 def test_profile_names_and_sizes_are_limited(client: TestClient) -> None:
     assert client.get("/api/profiles/..%2Fetc/state").status_code in {400, 404}
     assert client.get("/api/profiles/Bad Name/state").status_code == 400
-    huge = {"blob": "x" * 2_100_000}
+    huge = {"blob": "x" * 5_100_000}
     response = client.put(
         "/api/profiles/default/state", json={"base": 0, "state": huge}
     )

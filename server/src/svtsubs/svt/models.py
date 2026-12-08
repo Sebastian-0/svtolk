@@ -33,6 +33,8 @@ class Item(_Frozen):
     show_title: str | None = None
     show_path: str | None = None
     """Episodes only: the svtplay.se path of the episode's show."""
+    show_id: str | None = None
+    """Episodes only: SVT's id for the episode's show, which stays when the show is renamed."""
     available_from: datetime | None = None
     """Only set while the item hasn't aired yet; it can't be played before then."""
     credits_at: int | None = None
