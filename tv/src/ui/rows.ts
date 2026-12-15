@@ -126,30 +126,59 @@ export class RowsBrowser {
     this.tapped = { row, col };
   }
 
+  /**
+   * Shows `models`, keeping what is already drawn where it is unchanged: a row
+   * with the same title and as many cards is reused, with only the cards that
+   * differ drawn again.
+   */
   setRows(models: RowModel[]): void {
     this.tapped = null;
-    this.content.replaceChildren();
-    this.rows = models.map((model) => {
-      const track = h("div", { class: "row__track" });
-      let title: HTMLElement | null = null;
-      if (model.title) {
-        title = h("h2", { class: "row__title" });
-        (model.ownTitle ? plainText : (this.options.svtText ?? plainText))(title, model.title);
-      }
-      const viewport = h("div", { class: "row__viewport" }, track);
-      const element = h("section", { class: model.fixed ? "row row--fixed" : "row" }, title, viewport);
-      this.content.append(element);
-      const row: RenderedRow = { element, track, cards: [], model };
-      viewport.addEventListener("scroll", () => {
-        if (viewport.scrollLeft + 2 * viewport.clientWidth > viewport.scrollWidth) {
-          this.renderUpTo(row, row.cards.length + RENDER_AHEAD);
-        }
-      });
-      this.renderUpTo(row, INITIAL_CARDS);
-      return row;
+    const drawn = new Map(rowKeys(this.rows.map((row) => row.model)).map((key, i) => [key, this.rows[i]]));
+    const keys = rowKeys(models);
+    this.rows = models.map((model, i) => {
+      const old = drawn.get(keys[i]);
+      return old && sameShape(old.model, model) ? this.redraw(old, model) : this.draw(model);
     });
+    const kept = new Set(this.rows.map((row) => row.element));
+    for (const child of [...this.content.children]) if (!kept.has(child as HTMLElement)) child.remove();
+    // Moving rows that stay in place would make the TV lay out the whole page again.
+    for (const [i, row] of this.rows.entries()) {
+      const here = this.content.children[i] ?? null;
+      if (here !== row.element) this.content.insertBefore(row.element, here);
+    }
     this.grid.setRows(models.map((m) => m.cards.length));
     this.paint();
+  }
+
+  private draw(model: RowModel): RenderedRow {
+    const track = h("div", { class: "row__track" });
+    let title: HTMLElement | null = null;
+    if (model.title) {
+      title = h("h2", { class: "row__title" });
+      (model.ownTitle ? plainText : (this.options.svtText ?? plainText))(title, model.title);
+    }
+    const viewport = h("div", { class: "row__viewport" }, track);
+    const element = h("section", { class: model.fixed ? "row row--fixed" : "row" }, title, viewport);
+    const row: RenderedRow = { element, track, cards: [], model };
+    viewport.addEventListener("scroll", () => {
+      if (viewport.scrollLeft + 2 * viewport.clientWidth > viewport.scrollWidth) {
+        this.renderUpTo(row, row.cards.length + RENDER_AHEAD);
+      }
+    });
+    this.renderUpTo(row, INITIAL_CARDS);
+    return row;
+  }
+
+  /** Draws again only the cards of `row` that differ in `model`. */
+  private redraw(row: RenderedRow, model: RowModel): RenderedRow {
+    for (const [i, card] of row.cards.entries()) {
+      if (sameCard(row.model.cards[i], model.cards[i])) continue;
+      const fresh = renderCard(model.cards[i], this.options.svtText);
+      card.replaceWith(fresh);
+      row.cards[i] = fresh;
+    }
+    row.model = model;
+    return row;
   }
 
   /** Touch screens scroll natively and are tapped, so the header is never a stop there. */
@@ -290,4 +319,23 @@ export class RowsBrowser {
 
 function marginBelow(element: HTMLElement): number {
   return parseFloat(getComputedStyle(element).marginBottom) || 0;
+}
+
+/** A row's title, counted when several share one, or its place when it has none. */
+function rowKeys(models: RowModel[]): string[] {
+  const seen = new Map<string, number>();
+  return models.map((model, i) => {
+    if (!model.title) return `#${i}`;
+    const count = (seen.get(model.title) ?? 0) + 1;
+    seen.set(model.title, count);
+    return `${model.title}#${count}`;
+  });
+}
+
+function sameShape(a: RowModel, b: RowModel): boolean {
+  return a.cards.length === b.cards.length && a.fixed === b.fixed && a.ownTitle === b.ownTitle;
+}
+
+function sameCard(a: CardModel, b: CardModel): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
 }
