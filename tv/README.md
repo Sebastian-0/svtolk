@@ -2,7 +2,7 @@
 
 The TV app for SVTolk: browse SVT Play with the remote and watch with subtitles in another language. Video streams straight from SVT; the translated subtitles come from the server in [`../deploy`](../deploy/README.md), which needs to be running first.
 
-The app runs on Samsung TVs from 2023 onwards (Tizen 7 or newer). Android TV and Google TV aren't supported yet.
+The app runs on Samsung TVs from 2023 onwards (Tizen 7 or newer). For Android TV and Google TV, see [`../android/README.md`](../android/README.md) instead.
 
 **Try it in a browser first.** The server serves this app at `http://<server-address>:8000/tv/`. Use the arrow keys, Enter and Escape as the remote, Space to pause, S to turn subtitles on or off, and M for the item menu. It works on phones too.
 

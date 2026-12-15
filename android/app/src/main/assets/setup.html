@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, user-scalable=no">
+<title>SVTolk</title>
+<style>
+  body { margin: 0; background: #0d1117; color: #f0f3f6; font-family: sans-serif; }
+  main { padding: 160px 200px; max-width: 1400px; }
+  h1 { font-size: 96px; margin: 0 0 48px; }
+  p { font-size: 40px; line-height: 1.4; margin: 0 0 32px; color: #c9d1d9; }
+  .problem { color: #ffb4a8; }
+  form { display: flex; gap: 32px; margin-top: 48px; }
+  input { flex: 1; font-size: 48px; padding: 20px 28px; border-radius: 16px; border: 4px solid #30363d; background: #161b22; color: inherit; }
+  button { font-size: 48px; padding: 20px 48px; border-radius: 16px; border: 4px solid transparent; background: #238636; color: #fff; }
+  input:focus, button:focus { outline: none; border-color: #f0f3f6; }
+  .hint { font-size: 32px; color: #8b949e; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SVTolk</h1>
+  <p id="problem" class="problem" hidden></p>
+  <p id="intro">Enter the address of your SVTolk server, as set up in the project's README: its IP address and port.</p>
+  <form id="form">
+    <input id="server" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.20:8000">
+    <button type="submit">Connect</button>
+  </form>
+  <p class="hint">Port 8000 is assumed when you leave it out.</p>
+</main>
+<script>
+  (function () {
+    var params = {};
+    location.search.replace(/^\?/, "").split("&").forEach(function (pair) {
+      if (!pair) return;
+      var parts = pair.split("=");
+      params[decodeURIComponent(parts[0])] = decodeURIComponent(parts[1] || "");
+    });
+    var server = params.server || "";
+    var input = document.getElementById("server");
+    var problem = document.getElementById("problem");
+    input.value = server.replace(/^https?:\/\//, "");
+
+    function show(text) {
+      problem.textContent = text;
+      problem.hidden = false;
+    }
+
+    if (params.problem === "unreachable") {
+      show("Couldn't reach the server at " + server + " (" + params.detail + "). Check that it is running and on the same network, or enter another address.");
+    } else if (params.problem === "notApp") {
+      show("The server at " + server + " answered, but without the TV app (HTTP " + params.detail + "). Check the address and that the server is up to date.");
+    } else if (params.problem === "webview") {
+      show("This TV's web engine, Android System WebView " + params.detail + ", is too old for SVTolk, which needs version 94 or newer. Update \"Android System WebView\" in the Google Play Store, then open SVTolk again.");
+      document.getElementById("form").hidden = true;
+      document.getElementById("intro").hidden = true;
+    }
+
+    document.getElementById("form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!window.SvtolkAndroid.connect(input.value)) show("That doesn't look like an address. Enter an IP address, like 192.168.1.20 or 192.168.1.20:8765.");
+    });
+    input.focus();
+  })();
+</script>
+</body>
+</html>
