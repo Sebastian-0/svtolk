@@ -13,4 +13,7 @@
   <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable"
                  encryption="disable" install-location="auto" hwkey-event="enable"/>
   <tizen:allow-navigation>*</tizen:allow-navigation>
+  <!-- Under Tizen 9's default policy the TV's player can fail on SVT's streams with
+       "Format error", and hls.js with "Media load rejected by URL safety check". -->
+  <tizen:content-security-policy>default-src * data: blob: 'unsafe-inline'; script-src 'self' blob:; worker-src 'self' blob:; media-src * blob:; object-src 'none'</tizen:content-security-policy>
 </widget>

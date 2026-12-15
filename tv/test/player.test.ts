@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlayerView } from "../src/player/player";
-import { type AttachStream, playsHlsNatively } from "../src/player/stream";
+import Hls from "hls.js";
+import { type AttachStream, attachNative, attachStream, playsHlsNatively } from "../src/player/stream";
 import type { Timers } from "../src/subtitles/loader";
 import { context, fakeApi, flush, item, status } from "./helpers";
 
@@ -817,5 +818,93 @@ describe("playsHlsNatively", () => {
     expect(playsHlsNatively(video, "Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0")).toBe(false);
     vi.spyOn(video, "canPlayType").mockReturnValue("");
     expect(playsHlsNatively(video, tizen)).toBe(false);
+  });
+});
+
+describe("attachNative", () => {
+  const URL = "https://example.com/stream.m3u8";
+
+  /** jsdom's video has no text track list to listen to. */
+  function videoElement(): HTMLVideoElement {
+    const video = document.createElement("video");
+    Object.defineProperty(video, "textTracks", { value: Object.assign(new EventTarget(), { length: 0 }) });
+    return video;
+  }
+
+  it("switches to the fallback where the TV's own player failed, and stops that one when done", () => {
+    const video = videoElement();
+    const stop = vi.fn();
+    const fallback = vi.fn<AttachStream>(() => ({ destroy: stop }));
+    const onFatal = vi.fn();
+    const handle = attachNative(video, URL, onFatal, 120, fallback);
+    expect(video.getAttribute("src")).toBe(URL);
+    video.dispatchEvent(new Event("error"));
+    expect(fallback).toHaveBeenCalledWith(video, URL, onFatal, 120);
+    expect(video.hasAttribute("src")).toBe(false);
+    expect(onFatal).not.toHaveBeenCalled();
+    video.dispatchEvent(new Event("error"));
+    expect(fallback).toHaveBeenCalledTimes(1);
+    handle.destroy();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("carries on from where playback had got to, and from the live edge on live streams", () => {
+    const video = videoElement();
+    const fallback = vi.fn<AttachStream>(() => ({ destroy: () => {} }));
+    attachNative(video, URL, () => {}, 0, fallback);
+    Object.defineProperty(video, "duration", { value: 3000, configurable: true });
+    Object.defineProperty(video, "currentTime", { value: 300, configurable: true });
+    video.dispatchEvent(new Event("error"));
+    expect(fallback).toHaveBeenLastCalledWith(video, URL, expect.any(Function), 300);
+
+    const live = videoElement();
+    attachNative(live, URL, () => {}, 0, fallback);
+    Object.defineProperty(live, "duration", { value: Infinity, configurable: true });
+    Object.defineProperty(live, "currentTime", { value: 1200, configurable: true });
+    live.dispatchEvent(new Event("error"));
+    expect(fallback).toHaveBeenLastCalledWith(live, URL, expect.any(Function), 0);
+  });
+
+  it("leaves seeking to the resume point to the fallback", () => {
+    const video = videoElement();
+    attachNative(video, URL, () => {}, 600, () => ({ destroy: () => {} }));
+    video.dispatchEvent(new Event("error"));
+    video.currentTime = 5;
+    video.dispatchEvent(new Event("loadedmetadata"));
+    expect(video.currentTime).toBe(5);
+  });
+
+  it("reports the player's own error when there is nothing to fall back to", () => {
+    const video = videoElement();
+    Object.defineProperty(video, "error", { value: { code: 4, message: "MEDIA_ELEMENT_ERROR: Format error" } });
+    const onFatal = vi.fn();
+    attachNative(video, URL, onFatal, 0, null);
+    video.dispatchEvent(new Event("error"));
+    expect(onFatal).toHaveBeenCalledWith("Playback failed (MEDIA_ELEMENT_ERROR: Format error)");
+  });
+});
+
+describe("attachStream", () => {
+  const TIZEN = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 9.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.5/9.0 TV Safari/537.36";
+
+  afterEach(() => vi.restoreAllMocks());
+
+  function attachTo(userAgent: string, hlsSupported: boolean): HTMLVideoElement {
+    vi.spyOn(Hls, "isSupported").mockReturnValue(hlsSupported);
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent);
+    const video = document.createElement("video");
+    Object.defineProperty(video, "textTracks", { value: Object.assign(new EventTarget(), { length: 0 }) });
+    vi.spyOn(video, "canPlayType").mockReturnValue("maybe");
+    attachStream(video, "https://example.com/stream.m3u8", () => {});
+    return video;
+  }
+
+  it("uses the TV's own player on Samsung TVs, and hls.js elsewhere", () => {
+    expect(attachTo(TIZEN, true).getAttribute("src")).toBe("https://example.com/stream.m3u8");
+    expect(attachTo("Mozilla/5.0 (X11; Linux x86_64) Chrome/131.0", true).getAttribute("src")).toBeNull();
+  });
+
+  it("uses the browser's own player where hls.js can't run", () => {
+    expect(attachTo("Mozilla/5.0 (iPhone) Safari/605.1", false).getAttribute("src")).toBe("https://example.com/stream.m3u8");
   });
 });
