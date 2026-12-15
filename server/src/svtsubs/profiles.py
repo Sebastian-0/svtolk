@@ -13,7 +13,7 @@ from pydantic import BaseModel
 log = logging.getLogger(__name__)
 
 _PROFILE_ID = re.compile(r"[a-z0-9-]{1,32}")
-MAX_STATE_BYTES = 2_000_000
+MAX_STATE_BYTES = 5_000_000
 
 
 class ProfileState(BaseModel):

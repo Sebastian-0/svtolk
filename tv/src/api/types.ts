@@ -18,6 +18,8 @@ export interface Item {
   show_title: string | null;
   /** Episodes only: the show's path, for its details page. */
   show_path?: string | null;
+  /** Episodes only: SVT's id for the show, which stays when the show is renamed. */
+  show_id?: string | null;
   /** Set only while the item hasn't aired yet. */
   available_from?: string | null;
   /** Episodes only: the second the end credits start. */

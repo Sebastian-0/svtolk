@@ -37,18 +37,24 @@ function recentRow(ctx: AppContext): EntryRow {
   };
 }
 
-const MAX_SHOW_UPDATES = 5;
+const REFRESH_PER_START = 5;
 
-/** Asks the pages of shows waiting for a next episode whether one has come out, least recently asked first. */
-async function updateWaitingShows(ctx: AppContext, updated: () => void): Promise<void> {
-  for (const recent of ctx.history.waiting().slice(0, MAX_SHOW_UPDATES)) {
-    const { show_path: path, show_title: title } = recent.item;
+/**
+ * Brings a few stored copies in Recently watched and Watch later up to date with
+ * SVT, from their pages: changed titles and pictures, credits marked later, and
+ * episodes that have come out since.
+ */
+async function refreshStored(ctx: AppContext, updated: () => void): Promise<void> {
+  for (const due of ctx.history.due(REFRESH_PER_START)) {
+    let key = due.key;
     try {
-      if (path && title) ctx.history.updateShow(title, (await ctx.api.details(path)).seasons);
+      const details = await ctx.api.details(due.path);
+      if (details.item.kind === "show") key = ctx.history.refreshShow(details.item, details.seasons) ?? key;
+      ctx.history.refreshItem(details.item);
     } catch {
-      // Asked again on a later start.
+      // Looked up again on a later start.
     }
-    ctx.history.checked(recent.key);
+    ctx.history.checked(key);
     updated();
   }
 }
@@ -77,7 +83,7 @@ export function homeView(ctx: AppContext, screens: Screens): BrowseView {
       compose: (rows) => [menu, recentRow(ctx), laterRow(ctx), ...rows],
     },
   );
-  void view.firstLoad.then(() => updateWaitingShows(ctx, () => view.refresh()));
+  void view.firstLoad.then(() => refreshStored(ctx, () => view.refresh()));
   return view;
 }
 
@@ -170,12 +176,12 @@ export function showView(ctx: AppContext, show: Item): BrowseView {
   let rows: EntryRow[] = [];
   /** Null until the page has loaded: opened from an episode, `show` has little more than the title, so it can't go on Watch later. */
   let full: Item | null = null;
-  const continuing = () => (isTouch() ? null : ctx.history.forShow(show.title));
+  const continuing = () => (isTouch() ? null : ctx.history.forShow(full ?? show));
   return new BrowseView(
     async () => {
       const details = await ctx.api.details(show.path);
       full = details.item;
-      ctx.history.updateShow(show.title, details.seasons);
+      ctx.history.refreshShow(details.item, details.seasons);
       const episodes = details.seasons.some((season) => season.episodes.length > 0);
       fillDetailsHeader(header, details, ctx.image(details.item.image_url), ctx.catalog, episodes && !isTouch() ? hint : null);
       return details.seasons.map((season) => ({

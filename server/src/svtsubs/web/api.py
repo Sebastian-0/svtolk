@@ -1,5 +1,6 @@
 """HTTP API used by the TV app."""
 
+import logging
 from typing import Any
 
 from fastapi import APIRouter, Request, Response
@@ -7,12 +8,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from svtsubs.languages import LANGUAGES, get_language
-from svtsubs.profiles import ProfileConflict, ProfileState
+from svtsubs.profiles import ProfileConflict, ProfileState, StateTooLarge
 from svtsubs.services import Services
 from svtsubs.subtitle_service import ORIGINAL, SubtitleState, SubtitleStatus
 from svtsubs.subtitles import Cue, to_webvtt
 from svtsubs.svt import Category, Details, Item, Row, path_from_url
 from svtsubs.thumbnails import ThumbnailStyle
+
+log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api")
 
@@ -191,3 +194,6 @@ async def save_profile_state(
         return services(request).profiles.save(profile, body.base, body.state)
     except ProfileConflict as conflict:
         return JSONResponse(status_code=409, content=conflict.current.model_dump())
+    except StateTooLarge as e:
+        log.warning("profile %s was not saved: %s", profile, e)
+        raise

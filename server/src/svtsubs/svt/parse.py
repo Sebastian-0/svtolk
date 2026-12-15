@@ -89,6 +89,7 @@ def parse_item(
         episode=raw.get("number") if kind is ItemKind.EPISODE and position else None,
         show_title=show_title,
         show_path=(parent.get("urls") or {}).get("svtplay") or None,
+        show_id=parent.get("svtId") or None,
         available_from=_valid_from(raw) if upcoming else None,
         credits_at=(
             _seconds(raw.get("endCreditStart")) if kind is ItemKind.EPISODE else None

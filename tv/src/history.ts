@@ -19,8 +19,6 @@ export interface Recent {
   /** The episodes after `item`, for Next episode. */
   following: Item[];
   at: number;
-  /** When its show's page was last asked for a next episode. */
-  checked?: number;
   /** When it was last changed without being watched, which mustn't move it up the list; merging compares this. */
   changed?: number;
 }
@@ -34,6 +32,14 @@ export interface Marks {
 interface Later {
   item: Item;
   at: number;
+  /** When it was last brought up to date from SVT; merging compares this. */
+  changed?: number;
+}
+
+/** Something stored that the start page should look up again on SVT. */
+export interface Due {
+  key: string;
+  path: string;
 }
 
 /** The whole history as saved, here and on the Pi. */
@@ -50,6 +56,10 @@ export interface HistoryState {
 }
 
 const KEY = "svt-tv-history";
+/** When each entry was last looked up on SVT: only a schedule, so kept apart from the history and never synced. */
+const CHECKED_KEY = "svt-tv-history-checked";
+/** The first few upcoming episodes keep their descriptions, for Next episode to play with. */
+const FULL_FOLLOWING = 2;
 /** Less than this isn't remembered, so trying something briefly doesn't list it. */
 export const MIN_WATCHED_S = 30;
 const MAX_RECENT = 30;
@@ -66,8 +76,38 @@ export function reachedEnd(item: Item, position: number, duration: number): bool
   return duration > 0 && duration - position <= Math.min(END_MARGIN_S, duration * END_MARGIN_SHARE);
 }
 
+/** Episodes are listed by their show: by its id, or by its title when saved before shows had ids. */
 function recentKey(item: Item): string {
-  return item.kind === "episode" && item.show_title ? `show:${item.show_title}` : `item:${item.id}`;
+  const show = item.kind === "episode" ? (item.show_id ?? item.show_title) : null;
+  return show ? `show:${show}` : `item:${item.id}`;
+}
+
+/** Upcoming episodes beyond the next few are stored without their descriptions, a large part of a history's size. */
+function slimmed(following: Item[]): Item[] {
+  return following
+    .slice(0, MAX_FOLLOWING)
+    .map((item, i) => (i < FULL_FOLLOWING || !item.description ? item : { ...item, description: "" }));
+}
+
+/** Whether two entries are for the same show, also when one was saved under its title and the other under its id. */
+function sameShow(a: Item, b: Item): boolean {
+  if (a.kind !== "episode" || b.kind !== "episode") return false;
+  if (a.show_id && b.show_id) return a.show_id === b.show_id;
+  return Boolean(a.show_title) && a.show_title === b.show_title;
+}
+
+/**
+ * One entry per show, newest kept: an entry saved under a show's title joins
+ * the entry for the same show under its id, once any entry has that id.
+ */
+function collapse(recent: Recent[]): Recent[] {
+  const idByTitle = new Map<string, string>();
+  for (const { item } of recent) if (item.show_id && item.show_title) idByTitle.set(item.show_title, item.show_id);
+  const keyOf = ({ item }: Recent) => {
+    const id = item.kind === "episode" && !item.show_id && item.show_title ? idByTitle.get(item.show_title) : undefined;
+    return id ? `show:${id}` : recentKey(item);
+  };
+  return [...newest(recent.map((r) => ({ ...r, key: keyOf(r) })), (r) => r.key).values()].sort((a, b) => b.at - a.at);
 }
 
 export function canWatchLater(item: Item): boolean {
@@ -79,7 +119,7 @@ function normalize(saved: Partial<HistoryState> | null | undefined): HistoryStat
   const later = (saved?.later ?? []) as (Later | Item)[];
   return {
     progress: saved?.progress ?? {},
-    recent: saved?.recent ?? [],
+    recent: collapse(saved?.recent ?? []),
     later: later.map((entry) => ("item" in entry ? entry : { item: entry, at: 0 })),
     deleted: saved?.deleted ?? {},
   };
@@ -99,6 +139,7 @@ function newest<T extends { at: number; changed?: number }>(entries: T[], id: (e
 /** What was watched and how far, and what is saved for later, kept in the TV's own storage. */
 export class WatchHistory {
   private saved: HistoryState;
+  private readonly lookedUp: Record<string, number>;
   /** Goes up with every change, so screens can tell when to redraw. */
   version = 0;
   private readonly listeners: (() => void)[] = [];
@@ -108,6 +149,15 @@ export class WatchHistory {
     private readonly now: () => number = Date.now,
   ) {
     this.saved = this.load();
+    this.lookedUp = this.loadLookedUp();
+  }
+
+  private loadLookedUp(): Record<string, number> {
+    try {
+      return JSON.parse(this.storage?.getItem(CHECKED_KEY) ?? "{}") as Record<string, number>;
+    } catch {
+      return {};
+    }
   }
 
   private load(): HistoryState {
@@ -151,6 +201,10 @@ export class WatchHistory {
     const deleted = { ...this.saved.deleted };
     for (const [id, at] of Object.entries(theirs.deleted)) deleted[id] = Math.max(at, deleted[id] ?? 0);
     const alive = (id: string, at: number) => (deleted[id] ?? -Infinity) < at;
+    const recentAlive = (r: Recent) =>
+      [r.key, r.item.show_id && `show:${r.item.show_id}`, r.item.show_title && `show:${r.item.show_title}`].every(
+        (key) => !key || alive(`recent:${key}`, r.at),
+      );
     const progress = new Map(Object.entries(theirs.progress));
     for (const [id, mine] of Object.entries(this.saved.progress)) {
       const other = progress.get(id);
@@ -159,9 +213,8 @@ export class WatchHistory {
     const byTime = <T extends { at: number }>(a: T, b: T) => b.at - a.at;
     this.saved = {
       progress: Object.fromEntries([...progress].filter(([id, p]) => alive(`progress:${id}`, p.at))),
-      recent: [...newest([...this.saved.recent, ...theirs.recent], (r) => r.key).values()]
-        .filter((r) => alive(`recent:${r.key}`, r.at))
-        .sort(byTime)
+      recent: collapse([...this.saved.recent, ...theirs.recent])
+        .filter(recentAlive)
         .slice(0, MAX_RECENT),
       later: [...newest([...this.saved.later, ...theirs.later], (l) => l.item.id).values()]
         .filter((l) => alive(`later:${l.item.id}`, l.at))
@@ -208,10 +261,10 @@ export class WatchHistory {
       finished: done || (previous?.finished ?? false),
       at,
     };
-    const key = recentKey(item);
-    const entry: Recent = { key, ...(done ? this.moveOn(item, following) : { item, following }), at };
-    entry.following = entry.following.slice(0, MAX_FOLLOWING);
-    this.saved.recent = [entry, ...this.saved.recent.filter((r) => r.key !== entry.key)].slice(0, MAX_RECENT);
+    const entry: Recent = { key: recentKey(item), ...(done ? this.moveOn(item, following) : { item, following }), at };
+    entry.following = slimmed(entry.following);
+    const others = this.saved.recent.filter((r) => r.key !== entry.key && !sameShow(r.item, item));
+    this.saved.recent = [entry, ...collapse(others)].slice(0, MAX_RECENT);
     if (done) this.finished(item);
     this.prune();
     this.save();
@@ -223,41 +276,80 @@ export class WatchHistory {
   }
 
   /** What to continue with on a show's page. */
-  forShow(showTitle: string): Recent | null {
-    return this.saved.recent.find((r) => r.key === `show:${showTitle}`) ?? null;
-  }
-
-  /** Shows waiting for an episode after one that is finished, which only the show's page can tell. */
-  waiting(): Recent[] {
-    return this.saved.recent
-      .filter((r) => r.item.kind === "episode" && r.item.show_path && r.following.length === 0 && this.isDone(r.item))
-      .sort((a, b) => (a.checked ?? 0) - (b.checked ?? 0));
-  }
-
-  /** Notes that a show's page was asked, so the others get their turn. */
-  checked(key: string): void {
-    const recent = this.saved.recent.find((r) => r.key === key);
-    if (!recent) return;
-    recent.checked = this.now();
-    recent.changed = recent.checked;
-    this.save(false);
+  forShow(show: Pick<Item, "id" | "title">): Recent | null {
+    return (
+      this.saved.recent.find(
+        ({ item }) => item.kind === "episode" && (item.show_id ? item.show_id === show.id : item.show_title === show.title),
+      ) ?? null
+    );
   }
 
   /**
-   * Brings a show's entry up to date with its page, which may list episodes that
-   * weren't out when it was watched: moves on past a finished one, and learns
-   * what follows.
+   * What the start page should look up to bring stored copies up to date, least
+   * recently first. Entries without a description go first: moving on to an
+   * upcoming episode leaves one, as those are stored without.
    */
-  updateShow(showTitle: string, seasons: Season[]): void {
-    const recent = this.forShow(showTitle);
-    if (!recent || !seasons.some((s) => s.episodes.some((e) => e.id === recent.item.id))) return;
-    const following = nextEpisodes(seasons, recent.item);
-    const next = this.isDone(recent.item) ? this.moveOn(recent.item, following) : { item: recent.item, following };
-    const ids = (r: { item: Item; following: Item[] }) => [r.item.id, ...r.following.map((e) => e.id)].join();
-    next.following = next.following.slice(0, MAX_FOLLOWING);
-    if (ids(next) === ids(recent)) return;
-    Object.assign(recent, next, { changed: this.now() });
-    this.save();
+  due(limit: number): Due[] {
+    const recent = this.saved.recent.map((r) => ({
+      key: `recent:${r.key}`,
+      path: r.item.kind === "episode" ? r.item.show_path : r.item.path,
+      bare: !r.item.description,
+    }));
+    const later = this.saved.later.map((l) => ({ key: `later:${l.item.id}`, path: l.item.path, bare: false }));
+    const checked = (key: string) => this.lookedUp[key] ?? 0;
+    const first = (d: { key: string; bare: boolean }) => (d.bare && !checked(d.key) ? 0 : 1);
+    return [...recent, ...later]
+      .filter((d): d is typeof d & { path: string } => Boolean(d.path))
+      .sort((a, b) => first(a) - first(b) || checked(a.key) - checked(b.key))
+      .slice(0, limit)
+      .map(({ key, path }) => ({ key, path }));
+  }
+
+  /** Notes that a `Due` was looked up, so the others get their turn. */
+  checked(key: string): void {
+    this.lookedUp[key] = this.now();
+    const known = new Set([...this.saved.recent.map((r) => `recent:${r.key}`), ...this.saved.later.map((l) => `later:${l.item.id}`)]);
+    for (const old of Object.keys(this.lookedUp)) if (!known.has(old)) delete this.lookedUp[old];
+    try {
+      this.storage?.setItem(CHECKED_KEY, JSON.stringify(this.lookedUp));
+    } catch {
+      // Only a schedule; the next start looks things up again.
+    }
+  }
+
+  /**
+   * Brings a show's entry up to date with its page: the episode as SVT has it
+   * now, moving on past it if finished, and the episodes that follow, which may
+   * include ones that weren't out when it was watched.
+   */
+  /** Returns the entry's key as a `Due`, which changes when an entry saved under the show's title gets its id. */
+  refreshShow(show: Item, seasons: Season[]): string | null {
+    const recent = this.forShow(show);
+    const fresh = recent && seasons.flatMap((s) => s.episodes).find((e) => e.id === recent.item.id);
+    if (!recent || !fresh) return null;
+    const following = nextEpisodes(seasons, fresh);
+    const next = this.isDone(fresh) ? this.moveOn(fresh, following) : { item: fresh, following };
+    next.following = slimmed(next.following);
+    if (JSON.stringify(next) !== JSON.stringify({ item: recent.item, following: recent.following })) {
+      Object.assign(recent, next, { key: recentKey(next.item), changed: this.now() });
+      this.saved.recent = collapse(this.saved.recent);
+      this.save();
+    }
+    return `recent:${recent.key}`;
+  }
+
+  /** Replaces the stored copies of a movie or show with `fresh`, as SVT has it now. */
+  refreshItem(fresh: Item): void {
+    let changed = false;
+    const update = <T extends { item: Item; changed?: number }>(entry: T) => {
+      if (entry.item.id !== fresh.id || JSON.stringify(entry.item) === JSON.stringify(fresh)) return;
+      entry.item = fresh;
+      entry.changed = this.now();
+      changed = true;
+    };
+    this.saved.later.forEach(update);
+    this.saved.recent.filter((r) => r.key === `item:${fresh.id}`).forEach(update);
+    if (changed) this.save();
   }
 
   /** Finished and not being watched again. */
@@ -269,7 +361,12 @@ export class WatchHistory {
   forget(item: Item): void {
     const gone = this.saved.recent.filter((r) => r.item.id === item.id);
     if (!gone.length) return;
-    for (const r of gone) this.saved.deleted[`recent:${r.key}`] = this.now();
+    for (const r of gone) {
+      // Also under the show's title and id, as another copy may still file the show under either.
+      for (const key of [r.key, r.item.show_id && `show:${r.item.show_id}`, r.item.show_title && `show:${r.item.show_title}`]) {
+        if (key) this.saved.deleted[`recent:${key}`] = this.now();
+      }
+    }
     this.saved.recent = this.saved.recent.filter((r) => r.item.id !== item.id);
     this.save();
   }
