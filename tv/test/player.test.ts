@@ -588,7 +588,7 @@ describe("Skip intro and Next episode", () => {
     player.onHide();
   });
 
-  it("offers no next episode for a copy-protected one", async () => {
+  it("offers going back instead of a copy-protected next episode", async () => {
     const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
     const next = item({ id: "e2", drm: true });
     const player = new PlayerView(context(api), item({ credits_at: 100 }), fakeAttach().attach, () => LANGS, undefined, [next]);
@@ -596,7 +596,39 @@ describe("Skip intro and Next episode", () => {
     await flush();
     setTime(player.video, 101);
     player.render();
-    expect(player.element.querySelector<HTMLElement>(".player__skip")!.hidden).toBe(true);
+    expect(player.element.querySelector<HTMLElement>(".player__skip")!.textContent).toBe("Back");
+    player.onHide();
+  });
+
+  it("offers Back when the last episode's credits start, and goes back when it ends", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, item({ credits_at: 100 }), fakeAttach().attach, () => LANGS);
+    ctx.router.push(player);
+    await flush();
+    player.onAction("enter");
+    Object.defineProperty(player.video, "paused", { value: false, configurable: true });
+    setTime(player.video, 101);
+    player.render();
+    expect(player.element.querySelector<HTMLElement>(".player__skip")!.textContent).toBe("Back");
+    player.onAction("enter");
+    expect(back).toHaveBeenCalledTimes(1);
+
+    player.video.dispatchEvent(new Event("ended"));
+    expect(back).toHaveBeenCalledTimes(2);
+    player.onHide();
+  });
+
+  it("goes back at the end of a movie without credits marked", async () => {
+    const { api } = fakeApi({ "/api/playback/v1": { ...playback, has_subtitles: false } });
+    const ctx = context(api);
+    const back = vi.spyOn(ctx.router, "back").mockImplementation(() => undefined);
+    const player = new PlayerView(ctx, item({ kind: "movie", credits_at: null }), fakeAttach().attach, () => LANGS);
+    ctx.router.push(player);
+    await flush();
+    player.video.dispatchEvent(new Event("ended"));
+    expect(back).toHaveBeenCalledTimes(1);
     player.onHide();
   });
 });
