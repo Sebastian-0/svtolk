@@ -142,7 +142,7 @@ npm run build      # writes dist/
 |---|---|
 | `src/api/` | Typed client for the server's HTTP API |
 | `src/subtitles/` | `CueTrack` (which line is on screen at a time) and `SubtitleLoader` (starts translation and polls for progress) |
-| `src/player/` | `PlayerView` (controls, overlay), `stream.ts` (hls.js), the subtitle menu, translation progress and the error dialog |
+| `src/player/` | `PlayerView` (controls, overlay), `stream.ts` (the TV's own player, or hls.js), the subtitle menu, translation progress and the error dialog |
 | `src/looks/` | The swappable looks: `Look` interface, Classic and SVTolk, and the registry |
 | `src/nav/focus.ts` | Remote-control focus over rows of cards |
 | `src/ui/` | Router (screen stack and Back), cards, the row browser |
