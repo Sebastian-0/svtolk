@@ -1,39 +1,10 @@
 # SVTolk – Samsung TV app
 
-Browse SVT Play on the TV (start page, categories, search, show pages) and watch with subtitles in another language. Video streams straight from SVT; the translated subtitles come from the Raspberry Pi backend in `../server`, which translates each episode once and caches it.
+The TV app for SVTolk: browse SVT Play with the remote and watch with subtitles in another language. Video streams straight from SVT; the translated subtitles come from the server in [`../deploy`](../deploy/README.md), which needs to be running first.
 
-Copy-protected (DRM) titles are greyed out with a red **DRM** badge and can't be played.
+The app runs on Samsung TVs from 2023 onwards (Tizen 7 or newer). Android TV and Google TV aren't supported yet.
 
-## Looks
-
-Settings → Look switches the whole app's style:
-
-- **SVTolk (Text-TV)**, the default: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be SVT's **Original** pictures (the default), **Pixel** (chunky and vivid) or **Text-TV** mosaics. The Pi makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
-- **Classic**: a plain streaming-app look.
-
-## Menu language
-
-Settings → Menu language sets the language of the app's own text: menus, messages and dates. It can be English, Svenska or 简体中文, and is set separately from the subtitle language; it starts out in English. SVT's titles and descriptions stay as SVT wrote them. Chinese is drawn with a bundled pixel font (GNU Unifont), so it looks the same on every TV.
-
-## When translation fails
-
-The video pauses and a dialog says what went wrong, how far the translation got (those subtitles keep showing), and offers *Try again*, *Show Swedish* or *Change language*. Temporary problems, like an overloaded translation service, retry by themselves after 15 seconds, twice at most. A wrong API key or model, or an account out of credit, waits for you to fix it on the Pi. Trying again picks up where the translation stopped.
-
-## Remote control
-
-| Key | Browsing | Playing |
-|---|---|---|
-| Arrows | Move | Left/Right: seek 10 s |
-| OK | Open / play | Play/pause |
-| Back | Previous screen | Stop |
-| Rewind / Fast-forward | | Seek 30 s |
-| Yellow | | Subtitles on/off |
-
-The first episode you open starts translating on the Pi. Lines appear as soon as their part is translated (usually the first minutes within seconds), and the top-right corner shows progress.
-
-## Try it in a browser first
-
-The Pi serves this app at `http://<pi-address>:8000/tv/`. Use the arrow keys, Enter and Escape as the remote, Space to pause and S to turn subtitles on or off.
+**Try it in a browser first.** The server serves this app at `http://<server-address>:8000/tv/`. Use the arrow keys, Enter and Escape as the remote, Space to pause, S to turn subtitles on or off, and M for the item menu. It works on phones too.
 
 ## Install on the TV
 
@@ -90,10 +61,10 @@ In VS Code, open the **Certificate Manager** from the Tizen sidebar and create a
 ```sh
 cd tv
 npm ci
-PI_ADDRESS=192.168.1.20:8765 npm run build     # your Pi's IP and port
+PI_ADDRESS=192.168.1.20:8765 npm run build     # your server's IP and port
 ```
 
-`PI_ADDRESS` builds the Pi's address into the app, so a fresh install connects without asking; it can be left out, and the app then asks on first start. Installing clears everything the app saved on the TV, but the watch history, Watch later and settings are kept on the Pi too (under `data/profiles/`), so with `PI_ADDRESS` set an update comes back as it was.
+`PI_ADDRESS` builds the server's address into the app, so a fresh install connects without asking; it can be left out, and the app then asks on first start. Installing clears everything the app saved on the TV, but the watch history, Watch later and settings are kept on the server too (under `deploy/data/profiles/`), so with `PI_ADDRESS` set an update comes back as it was.
 
 Open the `tv/dist` folder in VS Code (the folder holding `config.xml`, not `tv`) and choose **Run Project** in the Tizen sidebar. It packages and signs the app with your certificate profile, installs it and starts **SVTolk**.
 
@@ -103,7 +74,7 @@ If the install fails with error **1010**, the certificate doesn't match this TV:
 
 ### 6. First start
 
-Open **SVTolk** under Apps. Unless it was built with `PI_ADDRESS`, it asks for the Pi's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
+Open **SVTolk** under Apps. Unless it was built with `PI_ADDRESS`, it asks for the server's address: its IP with your port, such as `192.168.1.20:8765` (port 8000 is assumed when left out). Then pick the subtitle language, and the menu language under Settings.
 
 Run Project installs the app as well as starting it, so it stays under Apps afterwards: VS Code and the computer can be disconnected, and Developer Mode can stay on. The distributor certificate expires after a while; when installs start failing because of it, create the profile again with the existing author key.
 
@@ -111,10 +82,50 @@ Run Project installs the app as well as starting it, so it stays under Apps afte
 
 Which changes need what:
 
-- **Changes under `server/`** (translation, catalogue, subtitles, thumbnails): update the Pi with `docker compose up -d --build` (see the main README). The installed TV app uses them straight away.
-- **Changes under `tv/`** (screens, menus, the info panel): reinstall on the TV. The installed app runs from its own copy of these files. Browsers and phones get the new version from the Pi at `/tv/` without reinstalling.
+- **Changes under `server/`** (translation, catalogue, subtitles, thumbnails): update the server (see [Updating](../deploy/README.md#updating)). The installed TV app uses them straight away.
+- **Changes under `tv/`** (screens, menus, the info panel): reinstall on the TV. The installed app runs from its own copy of these files. Browsers and phones get the new version from the server at `/tv/` without reinstalling.
 
-To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5, with `PI_ADDRESS` set. Run Project replaces the existing app and clears what it saved on the TV: with `PI_ADDRESS` the Pi's address comes back by itself, and the history and settings come back from the Pi. The TV only accepts the update when it is signed with the same author key as before.
+To reinstall: update the code on the computer, connect the TV (step 3), and repeat step 5, with `PI_ADDRESS` set. Run Project replaces the existing app and clears what it saved on the TV: with `PI_ADDRESS` the server's address comes back by itself, and the history and settings come back from the server. The TV only accepts the update when it is signed with the same author key as before.
+
+## Using the app
+
+### Remote control
+
+| Key | Browsing | Playing |
+|---|---|---|
+| Arrows | Move | Left/Right: seek 10 s. Up/Down: subtitle language |
+| OK | Open / play | Play/pause |
+| Hold OK | Item menu (see below) | |
+| Back | Previous screen | Stop |
+| Rewind / Fast-forward | | Seek 30 s |
+| Yellow | | Subtitles on/off |
+
+The first episode you open starts translating on the server. Lines appear as soon as their part is translated (usually the first minutes within seconds), and the top-right corner shows progress.
+
+### Watch history
+
+The start page shows what you watched recently, with a progress line, and picks up where you stopped. When an episode is finished, its show moves on to the next one, into the next season too. After resuming, *Start over* is offered for 10 seconds.
+
+Hold OK on a programme, or press Tools on remotes that have it, for its menu: *Play from the beginning*, *Mark as seen*, *Add to Watch later* (shows and films) and *Go to show*.
+
+The history and the Watch later list are kept on the server too, so they survive reinstalling the app and are shared with the app in browsers and on other TVs. Settings stay with each TV.
+
+### Looks
+
+Settings → Look switches the whole app's style:
+
+- **Classic**, the default: a plain streaming-app look.
+- **SVTolk (Text-TV)**: styled after SVT's teletext service, with page numbers, the eight teletext colours, the remote's colour keys and a pixel font. Its thumbnails can be SVT's **Original** pictures, **Pixel** (chunky and vivid) or **Text-TV** mosaics (the default). The server makes the mosaics, since SVT's image server doesn't let the TV read image pixels.
+
+### Menu language
+
+Settings → Menu language sets the language of the app's own text: menus, messages and dates. It can be English, Svenska or 简体中文, and is set separately from the subtitle language; it starts out in English. In English or Chinese, SVT's row headings and descriptions are translated too; programme titles stay as SVT wrote them. Chinese is drawn with a bundled pixel font (GNU Unifont), so it looks the same on every TV.
+
+Copy-protected (DRM) titles are greyed out with a red **DRM** badge and can't be played.
+
+### When translation fails
+
+The video pauses and a dialog says what went wrong, how far the translation got (those subtitles keep showing), and offers *Try again*, *Show Swedish* or *Change language*. Temporary problems, like an overloaded translation service, retry by themselves after 15 seconds, twice at most. A wrong API key or model, or an account out of credit, waits for you to fix it on the server. Trying again picks up where the translation stopped.
 
 ## Development
 
@@ -129,7 +140,7 @@ npm run build      # writes dist/
 
 | Path | Responsibility |
 |---|---|
-| `src/api/` | Typed client for the Pi's HTTP API |
+| `src/api/` | Typed client for the server's HTTP API |
 | `src/subtitles/` | `CueTrack` (which line is on screen at a time) and `SubtitleLoader` (starts translation and polls for progress) |
 | `src/player/` | `PlayerView` (controls, overlay), `stream.ts` (hls.js), the subtitle menu, translation progress and the error dialog |
 | `src/looks/` | The swappable looks: `Look` interface, Classic and SVTolk, and the registry |
