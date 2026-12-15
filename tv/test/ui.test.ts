@@ -44,6 +44,23 @@ describe("Router", () => {
     expect(exit).toHaveBeenCalledOnce();
   });
 
+  it("closes every view when starting over", () => {
+    const root = document.createElement("div");
+    const router = new Router(root, vi.fn());
+    const a = fakeView("a");
+    const b = fakeView("b");
+    const fresh = fakeView("fresh");
+    router.push(a);
+    router.push(b);
+    router.reset(fresh);
+    expect(a.events.filter((e) => e === "hide")).toHaveLength(1);
+    expect(a.events).toContain("destroy");
+    expect(b.events).toEqual(["show", "hide", "destroy"]);
+    expect(router.depth).toBe(1);
+    expect(router.top).toBe(fresh);
+    expect([...root.children]).toEqual([fresh.element]);
+  });
+
   it("leaves back to views that handle it", () => {
     const router = new Router(document.createElement("div"), vi.fn());
     router.push(fakeView("a"));

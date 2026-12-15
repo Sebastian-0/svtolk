@@ -14,6 +14,7 @@ import { ProfileSync } from "./sync";
 import { formatAirTime, locale, menuLocale, setLocale, t } from "./i18n";
 import { h } from "./ui/dom";
 import { Router } from "./ui/router";
+import { watchAway, whenReachable } from "./away";
 import { applyLook, lookById, thumbnailsFor } from "./looks";
 import { categoriesView, homeView, showView, type Screens } from "./views/screens";
 import { SearchView } from "./views/search";
@@ -216,6 +217,18 @@ function show(root: HTMLElement, app: Boot, loading: Promise<void> | null): void
   }
 
   history.onChange(() => router.top?.refresh?.());
+  let startingOver = false;
+  watchAway((shown) => {
+    const top = router.top;
+    const watching = top instanceof PlayerView && !top.video.paused;
+    if (!settings.serverUrl || startingOver || (watching && !shown)) return;
+    startingOver = true;
+    // The TV wakes before its network does; a start page loaded then would show only an error.
+    void whenReachable(() => ctx.api.config()).then((reachable) => {
+      startingOver = false;
+      if (reachable) router.reset(homeView(ctx, screens));
+    });
+  });
   registerTvKeys();
   const hold = new OkHold((action) => router.handle(action));
   document.addEventListener("keydown", (event) => {

@@ -52,6 +52,16 @@ export class Router {
     this.push(view);
   }
 
+  reset(view: View): void {
+    const top = this.stack.pop();
+    if (top) this.remove(top);
+    for (let old = this.stack.pop(); old; old = this.stack.pop()) {
+      old.destroy?.();
+      old.element.remove();
+    }
+    this.push(view);
+  }
+
   back(): void {
     if (this.stack.length <= 1) {
       this.onExit();
