@@ -38,8 +38,8 @@ For translation you need an API key from [Anthropic](https://console.anthropic.c
 1. **Start the server.** With Docker installed:
 
    ```sh
-   git clone https://github.com/Sebastian-0/tv-app.git
-   cd tv-app/deploy
+   git clone https://github.com/Sebastian-0/svtolk.git
+   cd svtolk/deploy
    cp .env.example .env        # add your API key
    mkdir -p data
    docker compose up -d --build
