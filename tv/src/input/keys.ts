@@ -51,6 +51,7 @@ const KEY_NAMES: Record<string, Action> = {
   MediaStop: "stop",
   MediaFastForward: "forward",
   MediaRewind: "rewind",
+  ColorF2Yellow: "subtitles",
   s: "subtitles",
   S: "subtitles",
   ContextMenu: "menu",

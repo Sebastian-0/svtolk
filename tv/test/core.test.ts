@@ -116,6 +116,26 @@ describe("keys", () => {
     expect(actionFor({ keyCode: 8, key: "Backspace" })).toBeNull();
   });
 
+  it("maps the key names the Android TV app sends, which carry no key code", () => {
+    const sent: Record<string, string> = {
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right",
+      Enter: "enter",
+      Escape: "back",
+      MediaPlayPause: "playPause",
+      MediaPlay: "play",
+      MediaPause: "pause",
+      MediaStop: "stop",
+      MediaFastForward: "forward",
+      MediaRewind: "rewind",
+      ColorF2Yellow: "subtitles",
+      ContextMenu: "menu",
+    };
+    for (const [key, action] of Object.entries(sent)) expect(actionFor({ keyCode: 0, key })).toBe(action);
+  });
+
   it("recognises text fields", () => {
     expect(isTypingTarget(document.createElement("input"))).toBe(true);
     expect(isTypingTarget(document.createElement("div"))).toBe(false);

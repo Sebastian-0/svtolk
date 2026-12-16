@@ -1,0 +1,41 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "io.github.sebastian0.svtolk"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "io.github.sebastian0.svtolk"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // Release builds are signed with the key in these variables; every release must use the same key,
+    // or Android refuses to install it over the previous one.
+    def keystore = System.getenv("SVTOLK_KEYSTORE")
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile file(keystore)
+                storePassword System.getenv("SVTOLK_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("SVTOLK_KEY_ALIAS")
+                keyPassword System.getenv("SVTOLK_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}

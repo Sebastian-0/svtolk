@@ -1,3 +1,4 @@
+import { androidHost, restartOn } from "./android";
 import { ApiClient } from "./api/client";
 import type { Item, Language } from "./api/types";
 import type { AppContext } from "./app";
@@ -57,6 +58,7 @@ function exitApp(): void {
   const tizen = (window as unknown as { tizen?: { application?: { getCurrentApplication(): { exit(): void } } } })
     .tizen;
   tizen?.application?.getCurrentApplication().exit();
+  androidHost()?.exit();
 }
 
 export function start(root: HTMLElement): void {
@@ -176,7 +178,7 @@ function show(root: HTMLElement, app: Boot, loading: Promise<void> | null): void
   const screens: Screens = {
     search: () => router.push(new SearchView(ctx)),
     categories: () => router.push(categoriesView(ctx)),
-    settings: () => router.push(new SettingsView(ctx, () => window.location.reload())),
+    settings: () => router.push(new SettingsView(ctx, () => restartOn(settings.serverUrl))),
   };
 
   if (settings.serverUrl) {
