@@ -11,7 +11,7 @@ The app itself only shows the server's TV app full-screen and passes on the remo
 
 ## Install
 
-The app is not in the Play Store; you install it from this project's [releases](https://github.com/Sebastian-0/tv-app/releases). Pick one of the two ways below.
+The app is not in the Play Store; you install it from this project's [releases](https://github.com/Sebastian-0/svtolk/releases). Pick one of the two ways below.
 
 ### On the TV, with the Downloader app
 
@@ -20,7 +20,7 @@ The app is not in the Play Store; you install it from this project's [releases](
 3. Open Downloader, enter this address and choose **Go**:
 
    ```
-   https://github.com/Sebastian-0/tv-app/releases/latest/download/svtolk.apk
+   https://github.com/Sebastian-0/svtolk/releases/latest/download/svtolk.apk
    ```
 
 4. Choose **Install** when it has downloaded, then **Open**. Downloader then offers to delete the downloaded file; that's fine.
@@ -28,7 +28,7 @@ The app is not in the Play Store; you install it from this project's [releases](
 ### From a computer, with adb
 
 1. On the TV, turn on developer options: Settings → Device Preferences → About, and select **Build** seven times. Then, in Settings → Device Preferences → Developer options, switch on **USB debugging** (on some TVs also **Network debugging**).
-2. On the computer, install the Android platform tools (`sudo apt install adb`, or [Google's download](https://developer.android.com/tools/releases/platform-tools)) and download `svtolk.apk` from the [latest release](https://github.com/Sebastian-0/tv-app/releases/latest).
+2. On the computer, install the Android platform tools (`sudo apt install adb`, or [Google's download](https://developer.android.com/tools/releases/platform-tools)) and download `svtolk.apk` from the [latest release](https://github.com/Sebastian-0/svtolk/releases/latest).
 3. Find the TV's IP address (Settings → Network & Internet), then:
 
    ```sh

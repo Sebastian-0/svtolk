@@ -7,8 +7,8 @@ It runs in Docker on any always-on computer on your home network: a Raspberry Pi
 ## Install
 
 ```sh
-git clone https://github.com/Sebastian-0/tv-app.git
-cd tv-app/deploy
+git clone https://github.com/Sebastian-0/svtolk.git
+cd svtolk/deploy
 cp .env.example .env        # fill in an API key
 mkdir -p data
 docker compose up -d --build
@@ -45,7 +45,7 @@ The app keeps its history on the server as well as on the TV, since reinstalling
 ## Updating
 
 ```sh
-cd tv-app
+cd svtolk
 git pull
 cd deploy
 docker compose up -d --build
