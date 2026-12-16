@@ -6,7 +6,10 @@
   Dual-licensed under the SIL Open Font License 1.1 and the GPL with the font embedding
   exception, see `Unifont-LICENSE.txt`.
 
-Characters outside the cut-down set fall back to the TV's own fonts. To rebuild it, with
+- `unifont-cyrillic.woff2`: GNU Unifont 13.0.06's Cyrillic block (U+0400–04FF), for Ukrainian in
+  the SVTolk look. Taken from the `@fontsource/unifont` npm package, same licenses as above.
+
+Characters outside the cut-down sets fall back to the TV's own fonts. To rebuild it, with
 `gb2312.txt` holding those characters:
 
     pyftsubset unifont-16.0.04.otf --text-file=gb2312.txt --flavor=woff2 \

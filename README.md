@@ -12,7 +12,7 @@ This is an independent hobby project, not affiliated with or endorsed by SVT.
 
 - **SVT Play's start page, categories, search and show pages**, browsed with the TV remote.
 - **Subtitles in English, Chinese, Spanish, German, French, Arabic, Persian, Ukrainian, Polish or Japanese.** The first minutes of an episode are ready within seconds, and the rest is translated while you watch.
-- **Menus in English, Swedish or Chinese.** With English or Chinese, SVT's row headings and programme descriptions are translated too.
+- **Menus in English, Swedish, Chinese, Spanish, German, French, Polish or Ukrainian.** In any language but Swedish, SVT's row headings and programme descriptions are translated too.
 - **Recently watched, resume where you stopped, and a Watch later list.** These are shared between your TVs, browsers and phones.
 - **Two looks:** a plain streaming-app look, or one styled after SVT's Text-TV.
 

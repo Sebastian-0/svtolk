@@ -7,6 +7,14 @@
   font-display: swap;
 }
 
+/* Cyrillic in the Text-TV look, whose pixel font has none. */
+@font-face {
+  font-family: "Unifont Cyrillic";
+  src: url("fonts/unifont-cyrillic.woff2") format("woff2");
+  unicode-range: U+0400-04FF;
+  font-display: swap;
+}
+
 /* Sized for a 1920×1080 TV; 1rem = 20px at that width. */
 :root {
   --bg: #0f1215;
