@@ -197,11 +197,9 @@ describe("formatting", () => {
   it("keeps every placeholder in every menu language", () => {
     const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
     for (const { value } of LOCALES) {
+      setLocale(value);
       for (const key of Object.keys(en) as MessageKey[]) {
-        setLocale("en");
-        const english = placeholders(t(key));
-        setLocale(value);
-        expect([value, key, placeholders(t(key))]).toEqual([value, key, english]);
+        expect([value, key, placeholders(t(key))]).toEqual([value, key, placeholders(en[key])]);
       }
     }
   });
