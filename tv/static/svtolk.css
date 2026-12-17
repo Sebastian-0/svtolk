@@ -19,7 +19,7 @@
   --tt-magenta: #ff3df2;
   --tt-red: #ff3b30;
   --tt-blue: #2a5cff;
-  --tt-font: "VT323", "Unifont", "Courier New", monospace;
+  --tt-font: "VT323", "Unifont", "Unifont Cyrillic", "Courier New", monospace;
 }
 
 .look-svtolk body { font-family: var(--tt-font); }

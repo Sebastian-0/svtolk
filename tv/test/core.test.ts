@@ -5,7 +5,8 @@ import { FocusGrid } from "../src/nav/focus";
 import { SettingsStore, defaultServerUrl, normalizeServerUrl } from "../src/settings";
 import { SubtitleLoader, type Timers } from "../src/subtitles/loader";
 import { CueTrack } from "../src/subtitles/track";
-import { formatAirTime, formatDuration, languageName, menuLocale, setLocale, t } from "../src/i18n";
+import { formatAirTime, formatDuration, LOCALES, languageName, type MessageKey, menuLocale, setLocale, t } from "../src/i18n";
+import { en } from "../src/i18n/messages";
 import { formatClock } from "../src/ui/dom";
 import { fakeApi, status } from "./helpers";
 
@@ -186,7 +187,21 @@ describe("formatting", () => {
     expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("1月10日 周日 19:30");
     setLocale("sv");
     expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("sön 10 jan 19:30");
+    setLocale("de");
+    expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("So 10. Jan 19:30");
+    setLocale("uk");
+    expect(formatAirTime(new Date(2027, 0, 10, 19, 30), now)).toBe("нд 10 січ 19:30");
     setLocale("en");
+  });
+
+  it("keeps every placeholder in every menu language", () => {
+    const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const { value } of LOCALES) {
+      setLocale(value);
+      for (const key of Object.keys(en) as MessageKey[]) {
+        expect([value, key, placeholders(t(key))]).toEqual([value, key, placeholders(en[key])]);
+      }
+    }
   });
 
   it("translates the menus, filling in placeholders", () => {

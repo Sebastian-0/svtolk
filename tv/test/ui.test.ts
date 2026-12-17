@@ -943,7 +943,16 @@ describe("SettingsView", () => {
     view.onShow();
     await flush();
     const menuChips = () => [...view.element.querySelectorAll(".settings__languages")][1].querySelectorAll(".chip");
-    expect([...menuChips()].map((c) => c.textContent)).toEqual(["English", "Svenska", "简体中文"]);
+    expect([...menuChips()].map((c) => c.textContent)).toEqual([
+      "English",
+      "Svenska",
+      "简体中文",
+      "Español",
+      "Deutsch",
+      "Français",
+      "Polski",
+      "Українська",
+    ]);
     expect(menuChips()[0].classList.contains("is-selected")).toBe(true);
 
     view.onAction("down");

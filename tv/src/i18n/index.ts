@@ -1,17 +1,27 @@
+import { de } from "./de";
+import { es } from "./es";
+import { fr } from "./fr";
 import { en, type MessageKey, type Messages, sv, zhHans } from "./messages";
+import { pl } from "./pl";
+import { uk } from "./uk";
 
 export type { MessageKey } from "./messages";
 
-export type Locale = "en" | "sv" | "zh-Hans";
+export type Locale = "en" | "sv" | "zh-Hans" | "es" | "de" | "fr" | "pl" | "uk";
 
 /** Menu-language choices, each named in its own language. */
 export const LOCALES: { value: Locale; label: string }[] = [
   { value: "en", label: "English" },
   { value: "sv", label: "Svenska" },
   { value: "zh-Hans", label: "简体中文" },
+  { value: "es", label: "Español" },
+  { value: "de", label: "Deutsch" },
+  { value: "fr", label: "Français" },
+  { value: "pl", label: "Polski" },
+  { value: "uk", label: "Українська" },
 ];
 
-const MESSAGES: Record<Locale, Messages> = { en, sv, "zh-Hans": zhHans };
+const MESSAGES: Record<Locale, Messages> = { en, sv, "zh-Hans": zhHans, es, de, fr, pl, uk };
 
 let current: Locale = "en";
 
@@ -41,6 +51,8 @@ export function t(key: MessageKey, params: Record<string, string | number> = {})
 interface DateWords {
   days: string[];
   months: string[];
+  /** Puts the parts together, when not as "Sun 10 Jan". */
+  format?: (day: string, dayName: string, month: string) => string;
 }
 
 const DATE_WORDS: Record<Locale, DateWords> = {
@@ -54,19 +66,42 @@ const DATE_WORDS: Record<Locale, DateWords> = {
   },
   "zh-Hans": {
     days: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
-    months: [],
+    months: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+    format: (day, dayName, month) => `${month}${day}日 ${dayName}`,
+  },
+  es: {
+    days: ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
+    months: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+  },
+  de: {
+    days: ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"],
+    months: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
+    format: (day, dayName, month) => `${dayName} ${day}. ${month}`,
+  },
+  fr: {
+    days: ["dim", "lun", "mar", "mer", "jeu", "ven", "sam"],
+    months: ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"],
+  },
+  pl: {
+    days: ["nie", "pon", "wto", "śro", "czw", "pią", "sob"],
+    months: ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"],
+  },
+  uk: {
+    days: ["нд", "пн", "вт", "ср", "чт", "пт", "сб"],
+    months: ["січ", "лют", "бер", "квіт", "трав", "черв", "лип", "серп", "вер", "жовт", "лист", "груд"],
   },
 };
 
 const two = (n: number) => String(n).padStart(2, "0");
 const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** A day as in "Sun 10 Jan", "sön 10 jan" or "1月10日 周日". */
+/** A day as in "Sun 10 Jan", "Mo 10. Jan" or "1月10日 周日". */
 function dayLabel(date: Date, padDay: boolean): string {
   const words = DATE_WORDS[current];
   const day = padDay ? two(date.getDate()) : String(date.getDate());
-  if (current === "zh-Hans") return `${date.getMonth() + 1}月${day}日 ${words.days[date.getDay()]}`;
-  return `${words.days[date.getDay()]} ${day} ${words.months[date.getMonth()]}`;
+  const dayName = words.days[date.getDay()];
+  const month = words.months[date.getMonth()];
+  return words.format ? words.format(day, dayName, month) : `${dayName} ${day} ${month}`;
 }
 
 /** "today 19:30", "tomorrow 19:30" or "Sun 10 Jan 19:30", in the TV's time zone. */

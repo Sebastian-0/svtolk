@@ -119,7 +119,7 @@ Settings → Look switches the whole app's style:
 
 ### Menu language
 
-Settings → Menu language sets the language of the app's own text: menus, messages and dates. It can be English, Svenska or 简体中文, and is set separately from the subtitle language; it starts out in English. In English or Chinese, SVT's row headings and descriptions are translated too; programme titles stay as SVT wrote them. Chinese is drawn with a bundled pixel font (GNU Unifont), so it looks the same on every TV.
+Settings → Menu language sets the language of the app's own text: menus, messages and dates. It can be English, Svenska, 简体中文, Español, Deutsch, Français, Polski or Українська, and is set separately from the subtitle language; it starts out in English. In any language but Swedish, SVT's row headings and descriptions are translated too; programme titles stay as SVT wrote them. In the Text-TV look, Chinese and Ukrainian are drawn with a bundled pixel font (GNU Unifont), since the look's own font has no such letters.
 
 Copy-protected (DRM) titles are greyed out with a red **DRM** badge and can't be played.
 
